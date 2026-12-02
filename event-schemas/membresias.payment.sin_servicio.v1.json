@@ -1,0 +1,71 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://alebrije.io/schemas/membresias.payment.sin_servicio.v1.json",
+  "title": "membresias.payment.sin_servicio v1",
+  "description": "Payments cobro una renovacion y la membresia no esta para servirla (cancelada o vencida): hay dinero cobrado sin servicio y una persona debe devolver o reactivar. Productor: alebrije-mod-membresias-go (service/compras/eventos.go). Va al personal. Viaja en el sobre del outbox transaccional (alebrije-common-go outbox.Poller), con el payload del productor dentro de data.",
+  "allOf": [
+    {
+      "$ref": "https://alebrije.io/schemas/envelope.v1.json"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "event_type": {
+          "const": "membresias.payment.sin_servicio"
+        },
+        "data": {
+          "type": "object",
+          "required": [
+            "membership_id",
+            "contact_id",
+            "compra_id",
+            "estado",
+            "amount_cents",
+            "amount_paid",
+            "event_id"
+          ],
+          "properties": {
+            "membership_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Membresia que no se puede servir."
+            },
+            "contact_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Contacto dueno."
+            },
+            "compra_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Compra a la que pertenece el cobro."
+            },
+            "estado": {
+              "type": "string",
+              "description": "Estado de la membresia al llegar el cobro."
+            },
+            "amount_cents": {
+              "type": "integer",
+              "description": "Importe cobrado en centavos.",
+              "minimum": 0
+            },
+            "amount_paid": {
+              "type": "string",
+              "pattern": "^[0-9]+\\.[0-9]{2}$",
+              "description": "Importe cobrado en pesos con dos decimales."
+            },
+            "subscription_id": {
+              "type": "string",
+              "description": "Suscripcion de payments que cobro; cadena vacia si no se conoce."
+            },
+            "event_id": {
+              "type": "string",
+              "description": "event_id del evento de payments que lo causo (llave de idempotencia)."
+            }
+          },
+          "additionalProperties": true
+        }
+      }
+    }
+  ]
+}

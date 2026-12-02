@@ -1,0 +1,60 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://alebrije.io/schemas/membresias.membership.cancelled.v1.json",
+  "title": "membresias.membership.cancelled v1",
+  "description": "La membresia se cancela: de inmediato, al cierre del periodo o porque se cambio de plan. Productor: alebrije-mod-membresias-go (service/membresias/estado.go y cambioplan.go). ADR-191 anexo A seccion 6. Viaja en el sobre del outbox transaccional (alebrije-common-go outbox.Poller), con el payload del productor dentro de data. estado.go trae efectiva_en; cambioplan.go trae motivo.",
+  "allOf": [
+    {
+      "$ref": "https://alebrije.io/schemas/envelope.v1.json"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "event_type": {
+          "const": "membresias.membership.cancelled"
+        },
+        "data": {
+          "type": "object",
+          "required": [
+            "membership_id",
+            "contact_id",
+            "cuando"
+          ],
+          "properties": {
+            "membership_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Membresia cancelada."
+            },
+            "contact_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Contacto dueno."
+            },
+            "cuando": {
+              "type": "string",
+              "enum": [
+                "inmediata",
+                "al_cierre"
+              ],
+              "description": "Momento de la cancelacion."
+            },
+            "efectiva_en": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time",
+              "description": "Cuando surte efecto (el fin de la vigencia en al_cierre); null si es inmediata."
+            },
+            "motivo": {
+              "type": "string",
+              "description": "Motivo estructurado, p. ej. cambio_de_plan."
+            }
+          },
+          "additionalProperties": true
+        }
+      }
+    }
+  ]
+}

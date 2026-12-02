@@ -1,0 +1,30 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://alebrije.io/schemas/evaluaciones.base.v1.json",
+  "title": "evaluaciones base schema v1",
+  "description": "Base schema for evaluaciones module events (ADR-192). Every event of the module is about one evaluation session. Never carries a physiological value (D9).",
+  "allOf": [
+    {
+      "$ref": "https://alebrije.io/schemas/envelope.v1.json"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "data": {
+          "type": "object",
+          "required": [
+            "session_id"
+          ],
+          "properties": {
+            "session_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Evaluation session the event is about."
+            }
+          },
+          "additionalProperties": true
+        }
+      }
+    }
+  ]
+}

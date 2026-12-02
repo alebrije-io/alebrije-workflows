@@ -1,0 +1,81 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://alebrije.io/schemas/evaluaciones.session.closed.v1.json",
+  "title": "evaluaciones.session.closed v1",
+  "description": "Una sesion de evaluacion se cierra. Productor: alebrije-mod-evaluaciones-go (service/sesiones/captura.go, en la misma transaccion que el cierre). ADR-192 contrato seccion 5. D9: el payload lleva solo ids y fechas, JAMAS un valor fisiologico ni un dato personal; el esquema rechaza las llaves valor y valores. Viaja en el sobre del outbox transaccional (alebrije-common-go outbox.Poller), con el payload del productor dentro de data.",
+  "allOf": [
+    {
+      "$ref": "https://alebrije.io/schemas/envelope.v1.json"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "event_type": {
+          "const": "evaluaciones.session.closed"
+        },
+        "data": {
+          "type": "object",
+          "required": [
+            "session_id",
+            "contact_id",
+            "test_type_id",
+            "context_id",
+            "realizada_at"
+          ],
+          "properties": {
+            "session_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Sesion cerrada."
+            },
+            "contact_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Contacto evaluado (solo el id)."
+            },
+            "test_type_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Tipo de prueba."
+            },
+            "context_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Sucursal o contexto de la sesion."
+            },
+            "realizada_at": {
+              "type": "string",
+              "format": "date-time",
+              "description": "Cuando se realizo la sesion, en UTC."
+            },
+            "person_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Persona del contacto evaluada; solo cuando la sesion es de una persona distinta del titular."
+            },
+            "variant_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Variante de la prueba; solo cuando la prueba la tiene."
+            }
+          },
+          "additionalProperties": true,
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "valor"
+                ]
+              },
+              {
+                "required": [
+                  "valores"
+                ]
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

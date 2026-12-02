@@ -1,0 +1,64 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://alebrije.io/schemas/agenda.class_session.cancelled.v1.json",
+  "title": "agenda.class_session.cancelled v1",
+  "description": "FLAT payload (does NOT use the envelope.v1 data-nested shape) — los campos van al nivel superior, igual que el productor real. El negocio cancelo una clase; membresias comprueba que se devolvio todo credito. Productor: alebrije-mod-agenda-ex (event_publisher.ex publish_class_session_cancelled, stream events:agenda). ADR-191 anexo A seccion 6. Las llaves siempre vienen; un id ausente llega como cadena vacia (to_string).",
+  "type": "object",
+  "required": [
+    "event_type",
+    "class_session_id",
+    "tenant_id",
+    "calendar_id",
+    "context_id",
+    "service_type_id",
+    "starts_at",
+    "reason",
+    "reservas_canceladas",
+    "espera_canceladas"
+  ],
+  "properties": {
+    "event_type": {
+      "const": "agenda.class_session.cancelled",
+      "description": "event_type que estampa EventPublisher.publish/3."
+    },
+    "class_session_id": {
+      "type": "string",
+      "description": "Sesion de clase cancelada (UUID como cadena)."
+    },
+    "tenant_id": {
+      "type": "string",
+      "description": "Tenant dueno de la clase (ADR-25)."
+    },
+    "calendar_id": {
+      "type": "string",
+      "description": "Calendario de la clase; cadena vacia si falta."
+    },
+    "context_id": {
+      "type": "string",
+      "description": "Sucursal o contexto; cadena vacia si falta."
+    },
+    "service_type_id": {
+      "type": "string",
+      "description": "Tipo de clase; cadena vacia si falta."
+    },
+    "starts_at": {
+      "type": "string",
+      "description": "Inicio de la clase como lo serializa to_string; cadena vacia si falta."
+    },
+    "reason": {
+      "type": "string",
+      "description": "Motivo; hoy siempre clase_cancelada_por_negocio."
+    },
+    "reservas_canceladas": {
+      "type": "integer",
+      "description": "Reservas que se cancelaron y devolvieron.",
+      "minimum": 0
+    },
+    "espera_canceladas": {
+      "type": "integer",
+      "description": "Lugares de la lista de espera que se cancelaron.",
+      "minimum": 0
+    }
+  },
+  "additionalProperties": true
+}

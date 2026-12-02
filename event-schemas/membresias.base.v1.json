@@ -1,0 +1,30 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://alebrije.io/schemas/membresias.base.v1.json",
+  "title": "membresias base schema v1",
+  "description": "Base schema for membresias module events (ADR-191). Every event of the module is about one membership.",
+  "allOf": [
+    {
+      "$ref": "https://alebrije.io/schemas/envelope.v1.json"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "data": {
+          "type": "object",
+          "required": [
+            "membership_id"
+          ],
+          "properties": {
+            "membership_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Membership the event is about."
+            }
+          },
+          "additionalProperties": true
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://alebrije.io/schemas/payments.subscription.unpaid.v1.json",
+  "title": "payments.subscription.unpaid v1",
+  "description": "El cobro fallo y se agotaron los reintentos: la suscripcion queda impaga (terminal). Productor: alebrije-mod-payments-go (service/renewal_worker.go y service/event_publisher.go, PublishSubscriptionLifecycle). Consumidor: alebrije-mod-membresias-go (service/compras). ADR-191 seccion 4. reference_type y reference_id van los dos o ninguno (una suscripcion sin objeto de dominio emite solo subscription_id y status); amount y currency son opcionales. Viaja en el sobre del stream events:payments (fallback envelope de payments), con el payload del productor dentro de data.",
+  "allOf": [
+    {
+      "$ref": "https://alebrije.io/schemas/envelope.v1.json"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "event_type": {
+          "const": "payments.subscription.unpaid"
+        },
+        "data": {
+          "type": "object",
+          "required": [
+            "subscription_id",
+            "status"
+          ],
+          "properties": {
+            "subscription_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Suscripcion de payments."
+            },
+            "status": {
+              "type": "string",
+              "description": "Estado persistido de la suscripcion tras el intento de cobro."
+            },
+            "reference_type": {
+              "type": "string",
+              "description": "ADR-133: tipo de objeto de dominio al que esta ligada (p. ej. membership_purchase). Va junto con reference_id."
+            },
+            "reference_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "ADR-133: id del objeto de dominio al que esta ligada (p. ej. la compra de membresia). Va junto con reference_type."
+            },
+            "amount": {
+              "type": "string",
+              "description": "Importe del cobro como decimal en cadena (Money); lo lee membresias si viene.",
+              "pattern": "^[0-9]+(\\.[0-9]+)?$"
+            },
+            "currency": {
+              "type": "string",
+              "description": "Moneda ISO 4217 del importe.",
+              "pattern": "^[A-Z]{3}$"
+            }
+          },
+          "additionalProperties": true,
+          "dependencies": {
+            "reference_type": [
+              "reference_id"
+            ],
+            "reference_id": [
+              "reference_type"
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

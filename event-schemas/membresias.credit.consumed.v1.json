@@ -1,0 +1,45 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://alebrije.io/schemas/membresias.credit.consumed.v1.json",
+  "title": "membresias.credit.consumed v1",
+  "description": "Una reserva consumio un credito del libro de la membresia. Productor: alebrije-mod-membresias-go (service/creditos/servicio.go y service/reconciliador/pgstore.go). Lo usa cadences. ADR-191 anexo A seccion 6. Viaja en el sobre del outbox transaccional (alebrije-common-go outbox.Poller), con el payload del productor dentro de data.",
+  "allOf": [
+    {
+      "$ref": "https://alebrije.io/schemas/envelope.v1.json"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "event_type": {
+          "const": "membresias.credit.consumed"
+        },
+        "data": {
+          "type": "object",
+          "required": [
+            "reserva_id",
+            "membership_id",
+            "person_id"
+          ],
+          "properties": {
+            "reserva_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Reserva de agenda que consumio el credito."
+            },
+            "membership_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Membresia de la que salio el credito."
+            },
+            "person_id": {
+              "type": "string",
+              "pattern": "^(|[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$",
+              "description": "UUID de la persona del plan compartido; cadena vacia cuando el movimiento es del titular (el productor serializa el nil como \"\")."
+            }
+          },
+          "additionalProperties": true
+        }
+      }
+    }
+  ]
+}

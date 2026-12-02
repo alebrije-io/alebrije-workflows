@@ -1,0 +1,85 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://alebrije.io/schemas/membresias.membership.activated.v1.json",
+  "title": "membresias.membership.activated v1",
+  "description": "Una membresia arranca o se renueva por un pago. Productor: alebrije-mod-membresias-go (service/membresias/vender.go y service/compras/eventos.go). Lo usan rewards (puntos por la compra) y cadences. ADR-191 anexo A seccion 6. Viaja en el sobre del outbox transaccional (alebrije-common-go outbox.Poller), con el payload del productor dentro de data. Los dos caminos del productor llevan campos distintos: la venta directa trae inicio y fin; la activacion por pago trae compra_id, importe, origen y tipo. Solo ids y montos, sin datos de salud.",
+  "allOf": [
+    {
+      "$ref": "https://alebrije.io/schemas/envelope.v1.json"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "event_type": {
+          "const": "membresias.membership.activated"
+        },
+        "data": {
+          "type": "object",
+          "required": [
+            "membership_id",
+            "contact_id",
+            "plan_id"
+          ],
+          "properties": {
+            "membership_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Membresia activada."
+            },
+            "contact_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Contacto dueno de la membresia."
+            },
+            "plan_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Plan comprado."
+            },
+            "inicio": {
+              "type": "string",
+              "format": "date-time",
+              "description": "Inicio de la vigencia (camino de venta directa)."
+            },
+            "fin": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time",
+              "description": "Fin de la vigencia; null si el plan no vence."
+            },
+            "compra_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Compra que la origino (camino de activacion por pago)."
+            },
+            "amount_cents": {
+              "type": "integer",
+              "description": "Importe pagado en centavos.",
+              "minimum": 0
+            },
+            "amount_paid": {
+              "type": "string",
+              "pattern": "^[0-9]+\\.[0-9]{2}$",
+              "description": "Importe pagado en pesos con dos decimales (Pesos(amount_cents))."
+            },
+            "origin": {
+              "type": "string",
+              "description": "Origen de la membresia."
+            },
+            "kind": {
+              "type": "string",
+              "description": "Unidad del plan (creditos, ilimitada, etc.)."
+            },
+            "phone_e164": {
+              "type": "string",
+              "description": "Telefono del contacto en E.164; solo cuando el contacto lo tiene (LEY DE ADMISION)."
+            }
+          },
+          "additionalProperties": true
+        }
+      }
+    }
+  ]
+}

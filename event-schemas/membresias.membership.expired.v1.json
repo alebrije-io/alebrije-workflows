@@ -1,0 +1,61 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://alebrije.io/schemas/membresias.membership.expired.v1.json",
+  "title": "membresias.membership.expired v1",
+  "description": "La membresia cerro su vigencia: el reconciliador la marca vencida y vence sus creditos. Productor: alebrije-mod-membresias-go (service/reconciliador/pgstore.go). ADR-191 anexo A seccion 6. Viaja en el sobre del outbox transaccional (alebrije-common-go outbox.Poller), con el payload del productor dentro de data.",
+  "allOf": [
+    {
+      "$ref": "https://alebrije.io/schemas/envelope.v1.json"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "event_type": {
+          "const": "membresias.membership.expired"
+        },
+        "data": {
+          "type": "object",
+          "required": [
+            "membership_id",
+            "contact_id",
+            "plan_id",
+            "fin"
+          ],
+          "properties": {
+            "membership_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Membresia vencida."
+            },
+            "contact_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Contacto dueno."
+            },
+            "plan_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Plan de la membresia."
+            },
+            "fin": {
+              "type": "string",
+              "format": "date-time",
+              "description": "Fin de vigencia que se cumplio."
+            },
+            "tenant_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Tenant, repetido por el productor dentro del payload."
+            },
+            "creditos_vencidos": {
+              "type": "integer",
+              "description": "Creditos que se vencieron al cerrar.",
+              "minimum": 0
+            }
+          },
+          "additionalProperties": true
+        }
+      }
+    }
+  ]
+}

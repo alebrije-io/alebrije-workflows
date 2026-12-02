@@ -1,0 +1,60 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://alebrije.io/schemas/membresias.credit.low.v1.json",
+  "title": "membresias.credit.low v1",
+  "description": "El saldo de creditos de una membresia cruzo el umbral de aviso (una vez por cruce). Productor: alebrije-mod-membresias-go (service/reconciliador/pgstore.go). Lo usa cadences para el aviso de pocos creditos. ADR-191 anexo A seccion 6. Viaja en el sobre del outbox transaccional (alebrije-common-go outbox.Poller), con el payload del productor dentro de data.",
+  "allOf": [
+    {
+      "$ref": "https://alebrije.io/schemas/envelope.v1.json"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "event_type": {
+          "const": "membresias.credit.low"
+        },
+        "data": {
+          "type": "object",
+          "required": [
+            "membership_id",
+            "contact_id",
+            "plan_id",
+            "saldo",
+            "umbral"
+          ],
+          "properties": {
+            "membership_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Membresia con saldo bajo."
+            },
+            "contact_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Contacto dueno."
+            },
+            "plan_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Plan de la membresia."
+            },
+            "saldo": {
+              "type": "integer",
+              "description": "Creditos que quedan."
+            },
+            "umbral": {
+              "type": "integer",
+              "description": "Umbral que se cruzo."
+            },
+            "tenant_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Tenant, repetido por el productor dentro del payload."
+            }
+          },
+          "additionalProperties": true
+        }
+      }
+    }
+  ]
+}

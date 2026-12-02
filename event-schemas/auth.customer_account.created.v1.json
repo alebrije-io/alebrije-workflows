@@ -1,0 +1,39 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://alebrije.io/schemas/auth.customer_account.created.v1.json",
+  "title": "auth.customer_account.created v1",
+  "description": "Se crea la cuenta del cliente final al verificar su primer ingreso. Productor: alebrije-svc-auth (app/services/customer_auth_service.py, encolar_evento en el outbox, misma transaccion). ADR-190 anexo A seccion 5. Solo ids: el telefono y el correo no viajan.",
+  "allOf": [
+    {
+      "$ref": "https://alebrije.io/schemas/envelope.v1.json"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "event_type": {
+          "const": "auth.customer_account.created"
+        },
+        "data": {
+          "type": "object",
+          "required": [
+            "account_id",
+            "contact_id"
+          ],
+          "properties": {
+            "account_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Cuenta del cliente (identidad de la app)."
+            },
+            "contact_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Contacto del CRM al que esta ligada la cuenta."
+            }
+          },
+          "additionalProperties": true
+        }
+      }
+    }
+  ]
+}

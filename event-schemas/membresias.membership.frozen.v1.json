@@ -1,0 +1,53 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://alebrije.io/schemas/membresias.membership.frozen.v1.json",
+  "title": "membresias.membership.frozen v1",
+  "description": "La membresia se congela (recepcion o negocio). Productor: alebrije-mod-membresias-go (service/membresias/estado.go). ADR-191 anexo A seccion 6. Viaja en el sobre del outbox transaccional (alebrije-common-go outbox.Poller), con el payload del productor dentro de data.",
+  "allOf": [
+    {
+      "$ref": "https://alebrije.io/schemas/envelope.v1.json"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "event_type": {
+          "const": "membresias.membership.frozen"
+        },
+        "data": {
+          "type": "object",
+          "required": [
+            "membership_id",
+            "contact_id",
+            "desde"
+          ],
+          "properties": {
+            "membership_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Membresia congelada."
+            },
+            "contact_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Contacto dueno."
+            },
+            "desde": {
+              "type": "string",
+              "format": "date-time",
+              "description": "Inicio de la congelacion."
+            },
+            "hasta": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time",
+              "description": "Fin de la congelacion; null si dura hasta que se descongele."
+            }
+          },
+          "additionalProperties": true
+        }
+      }
+    }
+  ]
+}
