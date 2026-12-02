@@ -3,13 +3,10 @@
   "event_type": "membresias.membership.cancelled",
   "event_version": "1.0",
   "tenant_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
-  "context_id": "d5c4b3a2-9180-4f7e-8d6c-5b4a39281706",
   "timestamp": "2026-12-01T12:00:00Z",
   "producer": {
-    "service": "alebrije-mod-membresias-go",
-    "version": "0.1.0"
+    "service": "outbox-poller"
   },
-  "trace_id": "4bf92f3577b34da6a3ce929d0e0e4736",
   "data": {
     "membership_id": "2b7d1f3a-8c64-4e21-9a0b-5d3c7e9f1a42",
     "contact_id": "c4a1e8d2-3b7f-4a95-8e16-0f2d9b6a7c31",
