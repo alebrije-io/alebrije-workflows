@@ -11,6 +11,11 @@ mismo directorio.
 "Compila" significa: pasa check_schema Y cada `$ref` del esquema (de todos, tengan o no
 ejemplo) se resuelve contra el registro con base en su `$id`. Un `$ref` colgante es un fallo.
 
+Los `format` se HACEN CUMPLIR (como lo hacen los contratos en Go, AssertFormat=true): el
+FormatChecker de jsonschema no trae uuid, date-time ni uri, asi que el validador registra uno
+propio con la biblioteca estandar para uuid, date-time, date, email y uri. Un `format` usado
+en el registro sin verificador activo es un fallo (nada se salta en silencio).
+
 Si un directorio trae varias versiones del mismo evento, su ejemplo es ambiguo y falla.
 
 Falla (exit 1) si: un esquema no compila o tiene un `$ref` sin resolver, un ejemplo no
@@ -27,9 +32,11 @@ import json
 import os
 import re
 import sys
-from urllib.parse import urljoin
+import uuid
+from datetime import date, datetime
+from urllib.parse import urljoin, urlsplit
 
-from jsonschema import Draft7Validator
+from jsonschema import Draft7Validator, FormatChecker
 from jsonschema.exceptions import SchemaError
 from referencing import Registry, Resource
 from referencing.exceptions import Unresolvable
@@ -66,6 +73,96 @@ BASE_SIN_ID = "urn:alebrije:esquema-sin-id"
 CLAVES_DE_MAPA = frozenset(
     {"properties", "patternProperties", "definitions", "dependencies"}
 )
+
+
+_PATRON_UUID = re.compile(
+    r"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+)
+_PATRON_FECHA = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+# RFC 3339: fecha, T (o t), hora, fracciones opcionales y zona obligatoria (Z o +hh:mm).
+_PATRON_FECHA_HORA = re.compile(
+    r"^\d{4}-\d{2}-\d{2}[Tt]\d{2}:\d{2}:\d{2}(\.\d+)?([Zz]|[+-]\d{2}:\d{2})$"
+)
+_PATRON_CORREO = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+
+
+def _es_uuid(valor: object) -> bool:
+    if not isinstance(valor, str):
+        return True  # un format solo aplica a cadenas; el `type` lo juzga aparte
+    if not _PATRON_UUID.match(valor):
+        return False
+    uuid.UUID(valor)
+    return True
+
+
+def _es_fecha(valor: object) -> bool:
+    if not isinstance(valor, str):
+        return True
+    if not _PATRON_FECHA.match(valor):
+        return False
+    date.fromisoformat(valor)
+    return True
+
+
+def _es_fecha_hora(valor: object) -> bool:
+    if not isinstance(valor, str):
+        return True
+    if not _PATRON_FECHA_HORA.match(valor):
+        return False
+    # fromisoformat rechaza segundos 60 y horas fuera de rango; la fraccion se recorta a 6.
+    texto = re.sub(r"[Zz]$", "+00:00", valor.replace("t", "T"))
+    texto = re.sub(r"\.(\d{6})\d+", r".\1", texto)
+    datetime.fromisoformat(texto)
+    return True
+
+
+def _es_correo(valor: object) -> bool:
+    return not isinstance(valor, str) or bool(_PATRON_CORREO.match(valor))
+
+
+def _es_uri(valor: object) -> bool:
+    if not isinstance(valor, str):
+        return True
+    if re.search(r"\s", valor):
+        return False
+    partes = urlsplit(valor)
+    return bool(partes.scheme) and bool(partes.netloc)
+
+
+# format -> verificador. Cada uno lanza ValueError (o devuelve False) si el valor no cumple.
+VERIFICADORES_DE_FORMATO = {
+    "uuid": _es_uuid,
+    "date-time": _es_fecha_hora,
+    "date": _es_fecha,
+    "email": _es_correo,
+    "uri": _es_uri,
+}
+
+
+def _verificador_de_formatos() -> FormatChecker:
+    """FormatChecker propio: solo los formatos de VERIFICADORES_DE_FORMATO, todos activos."""
+    verificador = FormatChecker(formats=())
+    for nombre, funcion in VERIFICADORES_DE_FORMATO.items():
+        verificador.checks(nombre, raises=ValueError)(funcion)
+    return verificador
+
+
+def _formatos(esquema: object):
+    """Genera cada valor de `format` declarado, recorriendo solo subesquemas."""
+    if isinstance(esquema, list):
+        for item in esquema:
+            yield from _formatos(item)
+        return
+    if not isinstance(esquema, dict):
+        return
+    for clave, valor in esquema.items():
+        if clave == "format" and isinstance(valor, str):
+            yield valor
+        elif clave in CLAVES_DE_MAPA and isinstance(valor, dict):
+            for sub in valor.values():
+                yield from _formatos(sub)
+        elif clave in CLAVES_DE_SUBESQUEMA:
+            yield from _formatos(valor)
 
 
 def _cargar(path: str) -> dict:
@@ -143,6 +240,17 @@ def validar(schema_dir: str = SCHEMA_DIR) -> tuple[list[str], dict[str, int]]:
     ]
     registro = Registry().with_resources(recursos).crawl()
 
+    verificador = _verificador_de_formatos()
+    usados: dict[str, str] = {}
+    for nombre, doc in esquemas.items():
+        for formato in _formatos(doc):
+            usados.setdefault(formato, nombre)
+    for formato, nombre in sorted(usados.items()):
+        if formato not in verificador.checkers:
+            errores.append(
+                f"{nombre}: format '{formato}' sin verificador activo: no se puede hacer cumplir"
+            )
+
     compilados = 0
     rotos: set[str] = set()
     for nombre, doc in esquemas.items():
@@ -187,7 +295,9 @@ def validar(schema_dir: str = SCHEMA_DIR) -> tuple[list[str], dict[str, int]]:
             errores.append(f"{nombre}: JSON invalido: {exc}")
             continue
         fallas = sorted(
-            Draft7Validator(esquema, registry=registro).iter_errors(doc),
+            Draft7Validator(
+                esquema, registry=registro, format_checker=verificador
+            ).iter_errors(doc),
             key=lambda e: list(e.absolute_path),
         )
         for f in fallas:

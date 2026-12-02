@@ -12,12 +12,14 @@ from __future__ import annotations
 import importlib.util
 import json
 import os
+import pathlib
 import shutil
 
 import pytest
 
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCHEMA_DIR = os.path.join(REPO_ROOT, "event-schemas")
+SCHEMA_DIR_PATH = pathlib.Path(SCHEMA_DIR)
 
 _spec = importlib.util.spec_from_file_location(
     "validar_esquemas_de_eventos",
@@ -144,18 +146,33 @@ def test_esquemas_sin_ningun_ejemplo_falla(copia):
     assert any("hay esquemas pero no se encontro ningun ejemplo" in e for e in errores)
 
 
-def test_cubre_esquemas_de_planned_y_versiones_distintas_de_v1(copia):
-    _, conteos = validador.validar(str(copia))
-    # Censo independiente del patron del validador: por contenido, todo json que no es un
-    # ejemplo y se declara esquema ($schema); el $id no se exige (el validador acepta
-    # esquemas sin el).
+def _censo_por_contenido(directorio) -> int:
+    """Censo independiente del patron del validador: por contenido, todo json que no es un
+    ejemplo y se declara esquema (`$schema`); el `$id` NO se exige (el validador acepta
+    esquemas sin el)."""
     total = 0
-    for ruta in copia.rglob("*.json"):
+    for ruta in directorio.rglob("*.json"):
         if ruta.name.endswith(".example.json"):
             continue
-        doc = json.loads(ruta.read_text())
-        if "$schema" in doc:
+        if "$schema" in json.loads(ruta.read_text()):
             total += 1
+    return total
+
+
+def test_el_censo_de_la_prueba_cuenta_un_esquema_sin_id(copia):
+    antes = _censo_por_contenido(copia)
+    (copia / "sin.id.censo.v1.json").write_text(
+        json.dumps(
+            {"$schema": "http://json-schema.org/draft-07/schema#", "type": "object"}
+        )
+    )
+    assert "$id" not in json.loads((copia / "sin.id.censo.v1.json").read_text())
+    assert _censo_por_contenido(copia) == antes + 1
+
+
+def test_cubre_esquemas_de_planned_y_versiones_distintas_de_v1(copia):
+    _, conteos = validador.validar(str(copia))
+    total = _censo_por_contenido(copia)
     assert total > 100
     assert conteos["esquemas"] == total
     assert (copia / "planned" / "rewards.level.achieved.v1.json").exists()
@@ -388,3 +405,139 @@ def test_el_censo_cuenta_un_esquema_sin_id(copia):
     errores, despues = validador.validar(str(copia))
     assert errores == []
     assert despues["esquemas"] == antes["esquemas"] + 1
+
+
+# ---------------------------------------------------------------------------
+# format: cada uno se HACE CUMPLIR (como en Go con AssertFormat=true).
+# ---------------------------------------------------------------------------
+FORMATOS = {
+    # format -> (valor valido, valor invalido)
+    "uuid": ("2f1c4e88-3a6b-4d52-9c10-7e5a9b6f2d31", "no-es-un-uuid"),
+    "date-time": ("2026-06-18T15:42:07Z", "ayer por la tarde"),
+    "date": ("2026-06-18", "2026-13-45"),
+    "email": ("ana@ejemplo.mx", "ana-sin-arroba"),
+    "uri": ("https://alebrije.io/x", "sin esquema ni host"),
+}
+
+
+def _validar_formato(formato, valor):
+    esquema = {"type": "string", "format": formato}
+    checker = validador._verificador_de_formatos()
+    v = validador.Draft7Validator(esquema, format_checker=checker)
+    return list(v.iter_errors(valor))
+
+
+@pytest.mark.parametrize("formato", sorted(FORMATOS))
+def test_format_valido_pasa(formato):
+    assert _validar_formato(formato, FORMATOS[formato][0]) == []
+
+
+@pytest.mark.parametrize("formato", sorted(FORMATOS))
+def test_format_invalido_falla(formato):
+    assert _validar_formato(formato, FORMATOS[formato][1]) != []
+
+
+@pytest.mark.parametrize(
+    "valor",
+    [
+        "2026-06-18T15:42:07",
+        "2026-06-18",
+        "2026-06-18T25:00:00Z",
+        "2026-02-30T10:00:00Z",
+    ],
+)
+def test_date_time_exige_zona_y_valores_reales(valor):
+    assert _validar_formato("date-time", valor) != []
+
+
+@pytest.mark.parametrize(
+    "valor", ["2026-06-18T15:42:07Z", "2026-06-18T15:42:07.123456789+02:00"]
+)
+def test_date_time_acepta_rfc3339(valor):
+    assert _validar_formato("date-time", valor) == []
+
+
+def test_el_registro_solo_usa_formatos_con_verificador():
+    usados = set()
+    for ruta in SCHEMA_DIR_PATH.rglob("*.json"):
+        if not ruta.name.endswith(".example.json"):
+            usados.update(validador._formatos(json.loads(ruta.read_text())))
+    assert usados  # el registro declara formats: si no, el censo no midio nada
+    assert usados <= set(validador.VERIFICADORES_DE_FORMATO)
+    assert usados == set(FORMATOS)
+
+
+def test_format_sin_verificador_hace_fallar_el_validador(copia):
+    ruta = copia / "membresias.credit.low.v1.json"
+    doc = json.loads(ruta.read_text())
+    doc.setdefault("definitions", {})["x"] = {"type": "string", "format": "ipv9"}
+    ruta.write_text(json.dumps(doc))
+    errores, _ = validador.validar(str(copia))
+    assert any(
+        "membresias.credit.low.v1.json" in e and "format 'ipv9' sin verificador" in e
+        for e in errores
+    )
+
+
+def test_format_invalido_en_un_ejemplo_real_falla(copia):
+    ruta = copia / "payments.payment.completed.example.json"
+    doc = json.loads(ruta.read_text())
+    doc["data"]["payment_id"] = "no-es-uuid"
+    ruta.write_text(json.dumps(doc))
+    errores, _ = validador.validar(str(copia))
+    assert any(
+        "payments.payment.completed.example.json" in e and "payment_id" in e
+        for e in errores
+    )
+
+
+def test_mutacion_sin_format_checker_pone_roja_la_prueba(copia, monkeypatch):
+    """Quitar el format_checker del validador deja pasar el uuid invalido: la prueba lo ve."""
+    ruta = copia / "payments.payment.completed.example.json"
+    doc = json.loads(ruta.read_text())
+    doc["data"]["payment_id"] = "no-es-uuid"
+    ruta.write_text(json.dumps(doc))
+    real = validador.Draft7Validator
+
+    def sin_checker(*args, format_checker=None, **kwargs):
+        return real(*args, **kwargs)
+
+    sin_checker.check_schema = real.check_schema
+    monkeypatch.setattr(validador, "Draft7Validator", sin_checker)
+    errores, _ = validador.validar(str(copia))
+    assert errores == []  # la mutacion deja pasar el invalido...
+    monkeypatch.setattr(validador, "Draft7Validator", real)
+    errores, _ = validador.validar(str(copia))
+    assert errores != []  # ...y el validador real lo atrapa
+
+
+# ---------------------------------------------------------------------------
+# payments.payment.completed: las 4 mutaciones del ejemplo del cobro mixto.
+# ---------------------------------------------------------------------------
+def _mutar_pago(copia, mutar):
+    ruta = copia / "payments.payment.completed.example.json"
+    doc = json.loads(ruta.read_text())
+    mutar(doc["data"])
+    ruta.write_text(json.dumps(doc))
+    errores, _ = validador.validar(str(copia))
+    return [e for e in errores if "payments.payment.completed.example.json" in e]
+
+
+def test_pago_reference_id_no_uuid_falla(copia):
+    assert _mutar_pago(copia, lambda d: d.update(reference_id="no-es-uuid"))
+
+
+def test_pago_amount_total_numerico_falla(copia):
+    assert _mutar_pago(copia, lambda d: d.update(amount_total=1499.0))
+
+
+def test_pago_reference_type_sin_reference_id_falla(copia):
+    assert _mutar_pago(copia, lambda d: d.pop("reference_id"))
+
+
+def test_pago_amount_total_sin_coins_amount_falla(copia):
+    assert _mutar_pago(copia, lambda d: d.pop("coins_amount"))
+
+
+def test_pago_sin_mutacion_pasa(copia):
+    assert _mutar_pago(copia, lambda d: None) == []
