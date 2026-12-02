@@ -1,0 +1,72 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://alebrije.io/schemas/catalog.inventory_expiring.v1.json",
+  "title": "catalog.inventory_expiring v1",
+  "description": "Emitted by alebrije-mod-catalog-go's ExpiryAlertWorker (internal/service/expiry_alert_worker.go:22, ExpiryAlertEventType) when a batch-tracked inventory lot enters its expiry window. Built by InventoryRepo.EmitExpiringAndStamp (internal/repo/inventory_repo.go:665-675) and inserted into the transactional outbox in the same tx that stamps expiry_alerted_at (inventory_repo.go:681-690); the outbox poller relays it as the canonical envelope with the fields nested in `data`. Idempotency key: event:inventory_id:expiry_date (inventory_repo.go:680). The producer does not validate against a schema today.",
+  "allOf": [
+    { "$ref": "https://alebrije.io/schemas/envelope.v1.json" },
+    {
+      "type": "object",
+      "properties": {
+        "event_type": { "const": "catalog.inventory_expiring" },
+        "data": {
+          "type": "object",
+          "required": [
+            "inventory_id",
+            "tenant_id",
+            "item_id",
+            "item_name",
+            "lot_number",
+            "expiry_date",
+            "available_stock",
+            "days_until_expiry",
+            "occurred_at"
+          ],
+          "properties": {
+            "inventory_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "The catalog.inventory row (inventory_repo.go:666)."
+            },
+            "tenant_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Owning tenant, redundant with the envelope-level tenant_id (inventory_repo.go:667)."
+            },
+            "item_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "The catalog item the lot belongs to (inventory_repo.go:668)."
+            },
+            "item_name": {
+              "type": "string",
+              "description": "Item name for the operator alert (inventory_repo.go:669)."
+            },
+            "lot_number": {
+              "type": ["string", "null"],
+              "description": "Lot number; the model field is *string (internal/models/inventory.go:129) so it is null when the lot has no number (inventory_repo.go:670)."
+            },
+            "expiry_date": {
+              "type": "string",
+              "description": "Lot expiry date as the repo's string (models/inventory.go:130, inventory_repo.go:671); not pinned to a date format because the scan query formats it."
+            },
+            "available_stock": {
+              "type": "integer",
+              "description": "Units still available in the lot (models/inventory.go:131, inventory_repo.go:672)."
+            },
+            "days_until_expiry": {
+              "type": "integer",
+              "description": "Whole days until expiry; may be 0 or negative for an already-expired lot (models/inventory.go:132, inventory_repo.go:673)."
+            },
+            "occurred_at": {
+              "type": "string",
+              "format": "date-time",
+              "description": "UTC time the worker built the event, RFC3339 (inventory_repo.go:674)."
+            }
+          },
+          "additionalProperties": true
+        }
+      }
+    }
+  ]
+}
