@@ -12,6 +12,7 @@ from __future__ import annotations
 import importlib.util
 import json
 import os
+import re
 import shutil
 
 import pytest
@@ -146,9 +147,9 @@ def test_esquemas_sin_ningun_ejemplo_falla(copia):
 
 def test_cubre_esquemas_de_planned_y_versiones_distintas_de_v1(copia):
     _, conteos = validador.validar(str(copia))
-    total = sum(
-        1 for _ in copia.rglob("*.json") if validador.PATRON_ESQUEMA.search(_.name)
-    )
+    patron = re.compile(r"\.v[0-9]+\.json$")  # propio, no el del validador
+    total = sum(1 for _ in copia.rglob("*.json") if patron.search(_.name))
+    assert total > 100
     assert conteos["esquemas"] == total
     assert (copia / "planned" / "rewards.level.achieved.v1.json").exists()
     v2 = copia / "otro.evento.v2.json"
@@ -167,3 +168,54 @@ def test_esquema_roto_en_planned_falla(copia):
     ruta.write_text(json.dumps(doc))
     errores, _ = validador.validar(str(copia))
     assert any("rewards.redemption.confirmed.v1.json: no compila" in e for e in errores)
+
+
+@pytest.mark.parametrize("nombre", ["default", "enum", "const", "examples", "otro"])
+@pytest.mark.parametrize("mapa", ["definitions", "properties"])
+def test_ref_colgante_bajo_nombre_de_clave_de_datos_falla(copia, mapa, nombre):
+    ruta = copia / "planned" / "rewards.level.achieved.v1.json"
+    doc = json.loads(ruta.read_text())
+    doc.setdefault(mapa, {})[nombre] = {
+        "$ref": "https://alebrije.io/schemas/no-existe.v1.json"
+    }
+    ruta.write_text(json.dumps(doc))
+    errores, _ = validador.validar(str(copia))
+    assert any(
+        "rewards.level.achieved.v1.json" in e and "$ref sin resolver" in e
+        for e in errores
+    )
+
+
+def test_ref_dentro_de_default_como_dato_no_falla(copia):
+    ruta = copia / "planned" / "rewards.level.achieved.v1.json"
+    doc = json.loads(ruta.read_text())
+    doc.setdefault("definitions", {})["x"] = {
+        "default": {"$ref": "https://alebrije.io/schemas/no-existe.v1.json"}
+    }
+    ruta.write_text(json.dumps(doc))
+    errores, _ = validador.validar(str(copia))
+    assert errores == []
+
+
+def test_id_anidado_cambia_la_base_de_sus_ref(copia):
+    ruta = copia / "planned" / "rewards.level.achieved.v1.json"
+    doc = json.loads(ruta.read_text())
+    doc.setdefault("definitions", {})["anidado"] = {
+        "$id": "https://otro.example/dir/anidado.json",
+        "type": "object",
+        "properties": {"a": {"$ref": "hermano.json"}},
+    }
+    ruta.write_text(json.dumps(doc))
+    errores, _ = validador.validar(str(copia))
+    assert any("$ref sin resolver: hermano.json" in e for e in errores)
+
+
+def test_dos_versiones_del_mismo_evento_hacen_ambiguo_el_ejemplo(copia):
+    origen = copia / "membresias.credit.low.v1.json"
+    doc = json.loads(origen.read_text())
+    doc["$id"] = doc["$id"].replace(".v1.", ".v2.")
+    (copia / "membresias.credit.low.v2.json").write_text(json.dumps(doc))
+    errores, _ = validador.validar(str(copia))
+    assert any(
+        "membresias.credit.low.example.json" in e and "ambiguo" in e for e in errores
+    )

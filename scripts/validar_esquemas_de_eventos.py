@@ -11,6 +11,8 @@ mismo directorio.
 "Compila" significa: pasa check_schema Y cada `$ref` del esquema (de todos, tengan o no
 ejemplo) se resuelve contra el registro con base en su `$id`. Un `$ref` colgante es un fallo.
 
+Si un directorio trae varias versiones del mismo evento, su ejemplo es ambiguo y falla.
+
 Falla (exit 1) si: un esquema no compila o tiene un `$ref` sin resolver, un ejemplo no
 tiene esquema, un ejemplo no cumple su esquema, no hay ningun esquema o no hay ningun
 ejemplo (no se midio nada).
@@ -37,8 +39,13 @@ REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCHEMA_DIR = os.path.join(REPO_ROOT, "event-schemas")
 SUFIJO_EJEMPLO = ".example.json"
 PATRON_ESQUEMA = re.compile(r"\.v\d+\.json$")
-# Claves cuyo contenido son datos, no subesquemas: un "$ref" ahi no es una referencia.
+# Palabras clave cuyo valor son datos, no subesquemas: un "$ref" ahi no es una referencia.
+# Solo cuentan en posicion de palabra clave; como NOMBRE de una propiedad no.
 CLAVES_DE_DATOS = frozenset({"enum", "const", "examples", "default"})
+# Palabras clave cuyo valor es un mapa nombre -> subesquema: los nombres son libres.
+CLAVES_DE_MAPA = frozenset(
+    {"properties", "patternProperties", "definitions", "dependencies"}
+)
 
 
 def _cargar(path: str) -> dict:
@@ -46,19 +53,32 @@ def _cargar(path: str) -> dict:
         return json.load(fh)
 
 
-def _refs(nodo: object):
-    """Genera cada valor de `$ref` del esquema, sin bajar a las claves de datos."""
-    if isinstance(nodo, dict):
-        for clave, valor in nodo.items():
-            if clave in CLAVES_DE_DATOS:
-                continue
-            if clave == "$ref" and isinstance(valor, str):
-                yield valor
-            else:
-                yield from _refs(valor)
-    elif isinstance(nodo, list):
-        for item in nodo:
-            yield from _refs(item)
+def _refs(esquema: object, base: str = ""):
+    """Genera (base, $ref) de cada referencia del esquema, recorriendo solo subesquemas.
+
+    La base cambia con cada `$id` anidado. Las claves de datos solo se saltan en posicion de
+    palabra clave; un subesquema que se llame `default` o `enum` si se recorre.
+    """
+    if isinstance(esquema, list):
+        for item in esquema:
+            yield from _refs(item, base)
+        return
+    if not isinstance(esquema, dict):
+        return
+    if isinstance(esquema.get("$id"), str):
+        base = urljoin(base, esquema["$id"])
+    for clave, valor in esquema.items():
+        if clave == "$ref" and isinstance(valor, str):
+            yield base, valor
+        elif clave in CLAVES_DE_DATOS:
+            continue
+        elif clave in CLAVES_DE_MAPA and isinstance(valor, dict):
+            for sub in valor.values():
+                yield from _refs(sub, base)
+        elif clave in CLAVES_DE_MAPA:
+            continue
+        else:
+            yield from _refs(valor, base)
 
 
 def _listar(schema_dir: str) -> tuple[list[str], list[str]]:
@@ -76,10 +96,10 @@ def _listar(schema_dir: str) -> tuple[list[str], list[str]]:
 
 
 def _ref_colgantes(doc: dict, registro: Registry) -> list[str]:
-    base = doc.get("$id", "")
-    resolvedor = registro.resolver(base_uri=base)
+    raiz = doc.get("$id", "")
+    resolvedor = registro.resolver(base_uri=raiz)
     colgantes: list[str] = []
-    for ref in _refs(doc):
+    for base, ref in _refs(doc, raiz):
         try:
             resolvedor.lookup(urljoin(base, ref) if base else ref)
         except Unresolvable:
@@ -100,14 +120,13 @@ def validar(schema_dir: str = SCHEMA_DIR) -> tuple[list[str], dict[str, int]]:
         for doc in esquemas.values()
         if doc.get("$id")
     ]
-    registro = Registry().with_resources(recursos)
+    registro = Registry().with_resources(recursos).crawl()
 
     compilados = 0
     rotos: set[str] = set()
     for nombre, doc in esquemas.items():
         try:
             Draft7Validator.check_schema(doc)
-            Draft7Validator(doc, registry=registro)
         except SchemaError as exc:
             errores.append(f"{nombre}: no compila: {exc.message}")
             rotos.add(nombre)
@@ -130,6 +149,11 @@ def validar(schema_dir: str = SCHEMA_DIR) -> tuple[list[str], dict[str, int]]:
         ]
         if not candidatos:
             errores.append(f"{nombre}: ejemplo sin esquema {base}.vN.json")
+            continue
+        if len(candidatos) > 1:
+            errores.append(
+                f"{nombre}: ambiguo, varias versiones de su esquema: {sorted(candidatos)}"
+            )
             continue
         clave = candidatos[0]
         esquema = esquemas[clave]
