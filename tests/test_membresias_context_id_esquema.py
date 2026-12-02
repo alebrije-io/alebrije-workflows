@@ -1,9 +1,12 @@
-"""Los 7 esquemas membresias.* declaran data.context_id y el validador real lo hace cumplir.
+"""Los 7 esquemas membresias.* declaran data.context_id (y credit.consumed data.contact_id) con forma uuid.
 
 Regla (medida en alebrije-mod-membresias-go): todo productor publica por membresias.ConSucursal
 (data.context_id = sucursal de la membresia) porque el sobre del outbox.Poller omite context_id;
 cadences lo lee. Va OPCIONAL en v1 (README seccion 6: pasar a requerido rompe y pide v2) y con
-forma estricta: string/uuid. Las pruebas validan payloads contra el esquema con jsonschema.
+forma estricta: string/uuid. Las pruebas validan payloads con Draft7Validator de jsonschema, en dos
+modos: con el FormatChecker estandar (mide `format: uuid`) y SIN el (mide solo el `pattern`, que es
+lo que hace cumplir un validador que no aplica formatos). credit.consumed ademas declara contact_id
+(opcional, uuid): cadences resuelve el telefono en crm por el.
 
 Ejecutar:
     python -m pytest tests/test_membresias_context_id_esquema.py -p no:cacheprovider -q --no-cov
@@ -52,11 +55,21 @@ def _registry() -> Registry:
     return Registry().with_resources(recursos)
 
 
-def _errores(tipo: str, evento: dict) -> list[str]:
+def _errores(
+    tipo: str, evento: dict, *, formatos: bool = True, esquema: dict | None = None
+) -> list[str]:
     v = Draft7Validator(
-        _carga(tipo, "v1.json"), registry=_registry(), format_checker=FormatChecker()
+        esquema if esquema is not None else _carga(tipo, "v1.json"),
+        registry=_registry(),
+        format_checker=FormatChecker() if formatos else None,
     )
     return [e.message for e in v.iter_errors(evento)]
+
+
+def _sin_pattern(esquema: dict, campo: str) -> dict:
+    mutado = copy.deepcopy(esquema)
+    del mutado["allOf"][1]["properties"]["data"]["properties"][campo]["pattern"]
+    return mutado
 
 
 @pytest.mark.parametrize("tipo", TIPOS)
@@ -77,3 +90,57 @@ def test_context_id_que_no_es_uuid_se_rechaza(tipo, valor):
     evento = copy.deepcopy(_carga(tipo, "example.json"))
     evento["data"]["context_id"] = valor
     assert _errores(tipo, evento) != []
+
+
+@pytest.mark.parametrize("tipo", TIPOS)
+@pytest.mark.parametrize("valor", ["no-es-uuid", "", 7, None])
+def test_context_id_que_no_es_uuid_se_rechaza_sin_format_checker(tipo, valor):
+    """Sin FormatChecker lo unico que rechaza el uuid mal formado es el pattern."""
+    evento = copy.deepcopy(_carga(tipo, "example.json"))
+    evento["data"]["context_id"] = valor
+    assert _errores(tipo, evento, formatos=False) != []
+
+
+@pytest.mark.parametrize("tipo", TIPOS)
+def test_mutacion_sin_pattern_deja_pasar_context_id_mal_formado(tipo):
+    """Mutacion: quitar el pattern deja pasar 'no-es-uuid' sin FormatChecker; la prueba anterior la muerde."""
+    evento = copy.deepcopy(_carga(tipo, "example.json"))
+    evento["data"]["context_id"] = "no-es-uuid"
+    mutado = _sin_pattern(_carga(tipo, "v1.json"), "context_id")
+    assert _errores(tipo, evento, formatos=False, esquema=mutado) == []
+
+
+CREDITO = "membresias.credit.consumed"
+
+
+@pytest.mark.parametrize("formatos", [True, False])
+def test_credit_consumed_contact_id_es_opcional(formatos):
+    evento = copy.deepcopy(_carga(CREDITO, "example.json"))
+    del evento["data"]["contact_id"]
+    assert _errores(CREDITO, evento, formatos=formatos) == []
+
+
+def test_credit_consumed_ejemplo_trae_contact_id_uuid():
+    evento = _carga(CREDITO, "example.json")
+    assert _errores(CREDITO, evento) == []
+    assert evento["data"]["contact_id"]
+
+
+@pytest.mark.parametrize("formatos", [True, False])
+@pytest.mark.parametrize("valor", ["no-es-uuid", "", 7, None])
+def test_credit_consumed_contact_id_que_no_es_uuid_se_rechaza(valor, formatos):
+    evento = copy.deepcopy(_carga(CREDITO, "example.json"))
+    evento["data"]["contact_id"] = valor
+    assert _errores(CREDITO, evento, formatos=formatos) != []
+
+
+def test_credit_consumed_contact_id_no_es_requerido():
+    data = _carga(CREDITO, "v1.json")["allOf"][1]["properties"]["data"]
+    assert "contact_id" not in data["required"]
+
+
+def test_mutacion_sin_pattern_deja_pasar_contact_id_mal_formado():
+    evento = copy.deepcopy(_carga(CREDITO, "example.json"))
+    evento["data"]["contact_id"] = "no-es-uuid"
+    mutado = _sin_pattern(_carga(CREDITO, "v1.json"), "contact_id")
+    assert _errores(CREDITO, evento, formatos=False, esquema=mutado) == []
