@@ -1,0 +1,18 @@
+{
+  "event_id": "0190b8c0-0005-7a4b-9c2d-3e4f5a6b7c05",
+  "event_type": "membresias.credit.consumed",
+  "event_version": "1.0",
+  "tenant_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+  "context_id": "main",
+  "timestamp": "2026-12-01T18:30:00Z",
+  "producer": {
+    "service": "alebrije-mod-membresias-go",
+    "version": "0.1.0"
+  },
+  "trace_id": "4bf92f3577b34da6a3ce929d0e0e4736",
+  "data": {
+    "reserva_id": "f0e9d8c7-b6a5-4493-a281-706f5e4d3c2b",
+    "membership_id": "2b7d1f3a-8c64-4e21-9a0b-5d3c7e9f1a42",
+    "person_id": ""
+  }
+}

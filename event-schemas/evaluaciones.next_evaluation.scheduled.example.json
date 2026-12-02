@@ -1,0 +1,20 @@
+{
+  "event_id": "0190b8c0-0009-7a4b-9c2d-3e4f5a6b7c09",
+  "event_type": "evaluaciones.next_evaluation.scheduled",
+  "event_version": "1.0",
+  "tenant_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+  "context_id": "main",
+  "timestamp": "2026-12-01T11:32:00Z",
+  "producer": {
+    "service": "alebrije-mod-evaluaciones-go",
+    "version": "0.1.0"
+  },
+  "trace_id": "4bf92f3577b34da6a3ce929d0e0e4736",
+  "data": {
+    "session_id": "3a4b5c6d-7e8f-4091-a2b3-c4d5e6f70819",
+    "contact_id": "c4a1e8d2-3b7f-4a95-8e16-0f2d9b6a7c31",
+    "test_type_id": "9c8b7a65-4f3e-4d2c-8b1a-0f9e8d7c6b5a",
+    "proxima_fecha": "2027-03-01T11:30:00Z",
+    "zona_horaria": "America/Mexico_City"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "event_id": "0190b8c0-0001-7a4b-9c2d-3e4f5a6b7c01",
+  "event_type": "membresias.membership.activated",
+  "event_version": "1.0",
+  "tenant_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+  "context_id": "main",
+  "timestamp": "2026-12-01T12:00:00Z",
+  "producer": {
+    "service": "alebrije-mod-membresias-go",
+    "version": "0.1.0"
+  },
+  "trace_id": "4bf92f3577b34da6a3ce929d0e0e4736",
+  "data": {
+    "membership_id": "2b7d1f3a-8c64-4e21-9a0b-5d3c7e9f1a42",
+    "contact_id": "c4a1e8d2-3b7f-4a95-8e16-0f2d9b6a7c31",
+    "plan_id": "a8f3b2c1-6d5e-4f70-9b84-1e2c3d4a5b60",
+    "amount_cents": 129900,
+    "amount_paid": "1299.00",
+    "origin": "pago",
+    "kind": "creditos",
+    "phone_e164": "+5215500000000",
+    "compra_id": "e1d2c3b4-a596-4877-b6c5-d4e3f2a1b0c9"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "event_type": "agenda.class_session.cancelled",
+  "class_session_id": "d1d2d3d4-d5d6-4d7d-8d8d-d9dadbdcddde",
+  "tenant_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+  "calendar_id": "e1e2e3e4-e5e6-4e7e-8e8e-e9eaebecedee",
+  "context_id": "d5c4b3a2-9180-4f7e-8d6c-5b4a39281706",
+  "service_type_id": "f1f2f3f4-f5f6-4f7f-8f8f-f9fafbfcfdfe",
+  "starts_at": "2026-12-02 18:00:00Z",
+  "reason": "clase_cancelada_por_negocio",
+  "reservas_canceladas": 4,
+  "espera_canceladas": 1
+}
