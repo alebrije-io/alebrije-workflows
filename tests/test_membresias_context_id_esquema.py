@@ -46,12 +46,16 @@ def _registry() -> Registry:
         with open(ruta, encoding="utf-8") as f:
             doc = json.load(f)
         if doc.get("$id"):
-            recursos.append((doc["$id"], Resource.from_contents(doc, default_specification=DRAFT7)))
+            recursos.append(
+                (doc["$id"], Resource.from_contents(doc, default_specification=DRAFT7))
+            )
     return Registry().with_resources(recursos)
 
 
 def _errores(tipo: str, evento: dict) -> list[str]:
-    v = Draft7Validator(_carga(tipo, "v1.json"), registry=_registry(), format_checker=FormatChecker())
+    v = Draft7Validator(
+        _carga(tipo, "v1.json"), registry=_registry(), format_checker=FormatChecker()
+    )
     return [e.message for e in v.iter_errors(evento)]
 
 

@@ -85,39 +85,39 @@ EJEMPLOS: list[tuple[str, dict, str]] = [
     # service/membresias/vender.go
     ("membresias.membership.activated",
      {"membership_id": MEMBRESIA, "contact_id": CONTACTO, "plan_id": PLAN,
-      "inicio": "2026-12-01T12:00:00Z", "fin": None, "context_id": CONTEXTO}, MEMB),
+      "inicio": "2026-12-01T12:00:00Z", "fin": None}, MEMB),
     # service/compras/eventos.go
     ("membresias.membership.activated",
      {"membership_id": MEMBRESIA, "contact_id": CONTACTO, "plan_id": PLAN, "amount_cents": 129900,
       "amount_paid": "1299.00", "origin": "pago", "kind": "creditos", "phone_e164": "+5215512345678",
-      "compra_id": COMPRA, "context_id": CONTEXTO}, MEMB),
+      "compra_id": COMPRA}, MEMB),
     # service/reconciliador/pgstore.go
     ("membresias.membership.expired",
      {"tenant_id": TENANT, "membership_id": MEMBRESIA, "contact_id": CONTACTO, "plan_id": PLAN,
-      "fin": "2026-11-30T23:59:59Z", "creditos_vencidos": 3, "context_id": CONTEXTO}, MEMB),
+      "fin": "2026-11-30T23:59:59Z", "creditos_vencidos": 3}, MEMB),
     # service/membresias/estado.go (Congelar)
     ("membresias.membership.frozen",
-     {"membership_id": MEMBRESIA, "contact_id": CONTACTO, "desde": "2026-12-01T12:00:00Z", "hasta": None, "context_id": CONTEXTO}, MEMB),
+     {"membership_id": MEMBRESIA, "contact_id": CONTACTO, "desde": "2026-12-01T12:00:00Z", "hasta": None}, MEMB),
     # service/membresias/estado.go (Cancelar al cierre)
     ("membresias.membership.cancelled",
      {"membership_id": MEMBRESIA, "contact_id": CONTACTO, "cuando": "al_cierre",
-      "efectiva_en": "2026-12-31T23:59:59Z", "context_id": CONTEXTO}, MEMB),
+      "efectiva_en": "2026-12-31T23:59:59Z"}, MEMB),
     # service/membresias/cambioplan.go
     ("membresias.membership.cancelled",
      {"membership_id": MEMBRESIA, "contact_id": CONTACTO, "cuando": "inmediata",
-      "motivo": "cambio_de_plan", "context_id": CONTEXTO}, MEMB),
+      "motivo": "cambio_de_plan"}, MEMB),
     # service/creditos/servicio.go (titular: person_id vacio)
     ("membresias.credit.consumed",
-     {"reserva_id": RESERVA, "membership_id": MEMBRESIA, "person_id": "", "context_id": CONTEXTO}, MEMB),
+     {"reserva_id": RESERVA, "membership_id": MEMBRESIA, "person_id": ""}, MEMB),
     # service/reconciliador/pgstore.go
     ("membresias.credit.low",
      {"tenant_id": TENANT, "membership_id": MEMBRESIA, "contact_id": CONTACTO, "plan_id": PLAN,
-      "saldo": 1, "umbral": 2, "context_id": CONTEXTO}, MEMB),
+      "saldo": 1, "umbral": 2}, MEMB),
     # service/compras/eventos.go
     ("membresias.payment.sin_servicio",
      {"membership_id": MEMBRESIA, "contact_id": CONTACTO, "compra_id": COMPRA, "estado": "cancelada",
       "amount_cents": 129900, "amount_paid": "1299.00", "subscription_id": "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
-      "event_id": "0190b8c0-3333-7a4b-9c2d-3e4f5a6b7c8d", "context_id": CONTEXTO}, MEMB),
+      "event_id": "0190b8c0-3333-7a4b-9c2d-3e4f5a6b7c8d"}, MEMB),
     # service/sesiones/captura.go (alCerrarTx)
     ("evaluaciones.session.closed",
      {"session_id": SESION, "contact_id": CONTACTO, "test_type_id": PRUEBA, "context_id": CONTEXTO,
