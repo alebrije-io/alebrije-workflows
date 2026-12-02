@@ -13,6 +13,7 @@ import importlib.util
 import json
 import os
 import pathlib
+import re
 import shutil
 
 import pytest
@@ -590,8 +591,8 @@ def test_pago_sin_mutacion_pasa(copia):
 # Paridad con Go: cada borde exige el MISMO veredicto que santhosh-tekuri/jsonschema v5.3.1
 # con AssertFormat=true (el de los contratos en Go). Los veredictos se midieron corriendo ese
 # validador sobre cada valor; no se derivaron a mano. Diferencia conocida entre versiones de
-# net/url (host entre corchetes que no es IPv6, `[` en mitad del host): Go 1.23 los acepta y
-# Go >= 1.25 los rechaza, por eso no se fijan aqui.
+# net/url de Go 1.26 (el de los contratos del fleet: alebrije-common-go/go.mod dice go 1.26.10):
+# un `[` solo vale al inicio del host y lo de dentro debe ser una IPv6 sin zona.
 # ---------------------------------------------------------------------------
 VEREDICTOS_DE_GO = {
     "date-time": [
@@ -708,12 +709,46 @@ VEREDICTOS_DE_GO = {
         ("http://a%20b/", False),
         ("http://a%24/", False),
         ("http://a%26/", False),
+        ("http://[a%25b]/", False),
+        ("http://[abc]/", False),
+        ("http://[]/", False),
+        ("http://[1.2.3.4]/", False),
+        ("http://[v1.x]/", False),
+        ("http://a[b/", False),
+        ("http://a[", False),
+        ("http://@a[b", False),
+        ("htp://%25[b", False),
+        ("http://[1]:/x?#z", False),
+        ("http://[::1]:/x", True),
+        ("http://[::1]x/", False),
+        ("http://[::1", False),
+        ("http://[[::1]/", False),
+        ("http://[::1]]/", False),
+        ("http://a]/", True),
+        ("http://[::ffff:1.2.3.4]/", True),
+        ("http://[::1%25]/", False),
+        ("http://[::%251]:8/", False),
+        ("http://[1:2:3:4:5:6:7:8]/", True),
+        ("http://[1::2::3]/", False),
+        ("http://[::01.2.3.4]/", False),
+        ("ftp://a:b:80/", False),
+        ("ftp://a:b/", False),
+        ("postgres://h1:5432,h2:5432/db", False),
+        ("http://a:b:80/", False),
+        ("x://a:b:c/", False),
+        ("x://a:1:2/", False),
     ],
     "uuid": [
         ("2f1c4e88-3a6b-4d52-9c10-7e5a9b6f2d31", True),
         ("2f1c4e88-3a6b-4d52-9c10-7e5a9b6f2d31\n", False),
         ("2f1c4e88-3a6b-4d52-9c10-7e5a9b6f2d3", False),
         ("urn:2f1c4e88-3a6b-4d52-9c10-7e5a9b6f2d31", False),
+        ("2f1c4e88-3a6b-4d52-9c10-7e5a9b6f2d31-", False),
+        ("2f1c4e88-3a6b-4d52-9c10-7e5a9b6f2d31}", False),
+        ("{2f1c4e88-3a6b-4d52-9c10-7e5a9b6f2d31}", False),
+        ("2f1c4e88-3a6b-4d52-9c10-7e5a9b6f2d31 ", False),
+        ("-2f1c4e88-3a6b-4d52-9c10-7e5a9b6f2d31", False),
+        ("2f1c4e883a6b4d529c107e5a9b6f2d31", False),
     ],
 }
 
@@ -779,7 +814,12 @@ def _lax_uri(valor):
 
     if re.search(r"\s", valor):
         return False
-    partes = urlsplit(valor)
+    try:
+        partes = urlsplit(valor)
+    except (
+        ValueError
+    ):  # urlsplit lanza ValueError con un host entre corchetes que no es IP
+        return False
     return bool(partes.scheme) and bool(partes.netloc)
 
 
@@ -846,17 +886,93 @@ def test_mutacion_citada_laxa_de_antes_rompe_la_paridad_de_email(monkeypatch):
     assert set(difieren) >= {'""@b.c', '"\x01"@b.c', '"\x7f"@b.c', '"\\\x01"@b.c'}
 
 
+def _veredicto_del_verificador(verificador, valor):
+    """Un verificador que lanza ValueError rechaza el valor (el contrato de FormatChecker)."""
+    try:
+        return bool(verificador(valor))
+    except ValueError:
+        return False
+
+
+def _difieren_de_go(formato, verificador):
+    return {
+        v
+        for v, e in VEREDICTOS_DE_GO[formato]
+        if _veredicto_del_verificador(verificador, v) is not e
+    }
+
+
 def test_mutacion_sin_la_exencion_de_percent25_rompe_la_paridad_de_uri(monkeypatch):
     """Sin la exencion de %25 (RFC 6874) el verificador rechaza URIs que Go acepta."""
-    import re
+    original = validador._host_desescapable
 
-    def _sin_exencion(texto):
-        if not validador._escapes_validos(texto):
-            return False
-        return all(int(h, 16) >= 0x80 for h in re.findall(r"%([0-9A-Fa-f]{2})", texto))
+    def _sin_exencion(host):
+        decodificados = re.findall(r"%([0-9A-Fa-f]{2})", host)
+        return original(host) and all(int(h, 16) >= 0x80 for h in decodificados)
 
-    monkeypatch.setattr(validador, "_escapes_de_host_validos", _sin_exencion)
-    difieren = [
-        v for v, e in VEREDICTOS_DE_GO["uri"] if bool(validador._es_uri(v)) is not e
-    ]
-    assert set(difieren) >= {"http://a%25b/", "http://a%25/", "http://%25/"}
+    monkeypatch.setattr(validador, "_host_desescapable", _sin_exencion)
+    difieren = _difieren_de_go("uri", validador._es_uri)
+    assert difieren >= {"http://a%25b/", "http://a%25/", "http://%25/"}
+
+
+def test_mutacion_corchetes_como_go_1_23_rompe_la_paridad_de_uri(monkeypatch):
+    """Un `[` en mitad del host o un corchete sin IPv6 (lo que aceptaba Go 1.23) no vale en 1.26."""
+
+    def _permisivo(host):
+        if host.startswith("["):
+            cierre = host.rfind("]")
+            if cierre == -1 or not validador._puerto_opcional(host[cierre + 1 :]):
+                return False
+            dentro = host[1:cierre]
+            return ":" not in dentro or validador._es_ipv6(dentro)
+        return True
+
+    monkeypatch.setattr(validador, "_host_de_uri_valido", _permisivo)
+    difieren = _difieren_de_go("uri", validador._es_uri)
+    assert difieren >= {
+        "http://[a%25b]/",
+        "http://[abc]/",
+        "http://[]/",
+        "http://[1.2.3.4]/",
+        "http://[v1.x]/",
+        "http://a[b/",
+        "http://a[",
+        "http://@a[b",
+        "htp://%25[b",
+        "http://[1]:/x?#z",
+    }
+
+
+def test_mutacion_dos_puntos_fuera_de_corchetes_rompe_la_paridad_de_uri(monkeypatch):
+    """Un host `a:b` sin corchetes falla en urlParse de Go en cualquier esquema, no solo en http."""
+    original = validador._host_de_uri_valido
+
+    def _puerto_tras_el_ultimo(host):
+        if "[" in host:
+            return original(host)
+        i = host.rfind(":")
+        return i == -1 or validador._puerto_opcional(host[i:])
+
+    monkeypatch.setattr(validador, "_host_de_uri_valido", _puerto_tras_el_ultimo)
+    difieren = _difieren_de_go("uri", validador._es_uri)
+    assert difieren >= {
+        "ftp://a:b:80/",
+        "postgres://h1:5432,h2:5432/db",
+        "x://a:1:2/",
+    }
+
+
+def test_mutacion_uuid_con_match_en_vez_de_fullmatch_rompe_la_paridad(monkeypatch):
+    """`match` deja pasar un guion o una llave al final, que uuid.UUID ignora y Go rechaza."""
+    patron = validador._PATRON_UUID
+
+    class _ConMatch:
+        def fullmatch(self, valor):
+            return patron.match(valor)
+
+    monkeypatch.setattr(validador, "_PATRON_UUID", _ConMatch())
+    difieren = _difieren_de_go("uuid", validador._es_uuid)
+    assert difieren >= {
+        "2f1c4e88-3a6b-4d52-9c10-7e5a9b6f2d31-",
+        "2f1c4e88-3a6b-4d52-9c10-7e5a9b6f2d31}",
+    }

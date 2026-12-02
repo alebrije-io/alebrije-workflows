@@ -249,23 +249,10 @@ def _es_correo(valor: object) -> bool:
 _ESQUEMA_DE_URI = re.compile(r"([A-Za-z][A-Za-z0-9+.\-]*):")
 _ESCAPE_VALIDO = re.compile(r"%(?![0-9A-Fa-f]{2})")
 _INFO_DE_USUARIO = re.compile(r"[A-Za-z0-9\-._~!$&'()*+,;=:%@]*")
-_CARACTER_DE_HOST = re.compile(
-    r"[A-Za-z0-9\-._~!$&'()*+,;=:\[\]<>\"%\u0080-\U0010ffff]*"
-)
 
 
 def _escapes_validos(texto: str) -> bool:
     return _ESCAPE_VALIDO.search(texto) is None
-
-
-def _escapes_de_host_validos(texto: str) -> bool:
-    """unescape(encodeHost): un %XX solo es valido si decodifica un byte >= 0x80, o es %25."""
-    if not _escapes_validos(texto):
-        return False
-    # %25 se exime (RFC 6874, url.go: `unhex(s[i+1]) < 8 && s[i:i+3] != "%25"`)
-    return all(
-        h == "25" or int(h, 16) >= 0x80 for h in re.findall(r"%([0-9A-Fa-f]{2})", texto)
-    )
 
 
 def _puerto_opcional(texto: str) -> bool:
@@ -276,23 +263,55 @@ def _puerto_opcional(texto: str) -> bool:
     return texto[0] == ":" and (resto == "" or (resto.isascii() and resto.isdigit()))
 
 
-def _host_de_uri_valido(host: str) -> bool:
-    """parseHost de net/url mas el chequeo de IPv6 de urlParse en el validador de Go.
+_HEX = frozenset(b"0123456789abcdefABCDEF")
+_PERMITIDOS_EN_HOST = frozenset(
+    b"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
+    b"!$&'()*+,;=:[]<>\"-_.~"
+)
 
-    Un host con `:` fuera de corchetes o con una IPv6 mal formada (zona incluida: net.ParseIP
-    no la acepta) es invalido. Un corchete sin `:` dentro se acepta como en Go 1.23 (el fleet);
-    Go >= 1.25 lo rechaza: esa diferencia entre versiones de net/url queda fuera de la regla.
+
+def _host_desescapable(host: str) -> bool:
+    """unescape(host, encodeHost) de net/url: False si Go da error.
+
+    Un byte ASCII crudo debe ser de host (alfanumerico, sub-delims, `:[]<>"-_.~`); un %XX solo
+    vale si decodifica un byte >= 0x80, salvo %25 (RFC 6874).
     """
-    if host.startswith("["):
+    datos = host.encode("utf-8", "replace")
+    i = 0
+    while i < len(datos):
+        c = datos[i]
+        if c == 0x25:
+            if (
+                i + 2 >= len(datos)
+                or datos[i + 1] not in _HEX
+                or datos[i + 2] not in _HEX
+            ):
+                return False
+            if int(datos[i + 1 : i + 3], 16) < 0x80 and datos[i : i + 3] != b"%25":
+                return False
+            i += 3
+            continue
+        if c < 0x80 and c not in _PERMITIDOS_EN_HOST:
+            return False
+        i += 1
+    return True
+
+
+def _host_de_uri_valido(host: str) -> bool:
+    """parseHost de net/url (Go 1.26, el de los contratos del fleet) mas urlParse del validador.
+
+    Un `[` solo vale en el indice 0 ("invalid IP-literal"), y lo de dentro debe ser una IPv6:
+    parseHost exige netip.ParseAddr que no sea IPv4 y urlParse exige ademas net.ParseIP, que
+    no admite zona (`%25eth0`). Fuera de corchetes, un `:` solo puede abrir el puerto.
+    """
+    i_corchete = host.rfind("[")
+    if i_corchete > 0:
+        return False
+    if i_corchete == 0:
         cierre = host.rfind("]")
-        if cierre == -1 or not _puerto_opcional(host[cierre + 1 :]):
+        if cierre < 0 or not _puerto_opcional(host[cierre + 1 :]):
             return False
-        dentro = host[1:cierre]
-        if ":" in dentro and not _es_ipv6(dentro):
-            return False
-        return _CARACTER_DE_HOST.fullmatch(
-            dentro
-        ) is not None and _escapes_de_host_validos(dentro)
+        return _es_ipv6(host[1:cierre])
     nombre = host
     i = host.rfind(":")
     if i != -1:
@@ -301,9 +320,7 @@ def _host_de_uri_valido(host: str) -> bool:
         nombre = host[:i]
     if ":" in nombre:
         return False
-    return _CARACTER_DE_HOST.fullmatch(host) is not None and _escapes_de_host_validos(
-        host
-    )
+    return _host_desescapable(host)
 
 
 def _es_uri(valor: object) -> bool:
