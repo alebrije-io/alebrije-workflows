@@ -46,7 +46,7 @@
               "type": "string",
               "format": "uuid",
               "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
-              "description": "Contacto de la membresia (UUID de crm). Productores: alebrije-mod-membresias-go (creditos/servicio.go, camino vivo, y reconciliador/pgstore.go). HOY NINGUNO LO MANDA (medido en origin/main: solo reserva_id, membership_id, person_id y context_id); lo traera el carril m-memb-activada-importe, en los DOS sitios. Mientras no llegue, el campo es declarativo. Opcional en v1 (volverlo requerido rompe y pide v2, README seccion 6). Consumidor: alebrije-mod-cadences-ex, cuyas reglas de inscripcion por credit.consumed resuelven el telefono en crm por este contact_id (membership_enrollment.ex, prepare/2); sin el, la regla no inscribe (queda omitted_no_phone), asi que mientras los productores no lo manden no hay inscripcion por credit.consumed."
+              "description": "Contacto de la membresia (UUID de crm). Productores: alebrije-mod-membresias-go, que lo manda en data en sus DOS sitios, el camino vivo (internal/service/creditos/servicio.go, desde la membresia duena de la reserva) y el reconciliador (internal/service/reconciliador/pgstore.go); verificado en origin/main con el commit 8396c9e. Opcional en v1 (volverlo requerido rompe y pide v2, README seccion 6). Consumidor: alebrije-mod-cadences-ex, cuyas reglas de inscripcion por credit.consumed resuelven el telefono en crm por este contact_id (membership_enrollment.ex, prepare/2); sin el, la regla no inscribe (queda omitted_no_phone), asi que un evento sin contact_id no inscribe."
             }
           },
           "additionalProperties": true

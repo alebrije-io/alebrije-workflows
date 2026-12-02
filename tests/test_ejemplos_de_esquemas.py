@@ -40,6 +40,8 @@ EVENTOS_MOTTAIN = [
     "evaluaciones.session.closed",
     "evaluaciones.next_evaluation.scheduled",
     "agenda.class_session.cancelled",
+    "auth.module.activated",
+    "auth.module.deactivated",
 ]
 
 
@@ -72,6 +74,17 @@ def test_mutacion_obligatorio_borrado_pone_roja_la_prueba(copia):
         "membresias.membership.expired.example.json" in e and "membership_id" in e
         for e in errores
     )
+
+
+@pytest.mark.parametrize("tipo", ["auth.module.activated", "auth.module.deactivated"])
+def test_mutacion_auth_module_sin_module_id_da_fail(copia, tipo):
+    ruta = copia / f"{tipo}.example.json"
+    doc = json.loads(ruta.read_text())
+    cuerpo = doc["data"] if "data" in doc else doc
+    del cuerpo["module_id"]
+    ruta.write_text(json.dumps(doc))
+    errores, _ = validador.validar(str(copia))
+    assert any(f"{tipo}.example.json" in e and "module_id" in e for e in errores)
 
 
 def test_mutacion_obligatorio_borrado_en_evento_plano(copia):
