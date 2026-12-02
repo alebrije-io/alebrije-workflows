@@ -48,7 +48,8 @@
             },
             "expiry_date": {
               "type": "string",
-              "description": "Lot expiry date as the repo's string (models/inventory.go:130, inventory_repo.go:671); not pinned to a date format because the scan query formats it."
+              "format": "date",
+              "description": "Lot expiry date as the repo's string (models/inventory.go:130, inventory_repo.go:671). The scan query always formats it as TO_CHAR(i.expiry_date, 'YYYY-MM-DD') (inventory_repo.go:597), so it is pinned to format date."
             },
             "available_stock": {
               "type": "integer",
