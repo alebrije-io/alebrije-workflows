@@ -8,8 +8,8 @@ modos: con el FormatChecker estandar (mide `format: uuid`) y SIN el (mide solo e
 lo que hace cumplir un validador que no aplica formatos). credit.consumed ademas declara contact_id
 (opcional, uuid): cadences resuelve el telefono en crm por el.
 
-Ejecutar:
-    python -m pytest tests/test_membresias_context_id_esquema.py -p no:cacheprovider -q --no-cov
+Ejecutar (el repo no trae .venv propio; se usa el de alebrije-adapt-paperclip, jsonschema 4.26.0):
+    <alebrije-adapt-paperclip>/.venv/bin/python -m pytest tests/test_membresias_context_id_esquema.py -p no:cacheprovider -q --no-cov
 """
 
 from __future__ import annotations
@@ -68,7 +68,11 @@ def _errores(
 
 def _sin_pattern(esquema: dict, campo: str) -> dict:
     mutado = copy.deepcopy(esquema)
-    del mutado["allOf"][1]["properties"]["data"]["properties"][campo]["pattern"]
+    props = mutado["allOf"][1]["properties"]["data"]["properties"]
+    assert "pattern" in props.get(campo, {}), (
+        f"{campo} debe declarar `pattern` en el esquema"
+    )
+    del props[campo]["pattern"]
     return mutado
 
 
@@ -93,9 +97,9 @@ def test_context_id_que_no_es_uuid_se_rechaza(tipo, valor):
 
 
 @pytest.mark.parametrize("tipo", TIPOS)
-@pytest.mark.parametrize("valor", ["no-es-uuid", "", 7, None])
+@pytest.mark.parametrize("valor", ["no-es-uuid", ""])
 def test_context_id_que_no_es_uuid_se_rechaza_sin_format_checker(tipo, valor):
-    """Sin FormatChecker lo unico que rechaza el uuid mal formado es el pattern."""
+    """Sin FormatChecker, un string mal formado solo lo rechaza el pattern (7 y None los cubre `type`)."""
     evento = copy.deepcopy(_carga(tipo, "example.json"))
     evento["data"]["context_id"] = valor
     assert _errores(tipo, evento, formatos=False) != []
@@ -116,6 +120,7 @@ CREDITO = "membresias.credit.consumed"
 @pytest.mark.parametrize("formatos", [True, False])
 def test_credit_consumed_contact_id_es_opcional(formatos):
     evento = copy.deepcopy(_carga(CREDITO, "example.json"))
+    assert "contact_id" in evento["data"], "el ejemplo debe traer data.contact_id"
     del evento["data"]["contact_id"]
     assert _errores(CREDITO, evento, formatos=formatos) == []
 
