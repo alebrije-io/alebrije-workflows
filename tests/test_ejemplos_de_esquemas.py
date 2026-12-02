@@ -147,13 +147,14 @@ def test_esquemas_sin_ningun_ejemplo_falla(copia):
 def test_cubre_esquemas_de_planned_y_versiones_distintas_de_v1(copia):
     _, conteos = validador.validar(str(copia))
     # Censo independiente del patron del validador: por contenido, todo json que no es un
-    # ejemplo y se declara esquema ($schema + $id).
+    # ejemplo y se declara esquema ($schema); el $id no se exige (el validador acepta
+    # esquemas sin el).
     total = 0
     for ruta in copia.rglob("*.json"):
         if ruta.name.endswith(".example.json"):
             continue
         doc = json.loads(ruta.read_text())
-        if "$schema" in doc and "$id" in doc:
+        if "$schema" in doc:
             total += 1
     assert total > 100
     assert conteos["esquemas"] == total
@@ -316,3 +317,74 @@ def test_dos_versiones_del_mismo_evento_hacen_ambiguo_el_ejemplo(copia):
     assert any(
         "membresias.credit.low.example.json" in e and "ambiguo" in e for e in errores
     )
+
+
+# Lista literal (no importada del validador): si alguien quita una clave del validador, la
+# parametrizada de abajo la sigue exigiendo y muere.
+CLAVES_DE_SUBESQUEMA_ESPERADAS = [
+    "additionalItems",
+    "additionalProperties",
+    "allOf",
+    "anyOf",
+    "contains",
+    "else",
+    "if",
+    "items",
+    "not",
+    "oneOf",
+    "propertyNames",
+    "then",
+]
+CLAVES_DE_LISTA = {"allOf", "anyOf", "oneOf"}
+CLAVES_DE_MAPA_ESPERADAS = [
+    "properties",
+    "patternProperties",
+    "definitions",
+    "dependencies",
+]
+COLGANTE = {"$ref": "https://alebrije.io/schemas/no-existe.v1.json"}
+
+
+def test_las_claves_del_validador_son_exactamente_las_esperadas():
+    assert sorted(validador.CLAVES_DE_SUBESQUEMA) == CLAVES_DE_SUBESQUEMA_ESPERADAS
+    assert sorted(validador.CLAVES_DE_MAPA) == sorted(CLAVES_DE_MAPA_ESPERADAS)
+
+
+def _errores_con_clave(copia, clave, valor):
+    ruta = copia / "planned" / "rewards.level.achieved.v1.json"
+    doc = json.loads(ruta.read_text())
+    doc[clave] = valor
+    ruta.write_text(json.dumps(doc))
+    errores, _ = validador.validar(str(copia))
+    return errores
+
+
+@pytest.mark.parametrize("clave", CLAVES_DE_SUBESQUEMA_ESPERADAS)
+def test_ref_colgante_bajo_cada_clave_de_subesquema_falla(copia, clave):
+    valor = [COLGANTE] if clave in CLAVES_DE_LISTA else COLGANTE
+    errores = _errores_con_clave(copia, clave, valor)
+    assert any(
+        "rewards.level.achieved.v1.json" in e and "$ref sin resolver" in e
+        for e in errores
+    )
+
+
+@pytest.mark.parametrize("clave", CLAVES_DE_MAPA_ESPERADAS)
+def test_ref_colgante_bajo_cada_clave_de_mapa_falla(copia, clave):
+    errores = _errores_con_clave(copia, clave, {"nombre_libre": COLGANTE})
+    assert any(
+        "rewards.level.achieved.v1.json" in e and "$ref sin resolver" in e
+        for e in errores
+    )
+
+
+def test_el_censo_cuenta_un_esquema_sin_id(copia):
+    _, antes = validador.validar(str(copia))
+    (copia / "sin.id.censo.v1.json").write_text(
+        json.dumps(
+            {"$schema": "http://json-schema.org/draft-07/schema#", "type": "object"}
+        )
+    )
+    errores, despues = validador.validar(str(copia))
+    assert errores == []
+    assert despues["esquemas"] == antes["esquemas"] + 1
