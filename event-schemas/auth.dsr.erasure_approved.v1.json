@@ -4,7 +4,38 @@
   "title": "auth.dsr.erasure_approved v1",
   "description": "Canonical USER/SUBJECT-level GDPR/LFPDPPP erasure fan-out trigger. Emitted DURABLY by svc-auth GDPRService.approve_dsr via the transactional outbox (ADR-117 §13) when a data-subject ERASURE request is approved. Published as {\"message\": json.dumps(payload)} on stream alebrije:events:auth and consumed by every module to purge the subject's data. FLAT payload (does NOT use the envelope.v1 data-nested shape) — fields are top-level, matching the real producer at gdpr_service.py:191-218 and the consumer parse paths. Supersedes the legacy auth.user.deletion_requested event (no longer produced; consumers accept it only for backward compatibility). DISTINCT from the tenant-offboarding Temporal saga (TENANT granularity).",
   "type": "object",
-  "required": ["event_id", "event_type", "schema_version", "tenant_id", "user_id", "dsr_id", "audit"],
+  "required": ["event_id", "event_type", "schema_version", "tenant_id", "dsr_id", "audit"],
+  "anyOf": [
+    {
+      "required": ["user_id"]
+    },
+    {
+      "required": ["data_subject"],
+      "properties": {
+        "data_subject": {
+          "required": ["email"],
+          "properties": {
+            "email": {
+              "minLength": 1
+            }
+          }
+        }
+      }
+    },
+    {
+      "required": ["data_subject"],
+      "properties": {
+        "data_subject": {
+          "required": ["phone"],
+          "properties": {
+            "phone": {
+              "minLength": 1
+            }
+          }
+        }
+      }
+    }
+  ],
   "properties": {
     "event_id": {
       "type": "string",
@@ -27,7 +58,7 @@
     "user_id": {
       "type": "string",
       "format": "uuid",
-      "description": "UUID of the data subject (User) whose data must be purged across all modules."
+      "description": "UUID of the data subject (User) whose data must be purged across all modules. Omitted (never null) when the DSR came from the public endpoint or the customer app without a User (A-186 R3): then data_subject.email or data_subject.phone identifies the subject, and the anyOf above requires one of the three."
     },
     "dsr_id": {
       "type": "string",
@@ -41,7 +72,11 @@
       "properties": {
         "email": {
           "type": "string",
-          "description": "Data-subject email at approval time, for the erasure audit trail."
+          "description": "Data-subject email at approval time, for the erasure audit trail. The producer always sends the key; it is an empty string for a DSR of the customer app that only has a phone."
+        },
+        "phone": {
+          "type": "string",
+          "description": "E.164 phone of the data subject, sent only when the DSR carries one (customer app without email): consumers find the contact by (tenant, phone)."
         }
       },
       "additionalProperties": true
