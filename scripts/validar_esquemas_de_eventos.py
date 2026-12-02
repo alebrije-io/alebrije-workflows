@@ -125,7 +125,9 @@ def validar(schema_dir: str = SCHEMA_DIR) -> tuple[list[str], dict[str, int]]:
     for rel in ejemplos:
         nombre = rel
         base = rel[: -len(SUFIJO_EJEMPLO)]
-        candidatos = [rel_e for rel_e in esquemas if PATRON_ESQUEMA.sub("", rel_e) == base]
+        candidatos = [
+            rel_e for rel_e in esquemas if PATRON_ESQUEMA.sub("", rel_e) == base
+        ]
         if not candidatos:
             errores.append(f"{nombre}: ejemplo sin esquema {base}.vN.json")
             continue
@@ -152,7 +154,9 @@ def validar(schema_dir: str = SCHEMA_DIR) -> tuple[list[str], dict[str, int]]:
     if not esquemas:
         errores.append("no se encontro ningun esquema: no se midio nada")
     if esquemas and not ejemplos:
-        errores.append("hay esquemas pero no se encontro ningun ejemplo: no se midio nada")
+        errores.append(
+            "hay esquemas pero no se encontro ningun ejemplo: no se midio nada"
+        )
     elif not ejemplos:
         errores.append("no se encontro ningun ejemplo: no se midio nada")
     conteos = {

@@ -115,7 +115,10 @@ def test_ref_colgante_en_esquema_sin_ejemplo_falla(copia):
     doc["allOf"][0] = {"$ref": "https://alebrije.io/schemas/no-existe.v1.json"}
     ruta.write_text(json.dumps(doc))
     errores, conteos = validador.validar(str(copia))
-    assert any("rewards.level.achieved.v1.json" in e and "$ref sin resolver" in e for e in errores)
+    assert any(
+        "rewards.level.achieved.v1.json" in e and "$ref sin resolver" in e
+        for e in errores
+    )
     assert conteos["compilados"] < conteos["esquemas"]
 
 
@@ -125,7 +128,10 @@ def test_ref_local_colgante_falla(copia):
     doc["properties"] = {"x": {"$ref": "#/definitions/no_existe"}}
     ruta.write_text(json.dumps(doc))
     errores, _ = validador.validar(str(copia))
-    assert any("membresias.credit.low.v1.json" in e and "$ref sin resolver" in e for e in errores)
+    assert any(
+        "membresias.credit.low.v1.json" in e and "$ref sin resolver" in e
+        for e in errores
+    )
 
 
 def test_esquemas_sin_ningun_ejemplo_falla(copia):
@@ -140,11 +146,15 @@ def test_esquemas_sin_ningun_ejemplo_falla(copia):
 
 def test_cubre_esquemas_de_planned_y_versiones_distintas_de_v1(copia):
     _, conteos = validador.validar(str(copia))
-    total = sum(1 for _ in copia.rglob("*.json") if validador.PATRON_ESQUEMA.search(_.name))
+    total = sum(
+        1 for _ in copia.rglob("*.json") if validador.PATRON_ESQUEMA.search(_.name)
+    )
     assert conteos["esquemas"] == total
     assert (copia / "planned" / "rewards.level.achieved.v1.json").exists()
     v2 = copia / "otro.evento.v2.json"
-    v2.write_text(json.dumps({"$id": "https://x/otro.v2.json", "type": "no-es-un-tipo"}))
+    v2.write_text(
+        json.dumps({"$id": "https://x/otro.v2.json", "type": "no-es-un-tipo"})
+    )
     errores, conteos2 = validador.validar(str(copia))
     assert conteos2["esquemas"] == total + 1
     assert any("otro.evento.v2.json: no compila" in e for e in errores)
