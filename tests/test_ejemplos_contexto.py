@@ -10,10 +10,20 @@ Reglas (medidas en los productores, no inventadas):
   3. membership.activated trae data.inicio y data.fin (RFC3339 UTC), fin > inicio.
   4. payments.* no lleva context_id ni trace_id en el sobre. Camino medido en
      alebrije-mod-payments-go (origin/main):
-       payments.payment.completed -> outbox.EmitEvent (service/outbox_publisher.go:122, camino
-         con tx de HybridEventPublisher, hybrid_publisher.go:83) -> poller de common-go v0.12.4
-         (outbox/poller.go:498-516): producer {"service": "outbox-poller"}, sin version; el data
-         lleva ademas tenant_id (outbox_publisher.go:97-105).
+       payments.payment.completed tiene DOS publicadores reales:
+         a) MercadoPago con tx -> outbox.EmitEvent (service/outbox_publisher.go:122, camino con
+            tx de HybridEventPublisher, hybrid_publisher.go:82-83) -> poller de common-go v0.12.4
+            (outbox/poller.go:498-516): producer {"service": "outbox-poller"}, sin version.
+         b) Stripe sin tx (webhook_ingest.go:1432, emitPaymentCompleted(ctx, nil, ...), ruta
+            cableada en router.go:1054) y fallback de MercadoPago sin beginner
+            (webhook_ingest.go:601) -> hybrid_publisher.go:88 -> event_publisher.go:228-247
+            -> buildFallbackEnvelope (:280-295): producer {"service": "alebrije-mod-payments-go"},
+            sin version.
+         En ambos: sin context_id, trace_id ni producer.version, y data.tenant_id
+         (outbox_publisher.go:100; event_publisher.go:232). El ejemplo canonico usa el del poller;
+         la regla acepta los dos. data solo trae lo que emiten ambos caminos (payment_id, link_id,
+         tenant_id, contact_phone, amount, currency, method, contact_id y referencia/monedas
+         opcionales), no invoice_id, provider, provider_transaction_id, settled_at ni metadata.
        payments.subscription.renewed|past_due|unpaid -> RedisEventPublisher.PublishSubscriptionLifecycle
          (event_publisher.go:383, llamado desde renewal_worker.go:401) -> buildFallbackEnvelope
          (event_publisher.go:280-295): producer {"service": "alebrije-mod-payments-go"}, sin version.
@@ -164,7 +174,21 @@ def test_regla3_mutacion_fin_no_posterior():
 
 
 PAYMENTS_POLLER = ["payments.payment.completed"]
+PRODUCERS_COMPLETED = ({"service": "outbox-poller"}, {"service": "alebrije-mod-payments-go"})
+DATA_NO_EMITIDA = ("invoice_id", "provider", "provider_transaction_id", "settled_at", "metadata")
 PAYMENTS_FALLBACK = PAYMENTS[1:]
+
+
+def errores_sobre_completed(doc: dict) -> list[str]:
+    errs = errores_sin_context_id(doc)
+    if "trace_id" in doc:
+        errs.append("el sobre de completed no lleva trace_id")
+    if doc.get("producer") not in PRODUCERS_COMPLETED:
+        errs.append("producer debe ser outbox-poller o alebrije-mod-payments-go, sin version")
+    for campo in DATA_NO_EMITIDA:
+        if campo in doc.get("data", {}):
+            errs.append(f"data.{campo} no lo emite ningun camino")
+    return errs
 
 
 def errores_sobre_fallback_payments(doc: dict) -> list[str]:
@@ -188,21 +212,41 @@ def test_regla4_mutacion_payments_con_context_id():
 
 
 @pytest.mark.parametrize("tipo", PAYMENTS_POLLER)
-def test_regla4_payment_completed_lleva_el_sobre_del_poller(tipo):
-    assert errores_sobre_poller(_doc(tipo)) == []
+def test_regla4_payment_completed_lleva_el_sobre_de_un_publicador_real(tipo):
+    assert errores_sobre_completed(_doc(tipo)) == []
+
+
+def test_regla4_completed_acepta_el_sobre_real_de_stripe():
+    doc = copy.deepcopy(_doc(PAYMENTS_POLLER[0]))
+    doc["producer"] = {"service": "alebrije-mod-payments-go"}
+    assert errores_sobre_completed(doc) == []
 
 
 @pytest.mark.parametrize("campo", ["context_id", "trace_id"])
 def test_regla4_mutacion_completed_con_campo_inventado(campo):
     doc = copy.deepcopy(_doc(PAYMENTS_POLLER[0]))
     doc[campo] = "x"
-    assert errores_sobre_poller(doc)
+    assert errores_sobre_completed(doc)
 
 
-def test_regla4_mutacion_completed_con_producer_de_payments():
+@pytest.mark.parametrize("servicio", ["outbox-poller", "alebrije-mod-payments-go"])
+def test_regla4_mutacion_completed_con_version(servicio):
     doc = copy.deepcopy(_doc(PAYMENTS_POLLER[0]))
-    doc["producer"] = {"service": "alebrije-mod-payments-go", "version": "0.5.12"}
-    assert errores_sobre_poller(doc)
+    doc["producer"] = {"service": servicio, "version": "0.5.12"}
+    assert errores_sobre_completed(doc)
+
+
+def test_regla4_mutacion_completed_con_producer_ajeno():
+    doc = copy.deepcopy(_doc(PAYMENTS_POLLER[0]))
+    doc["producer"] = {"service": "otro"}
+    assert errores_sobre_completed(doc)
+
+
+@pytest.mark.parametrize("campo", DATA_NO_EMITIDA)
+def test_regla4_mutacion_completed_con_data_no_emitida(campo):
+    doc = copy.deepcopy(_doc(PAYMENTS_POLLER[0]))
+    doc["data"][campo] = "x"
+    assert errores_sobre_completed(doc)
 
 
 def test_regla4_completed_data_lleva_tenant_id_del_sobre():
