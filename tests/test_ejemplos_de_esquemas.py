@@ -659,6 +659,21 @@ VEREDICTOS_DE_GO = {
         ("ñ@b.c", True),
         ("a@ñ.c", False),
         ("a@b.c\n", False),
+        ('""@b.c', False),
+        ('"\x01"@b.c', False),
+        ('"\x7f"@b.c', False),
+        ('"\x00"@b.c', False),
+        ('"\\\x01"@b.c', False),
+        ('"\\\r"@b.c', False),
+        ('"a\nb"@c.d', False),
+        ('"a"b"@c.d', False),
+        ('"a@b.c', False),
+        ('"a\tb"@c.d', True),
+        ('"ñ"@b.c', True),
+        ('"a\\"b"@c.d', True),
+        ('"\\ "@b.c', True),
+        ('" "@b.c', True),
+        ('"a\\\\b"@c.d', True),
     ],
     "uri": [
         ("https://alebrije.io/x", True),
@@ -685,6 +700,14 @@ VEREDICTOS_DE_GO = {
         ("https://u:p@h/", True),
         ("https://u@p@h/", True),
         ("http://[fe80::1%25eth0]/", False),
+        ("http://a%25b/", True),
+        ("http://a%25/", True),
+        ("http://%25/", True),
+        ("http://a%C3%B1%25/", True),
+        ("http://a%2f/", False),
+        ("http://a%20b/", False),
+        ("http://a%24/", False),
+        ("http://a%26/", False),
     ],
     "uuid": [
         ("2f1c4e88-3a6b-4d52-9c10-7e5a9b6f2d31", True),
@@ -806,3 +829,34 @@ def test_los_bordes_medidos_del_juez_fallan_con_el_laxo_y_pasan_con_el_real():
     assert _veredicto("date-time", "2026-06-18T23:59:60Z")
     assert _lax_correo("a@b") is False and _veredicto("email", "a@b")
     assert _lax_correo("a..b@c.d") is True and not _veredicto("email", "a..b@c.d")
+
+
+def test_mutacion_citada_laxa_de_antes_rompe_la_paridad_de_email(monkeypatch):
+    """Con la regex citada de antes (acepta vacia, control y `\\` + control) la tabla falla."""
+    import re
+
+    monkeypatch.setattr(
+        validador, "_PARTE_LOCAL_CITADA", re.compile(r'"(?:[^"\\\r\n]|\\.)*"')
+    )
+    difieren = [
+        v
+        for v, e in VEREDICTOS_DE_GO["email"]
+        if bool(validador._es_correo(v)) is not e
+    ]
+    assert set(difieren) >= {'""@b.c', '"\x01"@b.c', '"\x7f"@b.c', '"\\\x01"@b.c'}
+
+
+def test_mutacion_sin_la_exencion_de_percent25_rompe_la_paridad_de_uri(monkeypatch):
+    """Sin la exencion de %25 (RFC 6874) el verificador rechaza URIs que Go acepta."""
+    import re
+
+    def _sin_exencion(texto):
+        if not validador._escapes_validos(texto):
+            return False
+        return all(int(h, 16) >= 0x80 for h in re.findall(r"%([0-9A-Fa-f]{2})", texto))
+
+    monkeypatch.setattr(validador, "_escapes_de_host_validos", _sin_exencion)
+    difieren = [
+        v for v, e in VEREDICTOS_DE_GO["uri"] if bool(validador._es_uri(v)) is not e
+    ]
+    assert set(difieren) >= {"http://a%25b/", "http://a%25/", "http://%25/"}

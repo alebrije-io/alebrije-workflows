@@ -210,7 +210,12 @@ def _es_ipv6(valor: str) -> bool:
 
 
 _ATEXT = re.compile(r"[A-Za-z0-9!#$%&'*+\-/=?^_`{|}~\u0080-\U0010ffff]+")
-_PARTE_LOCAL_CITADA = re.compile(r'"(?:[^"\\\r\n]|\\.)*"')
+# consumeQuotedString de net/mail: dentro de las comillas solo qtext (VCHAR sin `"` ni `\`),
+# espacio/tab o multibyte; tras `\` solo VCHAR, espacio/tab o multibyte; y la cadena vacia
+# se rechaza (`""@b.c`).
+_PARTE_LOCAL_CITADA = re.compile(
+    r'"(?:[!#-\[\]-~ \t\u0080-\U0010ffff]|\\[!-~ \t\u0080-\U0010ffff])+"'
+)
 
 
 def _es_correo(valor: object) -> bool:
@@ -254,10 +259,13 @@ def _escapes_validos(texto: str) -> bool:
 
 
 def _escapes_de_host_validos(texto: str) -> bool:
-    """unescape(encodeHost): un %XX solo es valido si decodifica un byte no ASCII (>= 0x80)."""
+    """unescape(encodeHost): un %XX solo es valido si decodifica un byte >= 0x80, o es %25."""
     if not _escapes_validos(texto):
         return False
-    return all(int(h, 16) >= 0x80 for h in re.findall(r"%([0-9A-Fa-f]{2})", texto))
+    # %25 se exime (RFC 6874, url.go: `unhex(s[i+1]) < 8 && s[i:i+3] != "%25"`)
+    return all(
+        h == "25" or int(h, 16) >= 0x80 for h in re.findall(r"%([0-9A-Fa-f]{2})", texto)
+    )
 
 
 def _puerto_opcional(texto: str) -> bool:
