@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://alebrije.io/schemas/agenda.external_visit.recorded.v1.json",
   "title": "agenda.external_visit.recorded v1",
-  "description": "FLAT payload (does NOT use the envelope.v1 data-nested shape) — los campos van al nivel superior, igual que los dos productores reales. Agenda registra una visita que ya llega en estado terminal desde un agregador externo (Wellhub, TotalPass; ADR-193) en vez de appointment.created. Productores, ambos al stream events:agenda: (1) alebrije-mod-agenda-ex event_publisher.ex publish_external_visit_recorded (payload/1: 12 llaves siempre presentes como cadena, un valor ausente llega como cadena vacia; person_id y contact_id solo si no estan en blanco); (2) outbox.ex envelope_for/2 (solo 6 llaves siempre, contact_id y person_id omitidos si en blanco, event_id estampado al relevar; NO trae service_type/context_id/start_time/end_time/domicile_address/booking_source/contact_name). Por eso solo las 6 comunes son requeridas. Consumidor: alebrije-mod-cadences-ex appointment_exit_consumer.ex lee event_type, tenant_id y contact_phone (apaga cadencias por conversion).",
+  "description": "FLAT payload (does NOT use the envelope.v1 data-nested shape) — los campos van al nivel superior, igual que los dos productores reales. Agenda registra una visita que ya llega en estado terminal desde un origen externo en vez de appointment.created. Origen real HOY: toronja (booking_source, unico en @external_sync_sources de appointment.ex: ordenes de laboratorio que ya llegan terminales); los agregadores Wellhub/TotalPass (ADR-193) son un adaptador FUTURO sin cablear y hoy el productor no puede emitir booking_source wellhub. Productores, ambos al stream events:agenda: (1) alebrije-mod-agenda-ex event_publisher.ex publish_external_visit_recorded (payload/1: 12 llaves siempre presentes como cadena, un valor ausente llega como cadena vacia; person_id y contact_id solo si no estan en blanco); (2) outbox.ex envelope_for/2 (solo 6 llaves siempre, contact_id y person_id omitidos si en blanco, event_id estampado al relevar; NO trae service_type/context_id/start_time/end_time/domicile_address/booking_source/contact_name). Por eso solo las 6 comunes son requeridas. CONSUMIDOR: ninguno medido en runtime. alebrije-mod-cadences-ex appointment_exit_consumer.ex NO recibe este evento: sus dos instancias se suscriben a los streams legados appointment.created y appointment.cancelled, nunca a events:agenda (moduledoc :13). El unico suscriptor de events:agenda que lo ve es alebrije-mod-field-ops-ex agenda_cancellation_consumer.ex, que lo ackea sin tocarlo. Las claves event_type, tenant_id y contact_phone son las que un consumidor de cadences leeria si se suscribiera (decision pendiente de main), no un hecho actual.",
   "type": "object",
   "required": [
     "event_type",
@@ -15,7 +15,7 @@
   "properties": {
     "event_type": {
       "const": "agenda.external_visit.recorded",
-      "description": "Lo estampa EventPublisher.publish/3 y Outbox.envelope_for/2. Lo lee cadences (apagar/2)."
+      "description": "Lo estampa EventPublisher.publish/3 y Outbox.envelope_for/2. Discriminador; ningun consumidor lo lee hoy desde events:agenda (cadences no esta suscrito)."
     },
     "appointment_id": {
       "type": "string",
@@ -23,7 +23,7 @@
     },
     "tenant_id": {
       "type": "string",
-      "description": "Tenant dueno (ADR-25). Lo lee cadences para rutear la DB; vacio = el consumidor descarta."
+      "description": "Tenant dueno (ADR-25). Un futuro consumidor de cadences lo leeria para rutear la DB; vacio = se descartaria."
     },
     "calendar_id": {
       "type": "string",
@@ -31,7 +31,7 @@
     },
     "contact_phone": {
       "type": "string",
-      "description": "Telefono del contacto. Lo lee cadences para casar la inscripcion; cadena vacia si falta (LEY DE ADMISION: sin telefono no cuelga nada)."
+      "description": "Telefono del contacto. Un futuro consumidor de cadences lo leeria para casar la inscripcion; cadena vacia si falta (LEY DE ADMISION: sin telefono no cuelga nada)."
     },
     "status": {
       "type": "string",
@@ -51,7 +51,7 @@
     },
     "service_type": {
       "type": "string",
-      "description": "Solo camino directo (event_publisher); cadena vacia si falta."
+      "description": "Solo camino directo (event_publisher); uno de lab_standard, lab_domicile, consultation, other; cadena vacia si falta."
     },
     "context_id": {
       "type": "string",
@@ -71,7 +71,7 @@
     },
     "booking_source": {
       "type": "string",
-      "description": "Solo camino directo; origen de la visita, cadena vacia si falta."
+      "description": "Solo camino directo; origen de la visita. Hoy solo toronja emite este evento; cadena vacia si falta."
     },
     "contact_name": {
       "type": "string",

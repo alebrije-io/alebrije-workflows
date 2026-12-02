@@ -5,12 +5,12 @@
   "calendar_id": "e1e2e3e4-e5e6-4e7e-8e8e-e9eaebecedee",
   "contact_phone": "+5215512345678",
   "status": "completed",
-  "service_type": "gym_visit",
+  "service_type": "lab_standard",
   "context_id": "d5c4b3a2-9180-4f7e-8d6c-5b4a39281706",
   "start_time": "2026-12-02 18:00:00Z",
   "end_time": "2026-12-02 19:00:00Z",
   "domicile_address": "",
-  "booking_source": "wellhub",
+  "booking_source": "toronja",
   "contact_name": "Cliente de Ejemplo",
   "contact_id": "c1c2c3c4-c5c6-4c7c-8c8c-c9cacbcccdce"
 }
