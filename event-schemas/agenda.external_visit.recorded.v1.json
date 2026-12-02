@@ -1,0 +1,82 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://alebrije.io/schemas/agenda.external_visit.recorded.v1.json",
+  "title": "agenda.external_visit.recorded v1",
+  "description": "FLAT payload (does NOT use the envelope.v1 data-nested shape) — los campos van al nivel superior, igual que los dos productores reales. Agenda registra una visita que ya llega en estado terminal desde un agregador externo (Wellhub, TotalPass; ADR-193) en vez de appointment.created. Productores, ambos al stream events:agenda: (1) alebrije-mod-agenda-ex event_publisher.ex publish_external_visit_recorded (payload/1: 12 llaves siempre presentes como cadena, un valor ausente llega como cadena vacia; person_id y contact_id solo si no estan en blanco); (2) outbox.ex envelope_for/2 (solo 6 llaves siempre, contact_id y person_id omitidos si en blanco, event_id estampado al relevar; NO trae service_type/context_id/start_time/end_time/domicile_address/booking_source/contact_name). Por eso solo las 6 comunes son requeridas. Consumidor: alebrije-mod-cadences-ex appointment_exit_consumer.ex lee event_type, tenant_id y contact_phone (apaga cadencias por conversion).",
+  "type": "object",
+  "required": [
+    "event_type",
+    "appointment_id",
+    "tenant_id",
+    "calendar_id",
+    "contact_phone",
+    "status"
+  ],
+  "properties": {
+    "event_type": {
+      "const": "agenda.external_visit.recorded",
+      "description": "Lo estampa EventPublisher.publish/3 y Outbox.envelope_for/2. Lo lee cadences (apagar/2)."
+    },
+    "appointment_id": {
+      "type": "string",
+      "description": "Visita registrada (UUID como cadena); cadena vacia si falta."
+    },
+    "tenant_id": {
+      "type": "string",
+      "description": "Tenant dueno (ADR-25). Lo lee cadences para rutear la DB; vacio = el consumidor descarta."
+    },
+    "calendar_id": {
+      "type": "string",
+      "description": "Calendario; cadena vacia si falta."
+    },
+    "contact_phone": {
+      "type": "string",
+      "description": "Telefono del contacto. Lo lee cadences para casar la inscripcion; cadena vacia si falta (LEY DE ADMISION: sin telefono no cuelga nada)."
+    },
+    "status": {
+      "type": "string",
+      "description": "Estado terminal de la visita (to_string del status del appointment); cadena vacia si falta."
+    },
+    "event_id": {
+      "type": "string",
+      "description": "Solo camino outbox: id determinista de la fila, estampado al relevar para dedup."
+    },
+    "contact_id": {
+      "type": "string",
+      "description": "Contacto CRM; el productor lo omite si esta en blanco (ambos caminos)."
+    },
+    "person_id": {
+      "type": "string",
+      "description": "Sub-perfil (ADR-143 B5); omitido si es titular (ambos caminos)."
+    },
+    "service_type": {
+      "type": "string",
+      "description": "Solo camino directo (event_publisher); cadena vacia si falta."
+    },
+    "context_id": {
+      "type": "string",
+      "description": "Solo camino directo; sucursal o contexto, cadena vacia si falta."
+    },
+    "start_time": {
+      "type": "string",
+      "description": "Solo camino directo; to_string del datetime (p. ej. 2026-12-02 18:00:00Z), cadena vacia si falta."
+    },
+    "end_time": {
+      "type": "string",
+      "description": "Solo camino directo; igual formato que start_time."
+    },
+    "domicile_address": {
+      "type": "string",
+      "description": "Solo camino directo; texto JSON del domicilio, cadena vacia si no hay."
+    },
+    "booking_source": {
+      "type": "string",
+      "description": "Solo camino directo; origen de la visita, cadena vacia si falta."
+    },
+    "contact_name": {
+      "type": "string",
+      "description": "Solo camino directo; nombre del contacto, cadena vacia si falta."
+    }
+  },
+  "additionalProperties": true
+}
