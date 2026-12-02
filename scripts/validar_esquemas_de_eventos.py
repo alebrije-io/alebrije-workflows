@@ -4,8 +4,16 @@
 Mismo contrato que el chequeo de CI (jsonschema, draft-07, $ref por $id resuelto con un
 registro local), pero corrible en local porque Actions esta apagado.
 
-Falla (exit 1) si: un esquema no compila, un ejemplo no tiene esquema, un ejemplo no
-cumple su esquema, o no se midio nada.
+Cobertura: TODO esquema versionado del arbol (`*.vN.json`, cualquier N, recursivo; incluye
+`planned/`), no solo los *.v1.json de la raiz. Cada ejemplo se empareja con el esquema de su
+mismo directorio.
+
+"Compila" significa: pasa check_schema Y cada `$ref` del esquema (de todos, tengan o no
+ejemplo) se resuelve contra el registro con base en su `$id`. Un `$ref` colgante es un fallo.
+
+Falla (exit 1) si: un esquema no compila o tiene un `$ref` sin resolver, un ejemplo no
+tiene esquema, un ejemplo no cumple su esquema, no hay ningun esquema o no hay ningun
+ejemplo (no se midio nada).
 
 Uso:
     python3 scripts/validar_esquemas_de_eventos.py [directorio_de_esquemas]
@@ -13,20 +21,24 @@ Uso:
 
 from __future__ import annotations
 
-import glob
 import json
 import os
+import re
 import sys
+from urllib.parse import urljoin
 
 from jsonschema import Draft7Validator
 from jsonschema.exceptions import SchemaError
 from referencing import Registry, Resource
+from referencing.exceptions import Unresolvable
 from referencing.jsonschema import DRAFT7
 
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCHEMA_DIR = os.path.join(REPO_ROOT, "event-schemas")
 SUFIJO_EJEMPLO = ".example.json"
-SUFIJO_ESQUEMA = ".v1.json"
+PATRON_ESQUEMA = re.compile(r"\.v\d+\.json$")
+# Claves cuyo contenido son datos, no subesquemas: un "$ref" ahi no es una referencia.
+CLAVES_DE_DATOS = frozenset({"enum", "const", "examples", "default"})
 
 
 def _cargar(path: str) -> dict:
@@ -34,12 +46,54 @@ def _cargar(path: str) -> dict:
         return json.load(fh)
 
 
+def _refs(nodo: object):
+    """Genera cada valor de `$ref` del esquema, sin bajar a las claves de datos."""
+    if isinstance(nodo, dict):
+        for clave, valor in nodo.items():
+            if clave in CLAVES_DE_DATOS:
+                continue
+            if clave == "$ref" and isinstance(valor, str):
+                yield valor
+            else:
+                yield from _refs(valor)
+    elif isinstance(nodo, list):
+        for item in nodo:
+            yield from _refs(item)
+
+
+def _listar(schema_dir: str) -> tuple[list[str], list[str]]:
+    """Rutas relativas (ordenadas) de esquemas versionados y de ejemplos, recursivo."""
+    esquemas: list[str] = []
+    ejemplos: list[str] = []
+    for raiz, _dirs, archivos in os.walk(schema_dir):
+        for archivo in archivos:
+            rel = os.path.relpath(os.path.join(raiz, archivo), schema_dir)
+            if archivo.endswith(SUFIJO_EJEMPLO):
+                ejemplos.append(rel)
+            elif PATRON_ESQUEMA.search(archivo):
+                esquemas.append(rel)
+    return sorted(esquemas), sorted(ejemplos)
+
+
+def _ref_colgantes(doc: dict, registro: Registry) -> list[str]:
+    base = doc.get("$id", "")
+    resolvedor = registro.resolver(base_uri=base)
+    colgantes: list[str] = []
+    for ref in _refs(doc):
+        try:
+            resolvedor.lookup(urljoin(base, ref) if base else ref)
+        except Unresolvable:
+            colgantes.append(ref)
+    return colgantes
+
+
 def validar(schema_dir: str = SCHEMA_DIR) -> tuple[list[str], dict[str, int]]:
     """Devuelve (errores, conteos). Sin errores = todo compila y todo ejemplo cumple."""
     errores: list[str] = []
+    rutas_esquema, rutas_ejemplo = _listar(schema_dir)
     esquemas: dict[str, dict] = {}
-    for path in sorted(glob.glob(os.path.join(schema_dir, "*" + SUFIJO_ESQUEMA))):
-        esquemas[os.path.basename(path)] = _cargar(path)
+    for rel in rutas_esquema:
+        esquemas[rel] = _cargar(os.path.join(schema_dir, rel))
 
     recursos = [
         (doc["$id"], Resource.from_contents(doc, default_specification=DRAFT7))
@@ -54,25 +108,34 @@ def validar(schema_dir: str = SCHEMA_DIR) -> tuple[list[str], dict[str, int]]:
         try:
             Draft7Validator.check_schema(doc)
             Draft7Validator(doc, registry=registro)
-            compilados += 1
         except SchemaError as exc:
             errores.append(f"{nombre}: no compila: {exc.message}")
             rotos.add(nombre)
-
-    ejemplos = sorted(glob.glob(os.path.join(schema_dir, "*" + SUFIJO_EJEMPLO)))
-    validados = 0
-    for path in ejemplos:
-        nombre = os.path.basename(path)
-        base = nombre[: -len(SUFIJO_EJEMPLO)]
-        esquema = esquemas.get(base + SUFIJO_ESQUEMA)
-        if esquema is None:
-            errores.append(f"{nombre}: ejemplo sin esquema {base + SUFIJO_ESQUEMA}")
             continue
-        if base + SUFIJO_ESQUEMA in rotos:
+        colgantes = _ref_colgantes(doc, registro)
+        for ref in colgantes:
+            errores.append(f"{nombre}: no compila: $ref sin resolver: {ref}")
+        if colgantes:
+            rotos.add(nombre)
+        else:
+            compilados += 1
+
+    ejemplos = rutas_ejemplo
+    validados = 0
+    for rel in ejemplos:
+        nombre = rel
+        base = rel[: -len(SUFIJO_EJEMPLO)]
+        candidatos = [rel_e for rel_e in esquemas if PATRON_ESQUEMA.sub("", rel_e) == base]
+        if not candidatos:
+            errores.append(f"{nombre}: ejemplo sin esquema {base}.vN.json")
+            continue
+        clave = candidatos[0]
+        esquema = esquemas[clave]
+        if clave in rotos:
             errores.append(f"{nombre}: no se valida, su esquema no compila")
             continue
         try:
-            doc = _cargar(path)
+            doc = _cargar(os.path.join(schema_dir, rel))
         except json.JSONDecodeError as exc:
             errores.append(f"{nombre}: JSON invalido: {exc}")
             continue
@@ -88,7 +151,9 @@ def validar(schema_dir: str = SCHEMA_DIR) -> tuple[list[str], dict[str, int]]:
 
     if not esquemas:
         errores.append("no se encontro ningun esquema: no se midio nada")
-    if not ejemplos:
+    if esquemas and not ejemplos:
+        errores.append("hay esquemas pero no se encontro ningun ejemplo: no se midio nada")
+    elif not ejemplos:
         errores.append("no se encontro ningun ejemplo: no se midio nada")
     conteos = {
         "esquemas": len(esquemas),

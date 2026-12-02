@@ -105,3 +105,55 @@ def test_main_devuelve_1_con_mutacion_y_0_sin_ella(copia):
     assert validador.main(["x", str(copia)]) == 0
     (copia / "huerfano.a.b.example.json").write_text("{}")
     assert validador.main(["x", str(copia)]) == 1
+
+
+def test_ref_colgante_en_esquema_sin_ejemplo_falla(copia):
+    # Mutante M5: un esquema SIN ejemplo con un $ref roto debe ponerla roja.
+    ruta = copia / "planned" / "rewards.level.achieved.v1.json"
+    doc = json.loads(ruta.read_text())
+    assert not (copia / "rewards.level.achieved.example.json").exists()
+    doc["allOf"][0] = {"$ref": "https://alebrije.io/schemas/no-existe.v1.json"}
+    ruta.write_text(json.dumps(doc))
+    errores, conteos = validador.validar(str(copia))
+    assert any("rewards.level.achieved.v1.json" in e and "$ref sin resolver" in e for e in errores)
+    assert conteos["compilados"] < conteos["esquemas"]
+
+
+def test_ref_local_colgante_falla(copia):
+    ruta = copia / "membresias.credit.low.v1.json"
+    doc = json.loads(ruta.read_text())
+    doc["properties"] = {"x": {"$ref": "#/definitions/no_existe"}}
+    ruta.write_text(json.dumps(doc))
+    errores, _ = validador.validar(str(copia))
+    assert any("membresias.credit.low.v1.json" in e and "$ref sin resolver" in e for e in errores)
+
+
+def test_esquemas_sin_ningun_ejemplo_falla(copia):
+    # Mutante M4: hay esquemas y cero ejemplos: no se midio nada.
+    for ejemplo in copia.glob("*.example.json"):
+        ejemplo.unlink()
+    errores, conteos = validador.validar(str(copia))
+    assert conteos["esquemas"] > 0
+    assert conteos["ejemplos"] == 0
+    assert any("hay esquemas pero no se encontro ningun ejemplo" in e for e in errores)
+
+
+def test_cubre_esquemas_de_planned_y_versiones_distintas_de_v1(copia):
+    _, conteos = validador.validar(str(copia))
+    total = sum(1 for _ in copia.rglob("*.json") if validador.PATRON_ESQUEMA.search(_.name))
+    assert conteos["esquemas"] == total
+    assert (copia / "planned" / "rewards.level.achieved.v1.json").exists()
+    v2 = copia / "otro.evento.v2.json"
+    v2.write_text(json.dumps({"$id": "https://x/otro.v2.json", "type": "no-es-un-tipo"}))
+    errores, conteos2 = validador.validar(str(copia))
+    assert conteos2["esquemas"] == total + 1
+    assert any("otro.evento.v2.json: no compila" in e for e in errores)
+
+
+def test_esquema_roto_en_planned_falla(copia):
+    ruta = copia / "planned" / "rewards.redemption.confirmed.v1.json"
+    doc = json.loads(ruta.read_text())
+    doc["type"] = "no-es-un-tipo"
+    ruta.write_text(json.dumps(doc))
+    errores, _ = validador.validar(str(copia))
+    assert any("rewards.redemption.confirmed.v1.json: no compila" in e for e in errores)
