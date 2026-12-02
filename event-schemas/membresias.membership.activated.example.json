@@ -3,7 +3,7 @@
   "event_type": "membresias.membership.activated",
   "event_version": "1.0",
   "tenant_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
-  "context_id": "main",
+  "context_id": "d5c4b3a2-9180-4f7e-8d6c-5b4a39281706",
   "timestamp": "2026-12-01T12:00:00Z",
   "producer": {
     "service": "alebrije-mod-membresias-go",
@@ -19,6 +19,9 @@
     "origin": "pago",
     "kind": "creditos",
     "phone_e164": "+5215500000000",
-    "compra_id": "e1d2c3b4-a596-4877-b6c5-d4e3f2a1b0c9"
+    "compra_id": "e1d2c3b4-a596-4877-b6c5-d4e3f2a1b0c9",
+    "context_id": "d5c4b3a2-9180-4f7e-8d6c-5b4a39281706",
+    "inicio": "2026-12-01T12:00:00Z",
+    "fin": "2026-12-31T12:00:00Z"
   }
 }

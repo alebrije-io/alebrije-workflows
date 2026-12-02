@@ -3,7 +3,6 @@
   "event_type": "payments.subscription.unpaid",
   "event_version": "1.0",
   "tenant_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
-  "context_id": "main",
   "timestamp": "2026-06-18T15:42:07Z",
   "producer": {
     "service": "alebrije-mod-payments-go",

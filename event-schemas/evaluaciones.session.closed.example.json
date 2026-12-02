@@ -3,7 +3,7 @@
   "event_type": "evaluaciones.session.closed",
   "event_version": "1.0",
   "tenant_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
-  "context_id": "main",
+  "context_id": "d5c4b3a2-9180-4f7e-8d6c-5b4a39281706",
   "timestamp": "2026-12-01T11:31:00Z",
   "producer": {
     "service": "alebrije-mod-evaluaciones-go",
