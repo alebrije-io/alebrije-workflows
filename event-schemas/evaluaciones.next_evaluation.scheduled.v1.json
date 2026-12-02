@@ -62,6 +62,12 @@
                 ]
               }
             ]
+          },
+          "propertyNames": {
+            "not": {
+              "pattern": "^(valor|valores)(_.*)?$|_(lpm|bpm|kg|g|pct|ml|cm|mm|mmhg|kcal)$",
+              "description": "D9: ningun valor fisiologico viaja en el evento: ni valor/valores ni claves con sufijo de unidad (_lpm, _kg, _pct, _ml...)."
+            }
           }
         }
       }

@@ -20,7 +20,8 @@
             "contact_id",
             "plan_id",
             "saldo",
-            "umbral"
+            "umbral",
+            "tenant_id"
           ],
           "properties": {
             "membership_id": {

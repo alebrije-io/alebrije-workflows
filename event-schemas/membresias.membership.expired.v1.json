@@ -19,7 +19,9 @@
             "membership_id",
             "contact_id",
             "plan_id",
-            "fin"
+            "fin",
+            "tenant_id",
+            "creditos_vencidos"
           ],
           "properties": {
             "membership_id": {

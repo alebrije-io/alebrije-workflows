@@ -22,7 +22,8 @@
             "estado",
             "amount_cents",
             "amount_paid",
-            "event_id"
+            "event_id",
+            "subscription_id"
           ],
           "properties": {
             "membership_id": {

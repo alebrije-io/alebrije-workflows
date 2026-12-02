@@ -190,15 +190,92 @@ def test_wrong_event_type_and_missing_envelope_are_rejected():
         assert _errores(tipo, dict(bueno["data"], event_type=tipo)), tipo  # payload plano sin sobre
 
 
-def test_each_required_field_is_enforced():
-    for tipo, data, servicio in EJEMPLOS:
+# Contrato escrito a mano: lo que el productor SIEMPRE manda en data (no se lee del esquema).
+# Cada linea cita el sitio del productor en origin/main de su repo.
+REQUERIDOS: dict[str, tuple[str, ...]] = {
+    # membresias: service/membresias/vender.go (activada) y service/compras/eventos.go emitirActivada
+    "membresias.membership.activated": ("membership_id", "contact_id", "plan_id"),
+    # membresias: service/reconciliador/pgstore.go, payload de EventoMembresiaVencida
+    # (tenant_id, membership_id, contact_id, plan_id, fin, creditos_vencidos)
+    "membresias.membership.expired": ("tenant_id", "membership_id", "contact_id", "plan_id", "fin",
+                                      "creditos_vencidos"),
+    # membresias: service/membresias/estado.go (Congelar): desde siempre; hasta puede ser nulo
+    "membresias.membership.frozen": ("membership_id", "contact_id", "desde"),
+    "membresias.membership.cancelled": ("membership_id", "contact_id", "cuando"),
+    "membresias.credit.consumed": ("reserva_id", "membership_id", "person_id"),
+    # membresias: service/reconciliador/pgstore.go, payload de credit.low
+    # (tenant_id, membership_id, contact_id, plan_id, saldo, umbral)
+    "membresias.credit.low": ("tenant_id", "membership_id", "contact_id", "plan_id", "saldo", "umbral"),
+    # membresias: service/compras/eventos.go, Emit de EventoSinServicio (membership_id, contact_id,
+    # compra_id, estado, amount_cents, amount_paid, subscription_id, event_id)
+    "membresias.payment.sin_servicio": ("membership_id", "contact_id", "compra_id", "estado",
+                                        "amount_cents", "amount_paid", "subscription_id", "event_id"),
+    # evaluaciones: service/sesiones/captura.go (alCerrarTx) y service/zonas/programar.go
+    "evaluaciones.session.closed": ("session_id", "contact_id", "test_type_id", "context_id", "realizada_at"),
+    "evaluaciones.next_evaluation.scheduled": ("session_id", "contact_id", "test_type_id", "proxima_fecha",
+                                               "zona_horaria"),
+    # payments: service/renewal_worker.go subscriptionLifecyclePayload; amount y currency solo cuando
+    # se resuelve el precio, reference_* solo con referencia: NO son obligatorios
+    "payments.subscription.renewed": ("subscription_id", "status"),
+    "payments.subscription.past_due": ("subscription_id", "status"),
+    "payments.subscription.unpaid": ("subscription_id", "status"),
+    "auth.customer_account.created": ("account_id", "contact_id"),
+    "auth.customer_account.deleted": ("account_id", "contact_id"),
+}
+
+
+def _requeridos_aceptados(tipo: str, data: dict, servicio: str, schema: dict | None = None) -> list[str]:
+    """Campos de REQUERIDOS[tipo] cuya ausencia el esquema deja pasar (debe ser vacio)."""
+    if schema is None:
         with open(os.path.join(SCHEMA_DIR, f"{tipo}.v1.json")) as fh:
             schema = json.load(fh)
-        obligatorios = schema["allOf"][1]["properties"]["data"]["required"]
-        for campo in obligatorios:
-            if campo not in data:
-                continue  # el ejemplo es del otro camino del productor
-            assert _errores(tipo, _sobre(tipo, _sin(data, campo), servicio)), (tipo, campo)
+    validador = Draft7Validator(schema, registry=_registry())
+    return [c for c in REQUERIDOS[tipo]
+            if not list(validador.iter_errors(_sobre(tipo, _sin(data, c), servicio)))]
+
+
+def test_required_table_covers_every_event_and_every_example_carries_it():
+    assert set(REQUERIDOS) == set(ENVELOPADOS)
+    for tipo, data, _servicio in EJEMPLOS:
+        assert set(REQUERIDOS[tipo]) <= set(data), (tipo, set(REQUERIDOS[tipo]) - set(data))
+
+
+def test_each_required_field_is_enforced():
+    """El contrato sale de REQUERIDOS (escrito a mano), no del esquema: quitar un requerido falla."""
+    for tipo, data, servicio in EJEMPLOS:
+        assert _requeridos_aceptados(tipo, data, servicio) == [], tipo
+
+
+def test_mutation_dropping_a_required_from_the_schema_is_caught():
+    """Si alguien quita un requerido del esquema, la tabla lo detecta (antes pasaba en silencio)."""
+    for tipo, campo in (("membresias.membership.activated", "contact_id"),
+                        ("membresias.membership.expired", "creditos_vencidos"),
+                        ("membresias.credit.low", "tenant_id"),
+                        ("membresias.payment.sin_servicio", "subscription_id")):
+        with open(os.path.join(SCHEMA_DIR, f"{tipo}.v1.json")) as fh:
+            mutado = json.load(fh)
+        requeridos = mutado["allOf"][1]["properties"]["data"]["required"]
+        assert campo in requeridos, (tipo, campo)
+        requeridos.remove(campo)
+        data, servicio = next((d, sv) for t, d, sv in EJEMPLOS if t == tipo and campo in d)
+        assert campo in _requeridos_aceptados(tipo, data, servicio, mutado), (tipo, campo)
+
+
+def test_producer_always_sent_fields_are_required_by_the_schema():
+    # membership.expired / credit.low / payment.sin_servicio: el esquema exigia menos que el productor.
+    for tipo, campo in (("membresias.membership.expired", "tenant_id"),
+                        ("membresias.membership.expired", "creditos_vencidos"),
+                        ("membresias.credit.low", "tenant_id"),
+                        ("membresias.payment.sin_servicio", "subscription_id")):
+        data, servicio = next((d, sv) for t, d, sv in EJEMPLOS if t == tipo)
+        assert _errores(tipo, _sobre(tipo, _sin(data, campo), servicio)), (tipo, campo)
+
+
+def test_subscription_amount_and_currency_stay_optional():
+    for tipo in ("payments.subscription.renewed", "payments.subscription.past_due",
+                 "payments.subscription.unpaid"):
+        assert _errores(tipo, _sobre(tipo, {"subscription_id": "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb",
+                                           "status": "active"}, PAY)) == [], tipo
 
 
 def test_id_fields_declare_uuid_and_timestamps_declare_date_time():
@@ -247,8 +324,13 @@ def test_credit_low_counts_are_integers():
 def test_evaluaciones_events_reject_physiological_values_d9():
     for tipo in ("evaluaciones.session.closed", "evaluaciones.next_evaluation.scheduled"):
         _t, data, servicio = next(e for e in EJEMPLOS if e[0] == tipo)
-        for llave in ("valor", "valores"):
+        prohibidas = ("valor", "valores", "valor_medido", "frecuencia_lpm", "peso_kg", "grasa_pct",
+                      "volumen_ml", "fc_bpm", "estatura_cm", "presion_mmhg")
+        for llave in prohibidas:
             assert _errores(tipo, _sobre(tipo, dict(data, **{llave: "72"}), servicio)), (tipo, llave)
+        # Lo que no es un valor fisiologico sigue pasando (sin falsos positivos).
+        for llave in ("zona_horaria_extra", "notas", "gramaje", "pctx"):
+            assert _errores(tipo, _sobre(tipo, dict(data, **{llave: "x"}), servicio)) == [], (tipo, llave)
     tipo = "evaluaciones.session.closed"
     _t, data, servicio = next(e for e in EJEMPLOS if e[0] == tipo)
     con_persona = dict(data, person_id="abababab-abab-abab-abab-abababababab",
