@@ -1,5 +1,5 @@
 """Esquemas v1 de los eventos de Mottain (membresias, evaluaciones, payments.subscription,
-auth.customer_account y agenda.class_session.cancelled).
+auth.customer_account, agenda.class_session.cancelled y agenda.external_visit.recorded).
 
 Sin esquema, validateEvent deja pasar el evento; con esquema lo bloquea si contradice al
 productor. Cada prueba lleva un ejemplo con la forma EXACTA que arma el codigo productor
@@ -275,6 +275,16 @@ CLASE_CANCELADA = {
     "espera_canceladas": 1,
 }
 
+# Plano como el anterior: lib/alebrije_agenda/event_publisher.ex (visita registrada desde fuera).
+VISITA_EXTERNA = {
+    "event_type": "agenda.external_visit.recorded",
+    "appointment_id": "a1a2a3a4-a5a6-4a7a-8a8a-a9aaabacadae",
+    "tenant_id": TENANT,
+    "calendar_id": "e1e2e3e4-e5e6-4e7e-8e8e-e9eaebecedee",
+    "contact_phone": "+5215512345678",
+    "status": "completed",
+}
+
 ENVELOPADOS = sorted({e[0] for e in EJEMPLOS})
 
 
@@ -298,7 +308,12 @@ def test_every_new_event_has_a_schema_and_an_example():
     assert set(ENVELOPADOS) == esperados
     for tipo in sorted(
         esperados
-        | {"agenda.class_session.cancelled", "membresias.base", "evaluaciones.base"}
+        | {
+            "agenda.class_session.cancelled",
+            "agenda.external_visit.recorded",
+            "membresias.base",
+            "evaluaciones.base",
+        }
     ):
         assert os.path.exists(os.path.join(SCHEMA_DIR, f"{tipo}.v1.json")), tipo
 
@@ -617,6 +632,24 @@ def test_class_session_cancelled_is_flat_and_requires_its_counts():
     # El sobre anidado NO es la forma de este evento.
     assert _errores(
         tipo, _sobre(tipo, copy.deepcopy(CLASE_CANCELADA), "alebrije-mod-agenda-ex")
+    )
+
+
+def test_external_visit_is_flat_and_requires_the_contact_phone():
+    tipo = "agenda.external_visit.recorded"
+    assert _errores(tipo, VISITA_EXTERNA) == []
+    for llave in VISITA_EXTERNA:
+        assert _errores(tipo, _sin(VISITA_EXTERNA, llave)), llave
+    # Mutacion: sin contact_phone, o con otro tipo, el esquema debe rechazarlo.
+    assert _errores(tipo, _sin(VISITA_EXTERNA, "contact_phone"))
+    assert _errores(tipo, dict(VISITA_EXTERNA, contact_phone=5215512345678))
+    assert _errores(tipo, dict(VISITA_EXTERNA, contact_phone=None))
+    assert _errores(tipo, dict(VISITA_EXTERNA, event_type="agenda.external_visit.otra"))
+    # Un telefono ausente llega como cadena vacia (to_string): sigue siendo valido.
+    assert _errores(tipo, dict(VISITA_EXTERNA, contact_phone="")) == []
+    # El sobre anidado NO es la forma de este evento.
+    assert _errores(
+        tipo, _sobre(tipo, copy.deepcopy(VISITA_EXTERNA), "alebrije-mod-agenda-ex")
     )
 
 

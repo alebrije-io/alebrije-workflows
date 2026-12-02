@@ -167,9 +167,8 @@ def _es_fecha_hora(valor: object) -> bool:
     if len(crudo) < 20 or crudo[10:11] not in (b"T", b"t"):
         return False
     if not valor.isascii():
-        return (
-            False  # Go cortaria por bytes; un caracter no ASCII nunca es fecha ni hora
-        )
+        # Go cortaria por bytes; un caracter no ASCII nunca es fecha ni hora
+        return False
     return _es_fecha(valor[:10]) and _es_hora(valor[11:])
 
 
