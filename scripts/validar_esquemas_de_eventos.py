@@ -28,13 +28,13 @@ Uso:
 
 from __future__ import annotations
 
+import ipaddress
 import json
 import os
 import re
 import sys
 import uuid
-from datetime import date, datetime
-from urllib.parse import urljoin, urlsplit
+from urllib.parse import urljoin
 
 from jsonschema import Draft7Validator, FormatChecker
 from jsonschema.exceptions import SchemaError
@@ -76,57 +76,259 @@ CLAVES_DE_MAPA = frozenset(
 
 
 _PATRON_UUID = re.compile(
-    r"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+    r"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}"
 )
-_PATRON_FECHA = re.compile(r"^\d{4}-\d{2}-\d{2}$")
-# RFC 3339: fecha, T (o t), hora, fracciones opcionales y zona obligatoria (Z o +hh:mm).
-_PATRON_FECHA_HORA = re.compile(
-    r"^\d{4}-\d{2}-\d{2}[Tt]\d{2}:\d{2}:\d{2}(\.\d+)?([Zz]|[+-]\d{2}:\d{2})$"
-)
-_PATRON_CORREO = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+_PATRON_FECHA = re.compile(r"([0-9]{4})-([0-9]{2})-([0-9]{2})")
+# Los formats siguen la semantica de santhosh-tekuri/jsonschema v5.3.1 (format.go), el
+# validador de los contratos en Go con AssertFormat=true: un valor que Go rechaza aqui falla
+# y uno que Go acepta aqui pasa. Los comentarios citan la funcion de Go que se replica.
+_ENTERO_DE_GO = re.compile(r"[+-]?[0-9]+")  # strconv.Atoi acepta un signo opcional
 
 
 def _es_uuid(valor: object) -> bool:
     if not isinstance(valor, str):
         return True  # un format solo aplica a cadenas; el `type` lo juzga aparte
-    if not _PATRON_UUID.match(valor):
+    if not _PATRON_UUID.fullmatch(valor):
         return False
     uuid.UUID(valor)
     return True
 
 
+def _dias_del_mes(anio: int, mes: int) -> int:
+    if mes == 2:
+        bisiesto = anio % 4 == 0 and (anio % 100 != 0 or anio % 400 == 0)
+        return 29 if bisiesto else 28
+    return 30 if mes in (4, 6, 9, 11) else 31
+
+
 def _es_fecha(valor: object) -> bool:
+    """isDate: time.Parse("2006-01-02"); el anio 0000 es valido en Go (no en datetime.date)."""
     if not isinstance(valor, str):
         return True
-    if not _PATRON_FECHA.match(valor):
+    m = _PATRON_FECHA.fullmatch(valor)
+    if not m:
         return False
-    date.fromisoformat(valor)
-    return True
+    anio, mes, dia = (int(g) for g in m.groups())
+    return 1 <= mes <= 12 and 1 <= dia <= _dias_del_mes(anio, mes)
+
+
+def _entero_en_rango(texto: str, minimo: int, maximo: int) -> int | None:
+    """isInRange de Go: strconv.Atoi (con su signo opcional) y limites inclusivos."""
+    if not _ENTERO_DE_GO.fullmatch(texto):
+        return None
+    n = int(texto)
+    return n if minimo <= n <= maximo else None
+
+
+def _es_hora(texto: str) -> bool:
+    """isTime: hh:mm:ss[.frac](Z|+hh:mm), minutos 00-59 tambien en el desfase.
+
+    El segundo 60 (intercalar) solo vale si, pasado a UTC con el desfase, son las 23:59.
+    """
+    if len(texto) < 9 or texto[2] != ":" or texto[5] != ":":
+        return False
+    h = _entero_en_rango(texto[0:2], 0, 23)
+    m = _entero_en_rango(texto[3:5], 0, 59)
+    s = _entero_en_rango(texto[6:8], 0, 60)
+    if h is None or m is None or s is None:
+        return False
+    resto = texto[8:]
+    if resto[0] == ".":
+        resto = resto[1:]
+        digitos = len(resto) - len(resto.lstrip("0123456789"))
+        if digitos == 0:
+            return False
+        resto = resto[digitos:]
+    if not resto:
+        return False
+    if resto[0] in "zZ":
+        if len(resto) != 1:
+            return False
+    else:
+        if len(resto) != 6 or resto[3] != ":" or resto[0] not in "+-":
+            return False
+        signo = -1 if resto[0] == "+" else 1
+        zh = _entero_en_rango(resto[1:3], 0, 23)
+        zm = _entero_en_rango(resto[4:6], 0, 59)
+        if zh is None or zm is None:
+            return False
+        hm = (h * 60 + m) + signo * (zh * 60 + zm)
+        if hm < 0:
+            hm += 24 * 60
+        h, m = hm // 60, hm % 60
+    return s != 60 or (h == 23 and m == 59)
 
 
 def _es_fecha_hora(valor: object) -> bool:
+    """isDateTime: >= 20 bytes, T/t en la posicion 10, fecha y hora validas por separado."""
     if not isinstance(valor, str):
         return True
-    if not _PATRON_FECHA_HORA.match(valor):
+    crudo = valor.encode("utf-8")
+    if len(crudo) < 20 or crudo[10:11] not in (b"T", b"t"):
         return False
-    # fromisoformat rechaza segundos 60 y horas fuera de rango; la fraccion se recorta a 6.
-    texto = re.sub(r"[Zz]$", "+00:00", valor.replace("t", "T"))
-    texto = re.sub(r"\.(\d{6})\d+", r".\1", texto)
-    datetime.fromisoformat(texto)
+    if not valor.isascii():
+        return (
+            False  # Go cortaria por bytes; un caracter no ASCII nunca es fecha ni hora
+        )
+    return _es_fecha(valor[:10]) and _es_hora(valor[11:])
+
+
+def _es_nombre_de_host(valor: str) -> bool:
+    """isHostname de Go (RFC 1123): etiquetas de 1 a 63 sin guion al borde; no exige un punto."""
+    valor = valor.removesuffix(".")
+    if len(valor.encode("utf-8")) > 253:
+        return False
+    for etiqueta in valor.split("."):
+        if not 1 <= len(etiqueta.encode("utf-8")) <= 63:
+            return False
+        if valor[0] == "-" or etiqueta[-1] == "-":
+            return False
+        if not re.fullmatch(r"[a-zA-Z0-9-]+", etiqueta):
+            return False
     return True
 
 
+def _es_ipv4(valor: str) -> bool:
+    grupos = valor.split(".")
+    if len(grupos) != 4:
+        return False
+    for g in grupos:
+        n = _entero_en_rango(g, 0, 255)
+        if n is None or (n != 0 and g[0] == "0"):
+            return False
+    return True
+
+
+def _es_ipv6(valor: str) -> bool:
+    if ":" not in valor:
+        return False
+    try:
+        ipaddress.IPv6Address(valor.split("%", 1)[0] if "%" in valor else valor)
+    except ValueError:
+        return False
+    return "%" not in valor  # net.ParseIP no acepta zona
+
+
+_ATEXT = re.compile(r"[A-Za-z0-9!#$%&'*+\-/=?^_`{|}~\u0080-\U0010ffff]+")
+_PARTE_LOCAL_CITADA = re.compile(r'"(?:[^"\\\r\n]|\\.)*"')
+
+
 def _es_correo(valor: object) -> bool:
-    return not isinstance(valor, str) or bool(_PATRON_CORREO.match(valor))
+    """isEmail: <= 254 bytes, local <= 64, dominio = nombre de host o [IP], local RFC 5322.
+
+    Se separa en la ULTIMA arroba. El dominio no necesita punto (`a@b` pasa en Go); la parte
+    local es un dot-atom (sin puntos al borde ni dobles) o una cadena entre comillas.
+    """
+    if not isinstance(valor, str):
+        return True
+    if len(valor.encode("utf-8")) > 254 or "@" not in valor:
+        return False
+    local, _, dominio = valor.rpartition("@")
+    if len(local.encode("utf-8")) > 64:
+        return False
+    if len(dominio) >= 2 and dominio[0] == "[" and dominio[-1] == "]":
+        ip = dominio[1:-1]
+        if ip.startswith("IPv6:"):
+            return _es_ipv6(ip.removeprefix("IPv6:"))
+        return _es_ipv4(ip)
+    if not _es_nombre_de_host(dominio):
+        return False
+    if dominio.endswith("."):
+        return False  # el analizador de direcciones de Go no admite el punto final
+    local = local.lstrip(" \t")  # solo el espacio inicial (CFWS); el final no
+    if _PARTE_LOCAL_CITADA.fullmatch(local):
+        return True
+    return all(_ATEXT.fullmatch(parte) for parte in local.split("."))
+
+
+_ESQUEMA_DE_URI = re.compile(r"([A-Za-z][A-Za-z0-9+.\-]*):")
+_ESCAPE_VALIDO = re.compile(r"%(?![0-9A-Fa-f]{2})")
+_INFO_DE_USUARIO = re.compile(r"[A-Za-z0-9\-._~!$&'()*+,;=:%@]*")
+_CARACTER_DE_HOST = re.compile(
+    r"[A-Za-z0-9\-._~!$&'()*+,;=:\[\]<>\"%\u0080-\U0010ffff]*"
+)
+
+
+def _escapes_validos(texto: str) -> bool:
+    return _ESCAPE_VALIDO.search(texto) is None
+
+
+def _escapes_de_host_validos(texto: str) -> bool:
+    """unescape(encodeHost): un %XX solo es valido si decodifica un byte no ASCII (>= 0x80)."""
+    if not _escapes_validos(texto):
+        return False
+    return all(int(h, 16) >= 0x80 for h in re.findall(r"%([0-9A-Fa-f]{2})", texto))
+
+
+def _puerto_opcional(texto: str) -> bool:
+    """validOptionalPort de net/url: vacio, o ':' seguido solo de digitos."""
+    if texto == "":
+        return True
+    resto = texto[1:]
+    return texto[0] == ":" and (resto == "" or (resto.isascii() and resto.isdigit()))
+
+
+def _host_de_uri_valido(host: str) -> bool:
+    """parseHost de net/url mas el chequeo de IPv6 de urlParse en el validador de Go.
+
+    Un host con `:` fuera de corchetes o con una IPv6 mal formada (zona incluida: net.ParseIP
+    no la acepta) es invalido. Un corchete sin `:` dentro se acepta como en Go 1.23 (el fleet);
+    Go >= 1.25 lo rechaza: esa diferencia entre versiones de net/url queda fuera de la regla.
+    """
+    if host.startswith("["):
+        cierre = host.rfind("]")
+        if cierre == -1 or not _puerto_opcional(host[cierre + 1 :]):
+            return False
+        dentro = host[1:cierre]
+        if ":" in dentro and not _es_ipv6(dentro):
+            return False
+        return _CARACTER_DE_HOST.fullmatch(
+            dentro
+        ) is not None and _escapes_de_host_validos(dentro)
+    nombre = host
+    i = host.rfind(":")
+    if i != -1:
+        if not _puerto_opcional(host[i:]):
+            return False
+        nombre = host[:i]
+    if ":" in nombre:
+        return False
+    return _CARACTER_DE_HOST.fullmatch(host) is not None and _escapes_de_host_validos(
+        host
+    )
 
 
 def _es_uri(valor: object) -> bool:
+    """isURI: url.Parse sin error Y URL absoluta (esquema obligatorio, host no).
+
+    `mailto:a@b.c` y `urn:isbn:123` son validas (opacas); `http://` sin host tambien.
+    """
     if not isinstance(valor, str):
         return True
-    if re.search(r"\s", valor):
+    resto, _, fragmento = valor.partition("#")
+    if any(ord(c) < 0x20 or ord(c) == 0x7F for c in resto):
+        return False  # net/url mira los caracteres de control ANTES del fragmento
+    if not _escapes_validos(fragmento):
         return False
-    partes = urlsplit(valor)
-    return bool(partes.scheme) and bool(partes.netloc)
+    esquema = _ESQUEMA_DE_URI.match(resto)
+    if esquema is None:
+        return False
+    resto = resto[esquema.end() :].partition("?")[0]
+    if not resto.startswith("/"):
+        return True  # URI opaca: Go no valida mas
+    if resto.startswith("//"):
+        resto = resto[2:]
+        autoridad, barra, camino = resto.partition("/")
+        camino = barra + camino
+        usuario, arroba, host = autoridad.rpartition("@")
+        if arroba and not (
+            _INFO_DE_USUARIO.fullmatch(usuario) and _escapes_validos(usuario)
+        ):
+            return False
+        if not _host_de_uri_valido(host):
+            return False
+        return _escapes_validos(camino)
+    return _escapes_validos(resto)
 
 
 # format -> verificador. Cada uno lanza ValueError (o devuelve False) si el valor no cumple.

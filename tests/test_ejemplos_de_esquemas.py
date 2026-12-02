@@ -457,11 +457,42 @@ def test_date_time_acepta_rfc3339(valor):
     assert _validar_formato("date-time", valor) == []
 
 
+_CLAVES_DE_DATOS = {"enum", "const", "default", "examples"}
+
+
+def _formats_del_nodo(nodo):
+    """Recorrido PROPIO e independiente del validador: visita todo dict y lista del JSON.
+
+    Un `format` es una clave con valor cadena (una propiedad llamada `format` lleva un dict),
+    salvo bajo las claves de datos (`enum`, `const`, `default`, `examples`).
+    """
+    if isinstance(nodo, list):
+        for item in nodo:
+            yield from _formats_del_nodo(item)
+    elif isinstance(nodo, dict):
+        for clave, valor in nodo.items():
+            if clave in _CLAVES_DE_DATOS:
+                continue
+            if clave == "format" and isinstance(valor, str):
+                yield valor
+            else:
+                yield from _formats_del_nodo(valor)
+
+
+def test_el_censo_propio_distingue_format_de_propiedad_y_de_dato():
+    esquema = {
+        "properties": {"format": {"type": "string"}, "x": {"format": "uuid"}},
+        "default": {"format": "ipv9"},
+        "enum": [{"format": "ipv9"}],
+    }
+    assert sorted(_formats_del_nodo(esquema)) == ["uuid"]
+
+
 def test_el_registro_solo_usa_formatos_con_verificador():
     usados = set()
     for ruta in SCHEMA_DIR_PATH.rglob("*.json"):
         if not ruta.name.endswith(".example.json"):
-            usados.update(validador._formatos(json.loads(ruta.read_text())))
+            usados.update(_formats_del_nodo(json.loads(ruta.read_text())))
     assert usados  # el registro declara formats: si no, el censo no midio nada
     assert usados <= set(validador.VERIFICADORES_DE_FORMATO)
     assert usados == set(FORMATOS)
@@ -524,20 +555,254 @@ def _mutar_pago(copia, mutar):
 
 
 def test_pago_reference_id_no_uuid_falla(copia):
-    assert _mutar_pago(copia, lambda d: d.update(reference_id="no-es-uuid"))
+    errores = _mutar_pago(copia, lambda d: d.update(reference_id="no-es-uuid"))
+    assert any(
+        "data/reference_id" in e and "'no-es-uuid' is not a 'uuid'" in e
+        for e in errores
+    )
 
 
 def test_pago_amount_total_numerico_falla(copia):
-    assert _mutar_pago(copia, lambda d: d.update(amount_total=1499.0))
+    errores = _mutar_pago(copia, lambda d: d.update(amount_total=1499.0))
+    assert any(
+        "data/amount_total" in e and "1499.0 is not of type 'string'" in e
+        for e in errores
+    )
 
 
 def test_pago_reference_type_sin_reference_id_falla(copia):
-    assert _mutar_pago(copia, lambda d: d.pop("reference_id"))
+    errores = _mutar_pago(copia, lambda d: d.pop("reference_id"))
+    assert any(
+        "'reference_id' is a dependency of 'reference_type'" in e for e in errores
+    )
 
 
 def test_pago_amount_total_sin_coins_amount_falla(copia):
-    assert _mutar_pago(copia, lambda d: d.pop("coins_amount"))
+    errores = _mutar_pago(copia, lambda d: d.pop("coins_amount"))
+    assert any("'coins_amount' is a dependency of 'amount_total'" in e for e in errores)
 
 
 def test_pago_sin_mutacion_pasa(copia):
     assert _mutar_pago(copia, lambda d: None) == []
+
+
+# ---------------------------------------------------------------------------
+# Paridad con Go: cada borde exige el MISMO veredicto que santhosh-tekuri/jsonschema v5.3.1
+# con AssertFormat=true (el de los contratos en Go). Los veredictos se midieron corriendo ese
+# validador sobre cada valor; no se derivaron a mano. Diferencia conocida entre versiones de
+# net/url (host entre corchetes que no es IPv6, `[` en mitad del host): Go 1.23 los acepta y
+# Go >= 1.25 los rechaza, por eso no se fijan aqui.
+# ---------------------------------------------------------------------------
+VEREDICTOS_DE_GO = {
+    "date-time": [
+        ("2026-06-18T15:42:07Z", True),
+        ("2026-06-18T15:42:07+05:99", False),
+        ("2026-06-18T15:42:07-00:60", False),
+        ("2026-06-18T15:42:07+05:60", False),
+        ("2026-06-18T23:59:60Z", True),
+        ("2026-06-18T15:59:60Z", False),
+        ("2026-06-18T23:59:60+00:00", True),
+        ("2026-06-18T00:59:60+01:00", True),
+        ("2026-06-18T23:58:60Z", False),
+        ("2026-06-18T15:42:07.Z", False),
+        ("2026-06-18T15:42:07.123456789Z", True),
+        ("2026-06-18t15:42:07z", True),
+        ("2026-06-18T15:42:07", False),
+        ("2026-06-18T15:42:07+24:00", False),
+        ("2026-06-18T15:42:07+05:3", False),
+        ("2026-06-18T15:42:07 Z", False),
+        ("2026-06-18 15:42:07Z", False),
+        ("2026-02-29T10:00:00Z", False),
+        ("2024-02-29T10:00:00Z", True),
+        ("0000-01-01T00:00:00Z", True),
+        ("2026-06-18T24:00:00Z", False),
+        ("2026-06-18T15:60:00Z", False),
+        ("2026-06-18T15:42:61Z", False),
+        ("2026-06-18T15:42:07\n", False),
+    ],
+    "date": [
+        ("2026-06-18", True),
+        ("0000-01-01", True),
+        ("2024-02-29", True),
+        ("2026-02-29", False),
+        ("2026-13-01", False),
+        ("2026-00-10", False),
+        ("2026-06-31", False),
+        ("2026-06-18\n", False),
+        ("２０２６-06-18", False),
+        ("2026-6-18", False),
+    ],
+    "email": [
+        ("ana@ejemplo.mx", True),
+        ("a@b", True),
+        ("a..b@c.d", False),
+        (".a@b.c", False),
+        ("a.@b.c", False),
+        ("a@b.", False),
+        ("a@[1.2.3.4]", True),
+        ("a@[IPv6:::1]", True),
+        ("a@[1.2.3]", False),
+        ('"a b"@c.d', True),
+        (" a@b.c", True),
+        ("a@b.c ", False),
+        ("a@-b.c", False),
+        ("a@b-.c", False),
+        ("", False),
+        ("a b@c.d", False),
+        ("a@@b.c", False),
+        ("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@b.c", True),
+        (
+            "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@b.c",
+            False,
+        ),
+        ("a@bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.c", False),
+        ("ñ@b.c", True),
+        ("a@ñ.c", False),
+        ("a@b.c\n", False),
+    ],
+    "uri": [
+        ("https://alebrije.io/x", True),
+        ("mailto:a@b.c", True),
+        ("urn:isbn:123", True),
+        ("http://", True),
+        ("http:", True),
+        ("//a.b/c", False),
+        ("/x", False),
+        ("a.b/c", False),
+        ("1http://a", False),
+        ("http://a b", False),
+        ("http://[::1]:80/x", True),
+        ("http://::1/x", False),
+        ("http://a:x/", False),
+        ("http://a:80/", True),
+        ("http://a/%zz", False),
+        ("http://a/#%zz", False),
+        ("http://a/#\x01", True),
+        ("http://a/\x01", False),
+        ("http://%41/", False),
+        ("http://a%C3%B1/", True),
+        ("x:y z", True),
+        ("https://u:p@h/", True),
+        ("https://u@p@h/", True),
+        ("http://[fe80::1%25eth0]/", False),
+    ],
+    "uuid": [
+        ("2f1c4e88-3a6b-4d52-9c10-7e5a9b6f2d31", True),
+        ("2f1c4e88-3a6b-4d52-9c10-7e5a9b6f2d31\n", False),
+        ("2f1c4e88-3a6b-4d52-9c10-7e5a9b6f2d3", False),
+        ("urn:2f1c4e88-3a6b-4d52-9c10-7e5a9b6f2d31", False),
+    ],
+}
+
+BORDES = [
+    (formato, valor, esperado)
+    for formato, casos in sorted(VEREDICTOS_DE_GO.items())
+    for valor, esperado in casos
+]
+
+
+def _veredicto(formato, valor):
+    return _validar_formato(formato, valor) == []
+
+
+@pytest.mark.parametrize(
+    ("formato", "valor", "esperado"),
+    BORDES,
+    ids=[f"{f}-{i}" for i, (f, _, _) in enumerate(BORDES)],
+)
+def test_format_da_el_mismo_veredicto_que_go(formato, valor, esperado):
+    assert _veredicto(formato, valor) is esperado, (formato, valor)
+
+
+# Verificadores laxos de antes (mutacion de cada uno): la tabla debe ponerse roja con ellos.
+def _lax_fecha_hora(valor):
+    import re
+    from datetime import datetime
+
+    if not re.match(
+        r"^\d{4}-\d{2}-\d{2}[Tt]\d{2}:\d{2}:\d{2}(\.\d+)?([Zz]|[+-]\d{2}:\d{2})$", valor
+    ):
+        return False
+    texto = re.sub(r"[Zz]$", "+00:00", valor.replace("t", "T"))
+    try:
+        datetime.fromisoformat(re.sub(r"\.(\d{6})\d+", r".\1", texto))
+    except ValueError:
+        return False
+    return True
+
+
+def _lax_fecha(valor):
+    import re
+    from datetime import date
+
+    if not re.match(r"^\d{4}-\d{2}-\d{2}$", valor):
+        return False
+    try:
+        date.fromisoformat(valor)
+    except ValueError:
+        return False
+    return True
+
+
+def _lax_correo(valor):
+    import re
+
+    return bool(re.match(r"^[^@\s]+@[^@\s]+\.[^@\s]+$", valor))
+
+
+def _lax_uri(valor):
+    import re
+    from urllib.parse import urlsplit
+
+    if re.search(r"\s", valor):
+        return False
+    partes = urlsplit(valor)
+    return bool(partes.scheme) and bool(partes.netloc)
+
+
+def _lax_uuid(valor):
+    """Mutacion: un verificador de uuid que acepta todo (el format no se hace cumplir)."""
+    return True
+
+
+LAXOS = {
+    "date-time": _lax_fecha_hora,
+    "date": _lax_fecha,
+    "email": _lax_correo,
+    "uri": _lax_uri,
+    "uuid": _lax_uuid,
+}
+
+
+def test_hay_un_verificador_laxo_por_cada_format_de_la_tabla():
+    assert set(LAXOS) == set(VEREDICTOS_DE_GO) == set(FORMATOS)
+
+
+@pytest.mark.parametrize("formato", sorted(LAXOS))
+def test_mutacion_verificador_laxo_rompe_la_paridad_con_go(formato, monkeypatch):
+    """Con el verificador de antes la tabla de Go falla: la prueba de paridad no es hueca."""
+    asumidos = {valor: esperado for valor, esperado in VEREDICTOS_DE_GO[formato]}
+    # Con el verificador REAL, ningun borde difiere.
+    real = validador.VERIFICADORES_DE_FORMATO[formato]
+    assert [v for v, e in asumidos.items() if bool(real(v)) is not e] == []
+    monkeypatch.setitem(validador.VERIFICADORES_DE_FORMATO, formato, LAXOS[formato])
+    laxo = validador.VERIFICADORES_DE_FORMATO[formato]
+    difieren = [v for v, e in asumidos.items() if bool(laxo(v)) is not e]
+    assert difieren, f"el verificador laxo de {formato} pasa toda la tabla de Go"
+    assert [v for v in difieren if _veredicto(formato, v) == asumidos[v]] == []
+
+
+def test_los_bordes_medidos_del_juez_fallan_con_el_laxo_y_pasan_con_el_real():
+    for valor in (
+        "2026-06-18T15:42:07+05:99",
+        "2026-06-18T15:42:07-00:60",
+        "2026-06-18T15:42:07+05:60",
+    ):
+        assert _lax_fecha_hora(valor) is True  # el hueco medido
+        assert _veredicto("date-time", valor) is False
+    assert _lax_uri("mailto:a@b.c") is False and _veredicto("uri", "mailto:a@b.c")
+    assert _lax_uri("urn:isbn:123") is False and _veredicto("uri", "urn:isbn:123")
+    assert _lax_fecha_hora("2026-06-18T23:59:60Z") is False
+    assert _veredicto("date-time", "2026-06-18T23:59:60Z")
+    assert _lax_correo("a@b") is False and _veredicto("email", "a@b")
+    assert _lax_correo("a..b@c.d") is True and not _veredicto("email", "a..b@c.d")
