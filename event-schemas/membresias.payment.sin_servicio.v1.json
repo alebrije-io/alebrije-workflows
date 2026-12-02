@@ -23,8 +23,7 @@
             "amount_cents",
             "amount_paid",
             "event_id",
-            "subscription_id",
-            "context_id"
+            "subscription_id"
           ],
           "properties": {
             "membership_id": {
@@ -68,7 +67,7 @@
               "type": "string",
               "format": "uuid",
               "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
-              "description": "Sucursal de la membresia (UUID). Productor: alebrije-mod-membresias-go, que la pone en data con membresias.ConSucursal (compras/eventos.go), porque el sobre del outbox.Poller omite context_id. Siempre presente: la columna context_id de la membresia es NOT NULL y todo sitio productor pasa por ConSucursal; solo uuid.Nil (inexistente en datos reales) la omitiria. Consumidor: alebrije-mod-cadences-ex (membership_enrollment.ex) la lee como sucursal de la inscripcion."
+              "description": "Sucursal de la membresia (UUID). Productor: alebrije-mod-membresias-go, que la pone en data con membresias.ConSucursal (compras/eventos.go), porque el sobre del outbox.Poller omite context_id. Opcional en v1 (volverla requerida rompe y pide v2, README seccion 6) aunque hoy TODOS los productores la mandan: la columna context_id de la membresia es NOT NULL y todo sitio productor pasa por ConSucursal. Consumidor: alebrije-mod-cadences-ex (membership_enrollment.ex) la lee como sucursal de la inscripcion."
             }
           },
           "additionalProperties": true
