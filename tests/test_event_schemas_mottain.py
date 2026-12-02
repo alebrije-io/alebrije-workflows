@@ -43,7 +43,9 @@ def _registry() -> Registry:
         with open(path) as fh:
             doc = json.load(fh)
         if doc.get("$id"):
-            resources.append((doc["$id"], Resource.from_contents(doc, default_specification=DRAFT7)))
+            resources.append(
+                (doc["$id"], Resource.from_contents(doc, default_specification=DRAFT7))
+            )
     return Registry().with_resources(resources)
 
 
@@ -83,65 +85,180 @@ AUTH = "alebrije-svc-auth"
 
 EJEMPLOS: list[tuple[str, dict, str]] = [
     # service/membresias/vender.go
-    ("membresias.membership.activated",
-     {"membership_id": MEMBRESIA, "contact_id": CONTACTO, "plan_id": PLAN,
-      "inicio": "2026-12-01T12:00:00Z", "fin": None}, MEMB),
+    (
+        "membresias.membership.activated",
+        {
+            "membership_id": MEMBRESIA,
+            "contact_id": CONTACTO,
+            "plan_id": PLAN,
+            "inicio": "2026-12-01T12:00:00Z",
+            "fin": None,
+        },
+        MEMB,
+    ),
     # service/compras/eventos.go
-    ("membresias.membership.activated",
-     {"membership_id": MEMBRESIA, "contact_id": CONTACTO, "plan_id": PLAN, "amount_cents": 129900,
-      "amount_paid": "1299.00", "origin": "pago", "kind": "creditos", "phone_e164": "+5215512345678",
-      "compra_id": COMPRA}, MEMB),
+    (
+        "membresias.membership.activated",
+        {
+            "membership_id": MEMBRESIA,
+            "contact_id": CONTACTO,
+            "plan_id": PLAN,
+            "amount_cents": 129900,
+            "amount_paid": "1299.00",
+            "origin": "pago",
+            "kind": "creditos",
+            "phone_e164": "+5215512345678",
+            "compra_id": COMPRA,
+        },
+        MEMB,
+    ),
     # service/reconciliador/pgstore.go
-    ("membresias.membership.expired",
-     {"tenant_id": TENANT, "membership_id": MEMBRESIA, "contact_id": CONTACTO, "plan_id": PLAN,
-      "fin": "2026-11-30T23:59:59Z", "creditos_vencidos": 3}, MEMB),
+    (
+        "membresias.membership.expired",
+        {
+            "tenant_id": TENANT,
+            "membership_id": MEMBRESIA,
+            "contact_id": CONTACTO,
+            "plan_id": PLAN,
+            "fin": "2026-11-30T23:59:59Z",
+            "creditos_vencidos": 3,
+        },
+        MEMB,
+    ),
     # service/membresias/estado.go (Congelar)
-    ("membresias.membership.frozen",
-     {"membership_id": MEMBRESIA, "contact_id": CONTACTO, "desde": "2026-12-01T12:00:00Z", "hasta": None}, MEMB),
+    (
+        "membresias.membership.frozen",
+        {
+            "membership_id": MEMBRESIA,
+            "contact_id": CONTACTO,
+            "desde": "2026-12-01T12:00:00Z",
+            "hasta": None,
+        },
+        MEMB,
+    ),
     # service/membresias/estado.go (Cancelar al cierre)
-    ("membresias.membership.cancelled",
-     {"membership_id": MEMBRESIA, "contact_id": CONTACTO, "cuando": "al_cierre",
-      "efectiva_en": "2026-12-31T23:59:59Z"}, MEMB),
+    (
+        "membresias.membership.cancelled",
+        {
+            "membership_id": MEMBRESIA,
+            "contact_id": CONTACTO,
+            "cuando": "al_cierre",
+            "efectiva_en": "2026-12-31T23:59:59Z",
+        },
+        MEMB,
+    ),
     # service/membresias/cambioplan.go
-    ("membresias.membership.cancelled",
-     {"membership_id": MEMBRESIA, "contact_id": CONTACTO, "cuando": "inmediata",
-      "motivo": "cambio_de_plan"}, MEMB),
+    (
+        "membresias.membership.cancelled",
+        {
+            "membership_id": MEMBRESIA,
+            "contact_id": CONTACTO,
+            "cuando": "inmediata",
+            "motivo": "cambio_de_plan",
+        },
+        MEMB,
+    ),
     # service/creditos/servicio.go (titular: person_id vacio)
-    ("membresias.credit.consumed",
-     {"reserva_id": RESERVA, "membership_id": MEMBRESIA, "person_id": ""}, MEMB),
+    (
+        "membresias.credit.consumed",
+        {"reserva_id": RESERVA, "membership_id": MEMBRESIA, "person_id": ""},
+        MEMB,
+    ),
     # service/reconciliador/pgstore.go
-    ("membresias.credit.low",
-     {"tenant_id": TENANT, "membership_id": MEMBRESIA, "contact_id": CONTACTO, "plan_id": PLAN,
-      "saldo": 1, "umbral": 2}, MEMB),
+    (
+        "membresias.credit.low",
+        {
+            "tenant_id": TENANT,
+            "membership_id": MEMBRESIA,
+            "contact_id": CONTACTO,
+            "plan_id": PLAN,
+            "saldo": 1,
+            "umbral": 2,
+        },
+        MEMB,
+    ),
     # service/compras/eventos.go
-    ("membresias.payment.sin_servicio",
-     {"membership_id": MEMBRESIA, "contact_id": CONTACTO, "compra_id": COMPRA, "estado": "cancelada",
-      "amount_cents": 129900, "amount_paid": "1299.00", "subscription_id": "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
-      "event_id": "0190b8c0-3333-7a4b-9c2d-3e4f5a6b7c8d"}, MEMB),
+    (
+        "membresias.payment.sin_servicio",
+        {
+            "membership_id": MEMBRESIA,
+            "contact_id": CONTACTO,
+            "compra_id": COMPRA,
+            "estado": "cancelada",
+            "amount_cents": 129900,
+            "amount_paid": "1299.00",
+            "subscription_id": "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+            "event_id": "0190b8c0-3333-7a4b-9c2d-3e4f5a6b7c8d",
+        },
+        MEMB,
+    ),
     # service/sesiones/captura.go (alCerrarTx)
-    ("evaluaciones.session.closed",
-     {"session_id": SESION, "contact_id": CONTACTO, "test_type_id": PRUEBA, "context_id": CONTEXTO,
-      "realizada_at": "2026-12-01T11:30:00Z"}, EVAL),
+    (
+        "evaluaciones.session.closed",
+        {
+            "session_id": SESION,
+            "contact_id": CONTACTO,
+            "test_type_id": PRUEBA,
+            "context_id": CONTEXTO,
+            "realizada_at": "2026-12-01T11:30:00Z",
+        },
+        EVAL,
+    ),
     # service/zonas/programar.go
-    ("evaluaciones.next_evaluation.scheduled",
-     {"session_id": SESION, "contact_id": CONTACTO, "test_type_id": PRUEBA,
-      "proxima_fecha": "2027-03-01T11:30:00Z", "zona_horaria": "America/Mexico_City"}, EVAL),
+    (
+        "evaluaciones.next_evaluation.scheduled",
+        {
+            "session_id": SESION,
+            "contact_id": CONTACTO,
+            "test_type_id": PRUEBA,
+            "proxima_fecha": "2027-03-01T11:30:00Z",
+            "zona_horaria": "America/Mexico_City",
+        },
+        EVAL,
+    ),
     # service/renewal_worker.go subscriptionLifecyclePayload (con referencia ADR-133)
-    ("payments.subscription.renewed",
-     {"subscription_id": "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb", "status": "active",
-      "reference_type": "membership_purchase", "reference_id": COMPRA, "amount": "1299.00",
-      "currency": "MXN"}, PAY),
+    (
+        "payments.subscription.renewed",
+        {
+            "subscription_id": "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb",
+            "status": "active",
+            "reference_type": "membership_purchase",
+            "reference_id": COMPRA,
+            "amount": "1299.00",
+            "currency": "MXN",
+        },
+        PAY,
+    ),
     # idem, sin referencia: emite solo subscription_id y status
-    ("payments.subscription.past_due",
-     {"subscription_id": "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb", "status": "past_due"}, PAY),
-    ("payments.subscription.unpaid",
-     {"subscription_id": "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb", "status": "unpaid",
-      "reference_type": "membership_purchase", "reference_id": COMPRA}, PAY),
+    (
+        "payments.subscription.past_due",
+        {
+            "subscription_id": "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb",
+            "status": "past_due",
+        },
+        PAY,
+    ),
+    (
+        "payments.subscription.unpaid",
+        {
+            "subscription_id": "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb",
+            "status": "unpaid",
+            "reference_type": "membership_purchase",
+            "reference_id": COMPRA,
+        },
+        PAY,
+    ),
     # app/services/customer_auth_service.py
-    ("auth.customer_account.created",
-     {"account_id": "cccccccc-cccc-cccc-cccc-cccccccccccc", "contact_id": CONTACTO}, AUTH),
-    ("auth.customer_account.deleted",
-     {"account_id": "cccccccc-cccc-cccc-cccc-cccccccccccc", "contact_id": CONTACTO}, AUTH),
+    (
+        "auth.customer_account.created",
+        {"account_id": "cccccccc-cccc-cccc-cccc-cccccccccccc", "contact_id": CONTACTO},
+        AUTH,
+    ),
+    (
+        "auth.customer_account.deleted",
+        {"account_id": "cccccccc-cccc-cccc-cccc-cccccccccccc", "contact_id": CONTACTO},
+        AUTH,
+    ),
 ]
 
 # El unico evento plano (sin sobre): lib/alebrije_agenda/event_publisher.ex
@@ -163,15 +280,26 @@ ENVELOPADOS = sorted({e[0] for e in EJEMPLOS})
 
 def test_every_new_event_has_a_schema_and_an_example():
     esperados = {
-        "membresias.membership.activated", "membresias.membership.expired",
-        "membresias.membership.frozen", "membresias.membership.cancelled",
-        "membresias.credit.consumed", "membresias.credit.low", "membresias.payment.sin_servicio",
-        "evaluaciones.session.closed", "evaluaciones.next_evaluation.scheduled",
-        "payments.subscription.renewed", "payments.subscription.past_due", "payments.subscription.unpaid",
-        "auth.customer_account.created", "auth.customer_account.deleted",
+        "membresias.membership.activated",
+        "membresias.membership.expired",
+        "membresias.membership.frozen",
+        "membresias.membership.cancelled",
+        "membresias.credit.consumed",
+        "membresias.credit.low",
+        "membresias.payment.sin_servicio",
+        "evaluaciones.session.closed",
+        "evaluaciones.next_evaluation.scheduled",
+        "payments.subscription.renewed",
+        "payments.subscription.past_due",
+        "payments.subscription.unpaid",
+        "auth.customer_account.created",
+        "auth.customer_account.deleted",
     }
     assert set(ENVELOPADOS) == esperados
-    for tipo in sorted(esperados | {"agenda.class_session.cancelled", "membresias.base", "evaluaciones.base"}):
+    for tipo in sorted(
+        esperados
+        | {"agenda.class_session.cancelled", "membresias.base", "evaluaciones.base"}
+    ):
         assert os.path.exists(os.path.join(SCHEMA_DIR, f"{tipo}.v1.json")), tipo
 
 
@@ -187,7 +315,9 @@ def test_wrong_event_type_and_missing_envelope_are_rejected():
         assert _errores(tipo, dict(bueno, event_type="membresias.otra.cosa")), tipo
         assert _errores(tipo, _sin(bueno, "producer")), tipo
         assert _errores(tipo, _sin(bueno, "tenant_id")), tipo
-        assert _errores(tipo, dict(bueno["data"], event_type=tipo)), tipo  # payload plano sin sobre
+        assert _errores(tipo, dict(bueno["data"], event_type=tipo)), (
+            tipo
+        )  # payload plano sin sobre
 
 
 # Contrato escrito a mano: lo que el productor SIEMPRE manda en data (no se lee del esquema).
@@ -197,23 +327,55 @@ REQUERIDOS: dict[str, tuple[str, ...]] = {
     "membresias.membership.activated": ("membership_id", "contact_id", "plan_id"),
     # membresias: service/reconciliador/pgstore.go, payload de EventoMembresiaVencida
     # (tenant_id, membership_id, contact_id, plan_id, fin, creditos_vencidos)
-    "membresias.membership.expired": ("tenant_id", "membership_id", "contact_id", "plan_id", "fin",
-                                      "creditos_vencidos"),
+    "membresias.membership.expired": (
+        "tenant_id",
+        "membership_id",
+        "contact_id",
+        "plan_id",
+        "fin",
+        "creditos_vencidos",
+    ),
     # membresias: service/membresias/estado.go (Congelar): desde siempre; hasta puede ser nulo
     "membresias.membership.frozen": ("membership_id", "contact_id", "desde"),
     "membresias.membership.cancelled": ("membership_id", "contact_id", "cuando"),
     "membresias.credit.consumed": ("reserva_id", "membership_id", "person_id"),
     # membresias: service/reconciliador/pgstore.go, payload de credit.low
     # (tenant_id, membership_id, contact_id, plan_id, saldo, umbral)
-    "membresias.credit.low": ("tenant_id", "membership_id", "contact_id", "plan_id", "saldo", "umbral"),
+    "membresias.credit.low": (
+        "tenant_id",
+        "membership_id",
+        "contact_id",
+        "plan_id",
+        "saldo",
+        "umbral",
+    ),
     # membresias: service/compras/eventos.go, Emit de EventoSinServicio (membership_id, contact_id,
     # compra_id, estado, amount_cents, amount_paid, subscription_id, event_id)
-    "membresias.payment.sin_servicio": ("membership_id", "contact_id", "compra_id", "estado",
-                                        "amount_cents", "amount_paid", "subscription_id", "event_id"),
+    "membresias.payment.sin_servicio": (
+        "membership_id",
+        "contact_id",
+        "compra_id",
+        "estado",
+        "amount_cents",
+        "amount_paid",
+        "subscription_id",
+        "event_id",
+    ),
     # evaluaciones: service/sesiones/captura.go (alCerrarTx) y service/zonas/programar.go
-    "evaluaciones.session.closed": ("session_id", "contact_id", "test_type_id", "context_id", "realizada_at"),
-    "evaluaciones.next_evaluation.scheduled": ("session_id", "contact_id", "test_type_id", "proxima_fecha",
-                                               "zona_horaria"),
+    "evaluaciones.session.closed": (
+        "session_id",
+        "contact_id",
+        "test_type_id",
+        "context_id",
+        "realizada_at",
+    ),
+    "evaluaciones.next_evaluation.scheduled": (
+        "session_id",
+        "contact_id",
+        "test_type_id",
+        "proxima_fecha",
+        "zona_horaria",
+    ),
     # payments: service/renewal_worker.go subscriptionLifecyclePayload; amount y currency solo cuando
     # se resuelve el precio, reference_* solo con referencia: NO son obligatorios
     "payments.subscription.renewed": ("subscription_id", "status"),
@@ -224,20 +386,28 @@ REQUERIDOS: dict[str, tuple[str, ...]] = {
 }
 
 
-def _requeridos_aceptados(tipo: str, data: dict, servicio: str, schema: dict | None = None) -> list[str]:
+def _requeridos_aceptados(
+    tipo: str, data: dict, servicio: str, schema: dict | None = None
+) -> list[str]:
     """Campos de REQUERIDOS[tipo] cuya ausencia el esquema deja pasar (debe ser vacio)."""
     if schema is None:
         with open(os.path.join(SCHEMA_DIR, f"{tipo}.v1.json")) as fh:
             schema = json.load(fh)
     validador = Draft7Validator(schema, registry=_registry())
-    return [c for c in REQUERIDOS[tipo]
-            if not list(validador.iter_errors(_sobre(tipo, _sin(data, c), servicio)))]
+    return [
+        c
+        for c in REQUERIDOS[tipo]
+        if not list(validador.iter_errors(_sobre(tipo, _sin(data, c), servicio)))
+    ]
 
 
 def test_required_table_covers_every_event_and_every_example_carries_it():
     assert set(REQUERIDOS) == set(ENVELOPADOS)
     for tipo, data, _servicio in EJEMPLOS:
-        assert set(REQUERIDOS[tipo]) <= set(data), (tipo, set(REQUERIDOS[tipo]) - set(data))
+        assert set(REQUERIDOS[tipo]) <= set(data), (
+            tipo,
+            set(REQUERIDOS[tipo]) - set(data),
+        )
 
 
 def test_each_required_field_is_enforced():
@@ -248,34 +418,58 @@ def test_each_required_field_is_enforced():
 
 def test_mutation_dropping_a_required_from_the_schema_is_caught():
     """Si alguien quita un requerido del esquema, la tabla lo detecta (antes pasaba en silencio)."""
-    for tipo, campo in (("membresias.membership.activated", "contact_id"),
-                        ("membresias.membership.expired", "creditos_vencidos"),
-                        ("membresias.credit.low", "tenant_id"),
-                        ("membresias.payment.sin_servicio", "subscription_id")):
+    for tipo, campo in (
+        ("membresias.membership.activated", "contact_id"),
+        ("membresias.membership.expired", "creditos_vencidos"),
+        ("membresias.credit.low", "tenant_id"),
+        ("membresias.payment.sin_servicio", "subscription_id"),
+    ):
         with open(os.path.join(SCHEMA_DIR, f"{tipo}.v1.json")) as fh:
             mutado = json.load(fh)
         requeridos = mutado["allOf"][1]["properties"]["data"]["required"]
         assert campo in requeridos, (tipo, campo)
         requeridos.remove(campo)
-        data, servicio = next((d, sv) for t, d, sv in EJEMPLOS if t == tipo and campo in d)
-        assert campo in _requeridos_aceptados(tipo, data, servicio, mutado), (tipo, campo)
+        data, servicio = next(
+            (d, sv) for t, d, sv in EJEMPLOS if t == tipo and campo in d
+        )
+        assert campo in _requeridos_aceptados(tipo, data, servicio, mutado), (
+            tipo,
+            campo,
+        )
 
 
 def test_producer_always_sent_fields_are_required_by_the_schema():
     # membership.expired / credit.low / payment.sin_servicio: el esquema exigia menos que el productor.
-    for tipo, campo in (("membresias.membership.expired", "tenant_id"),
-                        ("membresias.membership.expired", "creditos_vencidos"),
-                        ("membresias.credit.low", "tenant_id"),
-                        ("membresias.payment.sin_servicio", "subscription_id")):
+    for tipo, campo in (
+        ("membresias.membership.expired", "tenant_id"),
+        ("membresias.membership.expired", "creditos_vencidos"),
+        ("membresias.credit.low", "tenant_id"),
+        ("membresias.payment.sin_servicio", "subscription_id"),
+    ):
         data, servicio = next((d, sv) for t, d, sv in EJEMPLOS if t == tipo)
         assert _errores(tipo, _sobre(tipo, _sin(data, campo), servicio)), (tipo, campo)
 
 
 def test_subscription_amount_and_currency_stay_optional():
-    for tipo in ("payments.subscription.renewed", "payments.subscription.past_due",
-                 "payments.subscription.unpaid"):
-        assert _errores(tipo, _sobre(tipo, {"subscription_id": "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb",
-                                           "status": "active"}, PAY)) == [], tipo
+    for tipo in (
+        "payments.subscription.renewed",
+        "payments.subscription.past_due",
+        "payments.subscription.unpaid",
+    ):
+        assert (
+            _errores(
+                tipo,
+                _sobre(
+                    tipo,
+                    {
+                        "subscription_id": "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb",
+                        "status": "active",
+                    },
+                    PAY,
+                ),
+            )
+            == []
+        ), tipo
 
 
 def test_id_fields_declare_uuid_and_timestamps_declare_date_time():
@@ -285,9 +479,22 @@ def test_id_fields_declare_uuid_and_timestamps_declare_date_time():
         with open(os.path.join(SCHEMA_DIR, f"{tipo}.v1.json")) as fh:
             props = json.load(fh)["allOf"][1]["properties"]["data"]["properties"]
         for nombre, regla in props.items():
-            if nombre.endswith("_id") and nombre not in ("event_id", "person_id", "subscription_id", "reference_type"):
+            if nombre.endswith("_id") and nombre not in (
+                "event_id",
+                "person_id",
+                "subscription_id",
+                "reference_type",
+            ):
                 assert regla.get("format") == "uuid", (tipo, nombre)
-            if nombre in ("inicio", "fin", "desde", "hasta", "realizada_at", "proxima_fecha", "efectiva_en"):
+            if nombre in (
+                "inicio",
+                "fin",
+                "desde",
+                "hasta",
+                "realizada_at",
+                "proxima_fecha",
+                "efectiva_en",
+            ):
                 assert regla.get("format") == "date-time", (tipo, nombre)
 
 
@@ -322,19 +529,39 @@ def test_credit_low_counts_are_integers():
 
 
 def test_evaluaciones_events_reject_physiological_values_d9():
-    for tipo in ("evaluaciones.session.closed", "evaluaciones.next_evaluation.scheduled"):
+    for tipo in (
+        "evaluaciones.session.closed",
+        "evaluaciones.next_evaluation.scheduled",
+    ):
         _t, data, servicio = next(e for e in EJEMPLOS if e[0] == tipo)
-        prohibidas = ("valor", "valores", "valor_medido", "frecuencia_lpm", "peso_kg", "grasa_pct",
-                      "volumen_ml", "fc_bpm", "estatura_cm", "presion_mmhg")
+        prohibidas = (
+            "valor",
+            "valores",
+            "valor_medido",
+            "frecuencia_lpm",
+            "peso_kg",
+            "grasa_pct",
+            "volumen_ml",
+            "fc_bpm",
+            "estatura_cm",
+            "presion_mmhg",
+        )
         for llave in prohibidas:
-            assert _errores(tipo, _sobre(tipo, dict(data, **{llave: "72"}), servicio)), (tipo, llave)
+            assert _errores(
+                tipo, _sobre(tipo, dict(data, **{llave: "72"}), servicio)
+            ), (tipo, llave)
         # Lo que no es un valor fisiologico sigue pasando (sin falsos positivos).
         for llave in ("zona_horaria_extra", "notas", "gramaje", "pctx"):
-            assert _errores(tipo, _sobre(tipo, dict(data, **{llave: "x"}), servicio)) == [], (tipo, llave)
+            assert (
+                _errores(tipo, _sobre(tipo, dict(data, **{llave: "x"}), servicio)) == []
+            ), (tipo, llave)
     tipo = "evaluaciones.session.closed"
     _t, data, servicio = next(e for e in EJEMPLOS if e[0] == tipo)
-    con_persona = dict(data, person_id="abababab-abab-abab-abab-abababababab",
-                       variant_id="cdcdcdcd-cdcd-cdcd-cdcd-cdcdcdcdcdcd")
+    con_persona = dict(
+        data,
+        person_id="abababab-abab-abab-abab-abababababab",
+        variant_id="cdcdcdcd-cdcd-cdcd-cdcd-cdcdcdcdcdcd",
+    )
     assert _errores(tipo, _sobre(tipo, con_persona, servicio)) == []
 
 
@@ -346,9 +573,15 @@ def test_next_evaluation_date_and_zone_are_strings():
 
 
 def test_subscription_reference_pair_travels_together_and_amount_is_decimal():
-    for tipo in ("payments.subscription.renewed", "payments.subscription.past_due",
-                 "payments.subscription.unpaid"):
-        base = {"subscription_id": "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb", "status": "active"}
+    for tipo in (
+        "payments.subscription.renewed",
+        "payments.subscription.past_due",
+        "payments.subscription.unpaid",
+    ):
+        base = {
+            "subscription_id": "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb",
+            "status": "active",
+        }
         sobre = lambda d: _sobre(tipo, d, PAY)  # noqa: E731
         assert _errores(tipo, sobre(base)) == []
         assert _errores(tipo, sobre(dict(base, reference_type="membership_purchase")))
@@ -378,9 +611,13 @@ def test_class_session_cancelled_is_flat_and_requires_its_counts():
     assert _errores(tipo, dict(CLASE_CANCELADA, reservas_canceladas="4"))
     assert _errores(tipo, dict(CLASE_CANCELADA, espera_canceladas=-1))
     # Un id ausente llega como cadena vacia (to_string): sigue siendo valido.
-    assert _errores(tipo, dict(CLASE_CANCELADA, calendar_id="", service_type_id="")) == []
+    assert (
+        _errores(tipo, dict(CLASE_CANCELADA, calendar_id="", service_type_id="")) == []
+    )
     # El sobre anidado NO es la forma de este evento.
-    assert _errores(tipo, _sobre(tipo, copy.deepcopy(CLASE_CANCELADA), "alebrije-mod-agenda-ex"))
+    assert _errores(
+        tipo, _sobre(tipo, copy.deepcopy(CLASE_CANCELADA), "alebrije-mod-agenda-ex")
+    )
 
 
 def test_base_schemas_need_the_domain_id():
@@ -392,7 +629,11 @@ def test_base_schemas_need_the_domain_id():
 
 
 def _run_standalone() -> int:
-    tests = [(n, f) for n, f in sorted(globals().items()) if n.startswith("test_") and callable(f)]
+    tests = [
+        (n, f)
+        for n, f in sorted(globals().items())
+        if n.startswith("test_") and callable(f)
+    ]
     fallos = 0
     for nombre, fn in tests:
         try:

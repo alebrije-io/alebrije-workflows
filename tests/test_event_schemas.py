@@ -287,18 +287,32 @@ def test_rewards_points_expiring_soon_validates_against_real_outbox_envelope_sha
         "metadata": {"expires_at": "2026-10-24T03:00:00Z", "expires_on": "2026-10-24"},
         "occurred_at": "2026-10-21T06:00:00Z",
     }
-    errors = [e.message for e in v.iter_errors(_outbox_envelope("rewards.points.expiring_soon", data))]
-    assert errors == [], f"real rewards.points.expiring_soon outbox event rejected: {errors}"
+    errors = [
+        e.message
+        for e in v.iter_errors(_outbox_envelope("rewards.points.expiring_soon", data))
+    ]
+    assert errors == [], (
+        f"real rewards.points.expiring_soon outbox event rejected: {errors}"
+    )
 
-    no_subject = {k: val for k, val in data.items() if k not in ("contact_id", "contact_phone")}
-    assert [e.message for e in v.iter_errors(_outbox_envelope("rewards.points.expiring_soon", no_subject))] == []
+    no_subject = {
+        k: val for k, val in data.items() if k not in ("contact_id", "contact_phone")
+    }
+    assert [
+        e.message
+        for e in v.iter_errors(
+            _outbox_envelope("rewards.points.expiring_soon", no_subject)
+        )
+    ] == []
 
     bad_phone = dict(data, contact_phone="+52 55 5550 1941")
-    assert list(v.iter_errors(_outbox_envelope("rewards.points.expiring_soon", bad_phone))), \
-        "a non-canonical phone must be rejected (ADR-142)"
+    assert list(
+        v.iter_errors(_outbox_envelope("rewards.points.expiring_soon", bad_phone))
+    ), "a non-canonical phone must be rejected (ADR-142)"
     no_expiry = dict(data, metadata={})
-    assert list(v.iter_errors(_outbox_envelope("rewards.points.expiring_soon", no_expiry))), \
-        "the expiry is required"
+    assert list(
+        v.iter_errors(_outbox_envelope("rewards.points.expiring_soon", no_expiry))
+    ), "the expiry is required"
 
 
 def _field_ops_envelope(event_type: str, data: dict) -> dict:
@@ -342,7 +356,9 @@ def test_field_ops_inventory_moved_validates_and_rejects_impossible_movements():
         dict(data, kind="teleport"),
         {k: val for k, val in data.items() if k != "movement_id"},
     ):
-        assert list(v.iter_errors(_field_ops_envelope("field_ops.inventory.moved", bad))), bad
+        assert list(
+            v.iter_errors(_field_ops_envelope("field_ops.inventory.moved", bad))
+        ), bad
 
 
 def _sale_metadata(**overrides) -> dict:
@@ -375,10 +391,16 @@ def test_field_ops_sale_confirmed_validates_and_rejects_impossible_sales():
     """ADR-37 §18.4: a confirmed route sale, as EventPublisher relays it."""
     v = _validator_for("field_ops.sale.confirmed.v1.json")
     data = _sale_metadata()
-    assert [e.message for e in v.iter_errors(_field_ops_envelope("field_ops.sale.confirmed", data))] == []
+    assert [
+        e.message
+        for e in v.iter_errors(_field_ops_envelope("field_ops.sale.confirmed", data))
+    ] == []
 
     presale = dict(data, modality="presale", status="confirmed", discount_total="0")
-    assert [e.message for e in v.iter_errors(_field_ops_envelope("field_ops.sale.confirmed", presale))] == []
+    assert [
+        e.message
+        for e in v.iter_errors(_field_ops_envelope("field_ops.sale.confirmed", presale))
+    ] == []
 
     for bad in (
         dict(data, folio=0),
@@ -391,14 +413,19 @@ def test_field_ops_sale_confirmed_validates_and_rejects_impossible_sales():
         dict(data, line_count=0),
         {k: val for k, val in data.items() if k != "folio"},
     ):
-        assert list(v.iter_errors(_field_ops_envelope("field_ops.sale.confirmed", bad))), bad
+        assert list(
+            v.iter_errors(_field_ops_envelope("field_ops.sale.confirmed", bad))
+        ), bad
 
 
 def test_field_ops_sale_cancelled_validates_and_requires_its_reason():
     """ADR-37 §18.4: a cancelled sale that had a folio, as EventPublisher relays it."""
     v = _validator_for("field_ops.sale.cancelled.v1.json")
     data = _sale_metadata(status="cancelled", cancel_reason="devolución")
-    assert [e.message for e in v.iter_errors(_field_ops_envelope("field_ops.sale.cancelled", data))] == []
+    assert [
+        e.message
+        for e in v.iter_errors(_field_ops_envelope("field_ops.sale.cancelled", data))
+    ] == []
 
     for bad in (
         dict(data, cancel_reason=None),
@@ -407,7 +434,9 @@ def test_field_ops_sale_cancelled_validates_and_requires_its_reason():
         dict(data, folio=None),
         {k: val for k, val in data.items() if k != "cancel_reason"},
     ):
-        assert list(v.iter_errors(_field_ops_envelope("field_ops.sale.cancelled", bad))), bad
+        assert list(
+            v.iter_errors(_field_ops_envelope("field_ops.sale.cancelled", bad))
+        ), bad
 
 
 def test_field_ops_settlement_closed_validates_and_rejects_impossible_days():
@@ -442,7 +471,9 @@ def test_field_ops_settlement_closed_validates_and_rejects_impossible_days():
         dict(data, sales_count=-1),
         {k: val for k, val in data.items() if k != "settlement_id"},
     ):
-        assert list(v.iter_errors(_field_ops_envelope("field_ops.settlement.closed", bad))), bad
+        assert list(
+            v.iter_errors(_field_ops_envelope("field_ops.settlement.closed", bad))
+        ), bad
 
 
 def test_appointment_rescheduled_validates_and_requires_the_new_place():
@@ -524,8 +555,14 @@ _UNDECIDED = {"decided_by_user_id": None, "decided_at": None, "decision_channel"
 def test_approval_decided_validates_and_needs_who_decided():
     """ADR-179 D7: a person decided; who, when and where travel with it."""
     v = _validator_for("approval.decided.v1.json")
-    for data in (_approval_data(), _approval_data(status="rejected", amount=None, currency=None)):
-        assert [e.message for e in v.iter_errors(_approval_envelope("approval.decided", data))] == []
+    for data in (
+        _approval_data(),
+        _approval_data(status="rejected", amount=None, currency=None),
+    ):
+        assert [
+            e.message
+            for e in v.iter_errors(_approval_envelope("approval.decided", data))
+        ] == []
 
     for bad in (
         _approval_data(status="expired"),
@@ -542,17 +579,25 @@ def test_approval_decided_validates_and_needs_who_decided():
 def test_approval_expired_and_cancelled_carry_no_decider():
     """ADR-179 D3/§7.1: expired is nobody answering (counts as a rejection);
     cancelled is the subject gone. Neither names a decider."""
-    for event_type, status in (("approval.expired", "expired"), ("approval.cancelled", "cancelled")):
+    for event_type, status in (
+        ("approval.expired", "expired"),
+        ("approval.cancelled", "cancelled"),
+    ):
         v = _validator_for(f"{event_type}.v1.json")
         data = _approval_data(status=status, **_UNDECIDED)
-        assert [e.message for e in v.iter_errors(_approval_envelope(event_type, data))] == []
+        assert [
+            e.message for e in v.iter_errors(_approval_envelope(event_type, data))
+        ] == []
 
         for bad in (
             _approval_data(status="approved", **_UNDECIDED),
             _approval_data(status=status),
             dict(data, policy_version=-1),
         ):
-            assert list(v.iter_errors(_approval_envelope(event_type, bad))), (event_type, bad)
+            assert list(v.iter_errors(_approval_envelope(event_type, bad))), (
+                event_type,
+                bad,
+            )
 
 
 # ===========================================================================
@@ -594,7 +639,10 @@ def test_staff_report_answered_validates_the_real_envelope_and_rejects_the_rest(
     for event in (
         _staff_report_answered(),
         _staff_report_answered(
-            decision="descartado", reporter_phone=None, reporter_context_id=None, qa_origin=False
+            decision="descartado",
+            reporter_phone=None,
+            reporter_context_id=None,
+            qa_origin=False,
         ),
     ):
         assert [e.message for e in v.iter_errors(event)] == []
@@ -607,12 +655,13 @@ def test_staff_report_answered_validates_the_real_envelope_and_rejects_the_rest(
         {k: val for k, val in good.items() if k != "event_type"},
         {k: val for k, val in good.items() if k != "subscriber_id"},
         dict(good, payload=dict(good["payload"], decision="quizá")),
-        dict(good, payload={k: val for k, val in good["payload"].items() if k != "nota"}),
+        dict(
+            good, payload={k: val for k, val in good["payload"].items() if k != "nota"}
+        ),
         dict(good, payload=dict(good["payload"], qa_origin="si")),
         dict(good, extra="x"),
     ):
         assert list(v.iter_errors(bad)), bad
-
 
 
 # ===========================================================================
@@ -682,11 +731,15 @@ def test_custom_field_change_resolved_validates_the_real_envelope_and_rejects_th
         {k: val for k, val in good.items() if k != "event_type"},
         {k: val for k, val in good.items() if k != "subscriber_id"},
         dict(good, payload=dict(good["payload"], outcome="aprobado")),
-        dict(good, payload={k: val for k, val in good["payload"].items() if k != "change_id"}),
+        dict(
+            good,
+            payload={k: val for k, val in good["payload"].items() if k != "change_id"},
+        ),
         dict(good, payload=dict(good["payload"], qa_origin="si")),
         dict(good, extra="x"),
     ):
         assert list(v.iter_errors(bad)), bad
+
 
 def _catalog_item_outbox(event_type: str, **data_overrides) -> dict:
     """What catalog-go relays in prod: outboxItemPayload (outbox_publisher.go) inside
@@ -700,7 +753,10 @@ def _catalog_item_outbox(event_type: str, **data_overrides) -> dict:
         "occurred_at": "2026-11-12T16:00:00Z",
     }
     data.update(data_overrides)
-    return dict(_outbox_envelope(event_type, data), producer={"service": "alebrije-mod-catalog-go"})
+    return dict(
+        _outbox_envelope(event_type, data),
+        producer={"service": "alebrije-mod-catalog-go"},
+    )
 
 
 def test_catalog_items_validate_the_real_outbox_envelope_and_reject_the_rest():
@@ -719,8 +775,12 @@ def test_catalog_items_validate_the_real_outbox_envelope_and_reject_the_rest():
             dict(good, event_type="catalog.item_otro"),
             {k: val for k, val in good.items() if k != "producer"},
             dict(good, data={k: val for k, val in good["data"].items() if k != "sku"}),
-            dict(good, data={k: val for k, val in good["data"].items() if k != "item_id"}),
-            dict(good["data"], event_type=event_type),  # the old flat wire, not enveloped
+            dict(
+                good, data={k: val for k, val in good["data"].items() if k != "item_id"}
+            ),
+            dict(
+                good["data"], event_type=event_type
+            ),  # the old flat wire, not enveloped
         ):
             assert list(v.iter_errors(bad)), (event_type, bad)
 
