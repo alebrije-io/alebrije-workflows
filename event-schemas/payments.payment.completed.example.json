@@ -5,10 +5,8 @@
   "tenant_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
   "timestamp": "2026-06-18T15:42:07Z",
   "producer": {
-    "service": "alebrije-mod-payments-go",
-    "version": "0.5.12"
+    "service": "outbox-poller"
   },
-  "trace_id": "4bf92f3577b34da6a3ce929d0e0e4736",
   "data": {
     "payment_id": "2f1c4e88-3a6b-4d52-9c10-7e5a9b6f2d31",
     "link_id": "a3d9c1f0-8e2b-4a77-bf45-6c0d2e3f4a5b",
@@ -28,6 +26,7 @@
     "metadata": {
       "installments": 1,
       "checkout_session": "cs_live_b1a2c3d4"
-    }
+    },
+    "tenant_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
   }
 }

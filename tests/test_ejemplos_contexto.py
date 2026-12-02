@@ -8,7 +8,15 @@ Reglas (medidas en los productores, no inventadas):
      evaluaciones.session.closed tambien; next_evaluation.scheduled no la lleva (hueco del
      productor: PayloadProxima no la pone; ver pendiente).
   3. membership.activated trae data.inicio y data.fin (RFC3339 UTC), fin > inicio.
-  4. payments.payment.completed y payments.subscription.* sin context_id en el sobre.
+  4. payments.* no lleva context_id ni trace_id en el sobre. Camino medido en
+     alebrije-mod-payments-go (origin/main):
+       payments.payment.completed -> outbox.EmitEvent (service/outbox_publisher.go:122, camino
+         con tx de HybridEventPublisher, hybrid_publisher.go:83) -> poller de common-go v0.12.4
+         (outbox/poller.go:498-516): producer {"service": "outbox-poller"}, sin version; el data
+         lleva ademas tenant_id (outbox_publisher.go:97-105).
+       payments.subscription.renewed|past_due|unpaid -> RedisEventPublisher.PublishSubscriptionLifecycle
+         (event_publisher.go:383, llamado desde renewal_worker.go:401) -> buildFallbackEnvelope
+         (event_publisher.go:280-295): producer {"service": "alebrije-mod-payments-go"}, sin version.
   5. agenda.class_session.cancelled lleva context_id UUID (evento plano).
 
 Cada regla tiene su mutacion sobre una copia en tmp_path.
@@ -155,6 +163,19 @@ def test_regla3_mutacion_fin_no_posterior():
     assert errores_activated(doc)
 
 
+PAYMENTS_POLLER = ["payments.payment.completed"]
+PAYMENTS_FALLBACK = PAYMENTS[1:]
+
+
+def errores_sobre_fallback_payments(doc: dict) -> list[str]:
+    errs = errores_sin_context_id(doc)
+    if "trace_id" in doc:
+        errs.append("el sobre de fallback no lleva trace_id")
+    if doc.get("producer") != {"service": "alebrije-mod-payments-go"}:
+        errs.append("producer debe ser {'service': 'alebrije-mod-payments-go'}")
+    return errs
+
+
 @pytest.mark.parametrize("tipo", PAYMENTS)
 def test_regla4_payments_sin_context_id(tipo):
     assert errores_sin_context_id(_doc(tipo)) == []
@@ -164,6 +185,51 @@ def test_regla4_mutacion_payments_con_context_id():
     doc = copy.deepcopy(_doc(PAYMENTS[0]))
     doc["context_id"] = "main"
     assert errores_sin_context_id(doc)
+
+
+@pytest.mark.parametrize("tipo", PAYMENTS_POLLER)
+def test_regla4_payment_completed_lleva_el_sobre_del_poller(tipo):
+    assert errores_sobre_poller(_doc(tipo)) == []
+
+
+@pytest.mark.parametrize("campo", ["context_id", "trace_id"])
+def test_regla4_mutacion_completed_con_campo_inventado(campo):
+    doc = copy.deepcopy(_doc(PAYMENTS_POLLER[0]))
+    doc[campo] = "x"
+    assert errores_sobre_poller(doc)
+
+
+def test_regla4_mutacion_completed_con_producer_de_payments():
+    doc = copy.deepcopy(_doc(PAYMENTS_POLLER[0]))
+    doc["producer"] = {"service": "alebrije-mod-payments-go", "version": "0.5.12"}
+    assert errores_sobre_poller(doc)
+
+
+def test_regla4_completed_data_lleva_tenant_id_del_sobre():
+    doc = _doc(PAYMENTS_POLLER[0])
+    assert doc["data"]["tenant_id"] == doc["tenant_id"]
+
+
+@pytest.mark.parametrize("tipo", PAYMENTS_FALLBACK)
+def test_regla4_suscripciones_llevan_el_sobre_de_fallback(tipo):
+    assert errores_sobre_fallback_payments(_doc(tipo)) == []
+
+
+@pytest.mark.parametrize("tipo", PAYMENTS_FALLBACK)
+def test_regla4_mutacion_suscripcion_con_trace_id(tipo):
+    doc = copy.deepcopy(_doc(tipo))
+    doc["trace_id"] = "4bf92f3577b34da6a3ce929d0e0e4736"
+    assert errores_sobre_fallback_payments(doc)
+
+
+@pytest.mark.parametrize("tipo", PAYMENTS_FALLBACK)
+def test_regla4_mutacion_suscripcion_con_version_o_poller(tipo):
+    con_version = copy.deepcopy(_doc(tipo))
+    con_version["producer"]["version"] = "0.1.189"
+    assert errores_sobre_fallback_payments(con_version)
+    poller = copy.deepcopy(_doc(tipo))
+    poller["producer"] = {"service": "outbox-poller"}
+    assert errores_sobre_fallback_payments(poller)
 
 
 def test_regla5_agenda_con_uuid():
