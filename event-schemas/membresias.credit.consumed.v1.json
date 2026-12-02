@@ -18,7 +18,8 @@
           "required": [
             "reserva_id",
             "membership_id",
-            "person_id"
+            "person_id",
+            "context_id"
           ],
           "properties": {
             "reserva_id": {
@@ -35,6 +36,12 @@
               "type": "string",
               "pattern": "^(|[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$",
               "description": "UUID de la persona del plan compartido; cadena vacia cuando el movimiento es del titular (el productor serializa el nil como \"\")."
+            },
+            "context_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+              "description": "Sucursal de la membresia (UUID). Productor: alebrije-mod-membresias-go, que la pone en data con membresias.ConSucursal (creditos/servicio.go y reconciliador/pgstore.go), porque el sobre del outbox.Poller omite context_id. Siempre presente: la columna context_id de la membresia es NOT NULL y todo sitio productor pasa por ConSucursal; solo uuid.Nil (inexistente en datos reales) la omitiria. Consumidor: alebrije-mod-cadences-ex (membership_enrollment.ex) la lee como sucursal de la inscripcion."
             }
           },
           "additionalProperties": true
