@@ -1,0 +1,17 @@
+{
+  "event_id": "018f3a2b-7c4d-7e90-a1b2-c3d4e5f60718",
+  "event_type": "payments.subscription.past_due",
+  "event_version": "1.0",
+  "tenant_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+  "context_id": "main",
+  "timestamp": "2026-06-18T15:42:07Z",
+  "producer": {
+    "service": "alebrije-mod-payments-go",
+    "version": "0.1.189"
+  },
+  "trace_id": "4bf92f3577b34da6a3ce929d0e0e4736",
+  "data": {
+    "subscription_id": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+    "status": "past_due"
+  }
+}
