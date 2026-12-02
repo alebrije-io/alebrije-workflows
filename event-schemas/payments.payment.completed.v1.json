@@ -62,7 +62,34 @@
             "metadata": {
               "type": "object",
               "additionalProperties": true
+            },
+            "reference_type": {
+              "type": "string",
+              "minLength": 1,
+              "description": "ADR-133 (adenda 2026-11-30): tipo del objeto que paga la liga cobrada (p. ej. membership_purchase, cuyo dueno es membresias). Opcional: payments lo OMITE (nunca null) cuando la liga no tiene referencia; viaja siempre junto con reference_id. Lo lee membresias para activar una compra con el primer pago."
+            },
+            "reference_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+              "description": "ADR-133 (adenda 2026-11-30): id del objeto que paga la liga, del tipo reference_type. Opcional: se OMITE (nunca null) cuando la liga no tiene referencia. membresias lo parsea como uuid y trata uno invalido como evento mal formado."
+            },
+            "amount_total": {
+              "type": "string",
+              "pattern": "^[0-9]+(\\.[0-9]+)?$",
+              "description": "Solo en un cobro mixto (tarjeta + monedas): valor de todo el objeto, tarjeta mas monedas, como cadena decimal. En ese caso `amount` conserva solo la parte de tarjeta. Se OMITE en un cobro solo con tarjeta; viaja siempre junto con coins_amount. Lo lee membresias para ver el total, no un pago parcial."
+            },
+            "coins_amount": {
+              "type": "string",
+              "pattern": "^[0-9]+(\\.[0-9]+)?$",
+              "description": "Solo en un cobro mixto: parte pagada con monedas, cadena decimal (amount_total = amount + coins_amount). Se OMITE en un cobro solo con tarjeta; viaja siempre junto con amount_total."
             }
+          },
+          "dependencies": {
+            "reference_type": ["reference_id"],
+            "reference_id": ["reference_type"],
+            "amount_total": ["coins_amount"],
+            "coins_amount": ["amount_total"]
           },
           "additionalProperties": true
         }
