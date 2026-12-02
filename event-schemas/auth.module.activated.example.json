@@ -1,0 +1,9 @@
+{
+  "event_id": "0190b8c0-3333-7a4b-9c2d-3e4f5a6b7c8d",
+  "event_type": "auth.module.activated",
+  "schema_version": "1",
+  "tenant_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+  "module_id": "membresias",
+  "activo": true,
+  "context_id": null
+}

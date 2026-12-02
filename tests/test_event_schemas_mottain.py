@@ -653,6 +653,65 @@ def test_external_visit_is_flat_and_requires_the_contact_phone():
     )
 
 
+def _ejemplo_auth(tipo: str) -> dict:
+    with open(os.path.join(SCHEMA_DIR, f"{tipo}.example.json")) as fh:
+        return json.load(fh)
+
+
+# Plano, sin sobre: svc-auth app/services/module_lifecycle_events.py (_outbox_row arma
+# event_id, event_type, schema_version y tenant_id; build_module_lifecycle_event suma
+# module_id, activo y context_id, que siempre viaja: str o None). El relay publica
+# json.dumps(row.payload). Lo leen membresias y evaluaciones (internal/events/auth_consumer.go:
+# event_type, tenant_id, module_id, context_id) y cada uno lo exige con su validador.
+MODULO_AUTH = {
+    "auth.module.activated": ("membresias", True),
+    "auth.module.deactivated": ("evaluaciones", False),
+}
+
+
+def test_auth_module_example_matches_the_producer_shape():
+    for tipo in sorted(MODULO_AUTH):
+        _forma_auth(tipo)
+
+
+def _forma_auth(tipo: str) -> None:
+    ejemplo = _ejemplo_auth(tipo)
+    modulo, activo = MODULO_AUTH[tipo]
+    assert set(ejemplo) == {
+        "event_id",
+        "event_type",
+        "schema_version",
+        "tenant_id",
+        "module_id",
+        "activo",
+        "context_id",
+    }
+    assert ejemplo["event_type"] == tipo
+    assert ejemplo["module_id"] == modulo
+    assert ejemplo["activo"] is activo
+    assert _errores(tipo, ejemplo) == []
+    # context_id: el productor manda str(uuid) o None, siempre presente.
+    assert _errores(tipo, dict(ejemplo, context_id=CONTEXTO)) == []
+    assert _errores(tipo, dict(ejemplo, context_id=None)) == []
+    assert _errores(tipo, dict(ejemplo, context_id=5))
+    # El sobre anidado NO es la forma de este evento.
+    assert _errores(tipo, _sobre(tipo, copy.deepcopy(ejemplo), AUTH))
+
+
+def test_auth_module_example_without_module_id_or_tenant_id_fails():
+    for tipo in sorted(MODULO_AUTH):
+        _sin_obligatorios_auth(tipo)
+
+
+def _sin_obligatorios_auth(tipo: str) -> None:
+    ejemplo = _ejemplo_auth(tipo)
+    for llave in ("module_id", "tenant_id", "event_id", "event_type", "activo"):
+        assert _errores(tipo, _sin(ejemplo, llave)), (tipo, llave)
+    assert _errores(tipo, dict(ejemplo, module_id=""))
+    assert _errores(tipo, dict(ejemplo, activo=not ejemplo["activo"]))
+    assert _errores(tipo, dict(ejemplo, event_type="auth.module.otra"))
+
+
 def test_base_schemas_need_the_domain_id():
     for dom, campo in (("membresias", "membership_id"), ("evaluaciones", "session_id")):
         v = _validator(f"{dom}.base")
