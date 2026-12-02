@@ -174,8 +174,53 @@ def test_regla3_mutacion_fin_no_posterior():
 
 
 PAYMENTS_POLLER = ["payments.payment.completed"]
-PRODUCERS_COMPLETED = ({"service": "outbox-poller"}, {"service": "alebrije-mod-payments-go"})
-DATA_NO_EMITIDA = ("invoice_id", "provider", "provider_transaction_id", "settled_at", "metadata")
+PRODUCERS_COMPLETED = (
+    {"service": "outbox-poller"},
+    {"service": "alebrije-mod-payments-go"},
+)
+DATA_NO_EMITIDA = (
+    "invoice_id",
+    "provider",
+    "provider_transaction_id",
+    "settled_at",
+    "metadata",
+)
+# Lista blanca del data de payment.completed, medida en el productor (origin/main de
+# alebrije-mod-payments-go): outbox_publisher.go:97-110 (camino con tx) y
+# event_publisher.go:229-242 (camino sin tx) arman payment_id, link_id, tenant_id,
+# contact_phone, amount, currency, method; contact_id si hay contacto (:106-108 / :238-240);
+# reference_type y reference_id via addReferenceToEvent (event_publisher.go:422-428);
+# amount_total y coins_amount via addCoinsToEvent (event_publisher.go:411-418).
+DATA_COMPLETED_EMITIDA = frozenset(
+    {
+        "payment_id",
+        "link_id",
+        "tenant_id",
+        "contact_phone",
+        "amount",
+        "currency",
+        "method",
+        "contact_id",
+        "reference_type",
+        "reference_id",
+        "amount_total",
+        "coins_amount",
+    }
+)
+# Lista blanca del data de las suscripciones: renewal_worker.go:458-467
+# (subscriptionLifecyclePayload: subscription_id, status, y reference_type/reference_id si la
+# suscripcion cuelga de un objeto) mas amount y currency de addChargedAmount
+# (renewal_worker.go:419-445, llamado en :398 para los tres tipos).
+DATA_SUSCRIPCION_EMITIDA = frozenset(
+    {
+        "subscription_id",
+        "status",
+        "reference_type",
+        "reference_id",
+        "amount",
+        "currency",
+    }
+)
 PAYMENTS_FALLBACK = PAYMENTS[1:]
 
 
@@ -184,9 +229,11 @@ def errores_sobre_completed(doc: dict) -> list[str]:
     if "trace_id" in doc:
         errs.append("el sobre de completed no lleva trace_id")
     if doc.get("producer") not in PRODUCERS_COMPLETED:
-        errs.append("producer debe ser outbox-poller o alebrije-mod-payments-go, sin version")
-    for campo in DATA_NO_EMITIDA:
-        if campo in doc.get("data", {}):
+        errs.append(
+            "producer debe ser outbox-poller o alebrije-mod-payments-go, sin version"
+        )
+    for campo in doc.get("data", {}):
+        if campo not in DATA_COMPLETED_EMITIDA:
             errs.append(f"data.{campo} no lo emite ningun camino")
     return errs
 
@@ -197,6 +244,9 @@ def errores_sobre_fallback_payments(doc: dict) -> list[str]:
         errs.append("el sobre de fallback no lleva trace_id")
     if doc.get("producer") != {"service": "alebrije-mod-payments-go"}:
         errs.append("producer debe ser {'service': 'alebrije-mod-payments-go'}")
+    for campo in doc.get("data", {}):
+        if campo not in DATA_SUSCRIPCION_EMITIDA:
+            errs.append(f"data.{campo} no lo emite renewal_worker")
     return errs
 
 
@@ -249,6 +299,22 @@ def test_regla4_mutacion_completed_con_data_no_emitida(campo):
     assert errores_sobre_completed(doc)
 
 
+@pytest.mark.parametrize("campo", ["receipt_url", "payer_email"])
+def test_regla4_mutacion_completed_con_data_inventada(campo):
+    doc = copy.deepcopy(_doc(PAYMENTS_POLLER[0]))
+    doc["data"][campo] = "x"
+    errs = errores_sobre_completed(doc)
+    assert errs == [f"data.{campo} no lo emite ningun camino"]
+
+
+@pytest.mark.parametrize("tipo", PAYMENTS)
+def test_regla4_el_data_del_ejemplo_esta_en_la_lista_blanca_del_productor(tipo):
+    permitido = (
+        DATA_COMPLETED_EMITIDA if tipo == PAYMENTS[0] else DATA_SUSCRIPCION_EMITIDA
+    )
+    assert set(_doc(tipo)["data"]) <= permitido
+
+
 def test_regla4_completed_data_lleva_tenant_id_del_sobre():
     doc = _doc(PAYMENTS_POLLER[0])
     assert doc["data"]["tenant_id"] == doc["tenant_id"]
@@ -274,6 +340,16 @@ def test_regla4_mutacion_suscripcion_con_version_o_poller(tipo):
     poller = copy.deepcopy(_doc(tipo))
     poller["producer"] = {"service": "outbox-poller"}
     assert errores_sobre_fallback_payments(poller)
+
+
+@pytest.mark.parametrize("campo", ["tenant_id", "invoice_id"])
+@pytest.mark.parametrize("tipo", PAYMENTS_FALLBACK)
+def test_regla4_mutacion_suscripcion_con_data_inventada(tipo, campo):
+    doc = copy.deepcopy(_doc(tipo))
+    doc["data"][campo] = "x"
+    assert errores_sobre_fallback_payments(doc) == [
+        f"data.{campo} no lo emite renewal_worker"
+    ]
 
 
 def test_regla5_agenda_con_uuid():
