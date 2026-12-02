@@ -39,9 +39,29 @@ REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCHEMA_DIR = os.path.join(REPO_ROOT, "event-schemas")
 SUFIJO_EJEMPLO = ".example.json"
 PATRON_ESQUEMA = re.compile(r"\.v\d+\.json$")
-# Palabras clave cuyo valor son datos, no subesquemas: un "$ref" ahi no es una referencia.
-# Solo cuentan en posicion de palabra clave; como NOMBRE de una propiedad no.
-CLAVES_DE_DATOS = frozenset({"enum", "const", "examples", "default"})
+# Palabras clave de draft-07 cuyo valor es un subesquema (o una lista de ellos). Solo se
+# recorren estas y las de mapa: draft-07 ignora una palabra clave desconocida (p. ej.
+# `x-meta`), asi que un "$ref" dentro de ella no es una referencia. Las de datos (`enum`,
+# `const`, `examples`, `default`) quedan fuera por lo mismo; como NOMBRE de una propiedad
+# si se recorren (van bajo un mapa).
+CLAVES_DE_SUBESQUEMA = frozenset(
+    {
+        "additionalItems",
+        "additionalProperties",
+        "allOf",
+        "anyOf",
+        "contains",
+        "else",
+        "if",
+        "items",
+        "not",
+        "oneOf",
+        "propertyNames",
+        "then",
+    }
+)
+# Base de un esquema sin `$id`: sus `$ref` locales (`#/...`) se resuelven contra si mismo.
+BASE_SIN_ID = "urn:alebrije:esquema-sin-id"
 # Palabras clave cuyo valor es un mapa nombre -> subesquema: los nombres son libres.
 CLAVES_DE_MAPA = frozenset(
     {"properties", "patternProperties", "definitions", "dependencies"}
@@ -56,8 +76,8 @@ def _cargar(path: str) -> dict:
 def _refs(esquema: object, base: str = ""):
     """Genera (base, $ref) de cada referencia del esquema, recorriendo solo subesquemas.
 
-    La base cambia con cada `$id` anidado. Las claves de datos solo se saltan en posicion de
-    palabra clave; un subesquema que se llame `default` o `enum` si se recorre.
+    La base cambia con cada `$id` anidado. Solo se recorren las palabras clave de draft-07 que
+    llevan subesquemas; un subesquema que se llame `default` o `enum` bajo un mapa si se recorre.
     """
     if isinstance(esquema, list):
         for item in esquema:
@@ -70,14 +90,10 @@ def _refs(esquema: object, base: str = ""):
     for clave, valor in esquema.items():
         if clave == "$ref" and isinstance(valor, str):
             yield base, valor
-        elif clave in CLAVES_DE_DATOS:
-            continue
         elif clave in CLAVES_DE_MAPA and isinstance(valor, dict):
             for sub in valor.values():
                 yield from _refs(sub, base)
-        elif clave in CLAVES_DE_MAPA:
-            continue
-        else:
+        elif clave in CLAVES_DE_SUBESQUEMA:
             yield from _refs(valor, base)
 
 
@@ -96,12 +112,17 @@ def _listar(schema_dir: str) -> tuple[list[str], list[str]]:
 
 
 def _ref_colgantes(doc: dict, registro: Registry) -> list[str]:
-    raiz = doc.get("$id", "")
+    raiz = doc.get("$id")
+    if not raiz:
+        raiz = BASE_SIN_ID
+        registro = registro.with_resource(
+            raiz, Resource.from_contents(doc, default_specification=DRAFT7)
+        )
     resolvedor = registro.resolver(base_uri=raiz)
     colgantes: list[str] = []
     for base, ref in _refs(doc, raiz):
         try:
-            resolvedor.lookup(urljoin(base, ref) if base else ref)
+            resolvedor.lookup(urljoin(base, ref))
         except Unresolvable:
             colgantes.append(ref)
     return colgantes

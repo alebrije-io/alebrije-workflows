@@ -12,7 +12,6 @@ from __future__ import annotations
 import importlib.util
 import json
 import os
-import re
 import shutil
 
 import pytest
@@ -147,8 +146,15 @@ def test_esquemas_sin_ningun_ejemplo_falla(copia):
 
 def test_cubre_esquemas_de_planned_y_versiones_distintas_de_v1(copia):
     _, conteos = validador.validar(str(copia))
-    patron = re.compile(r"\.v[0-9]+\.json$")  # propio, no el del validador
-    total = sum(1 for _ in copia.rglob("*.json") if patron.search(_.name))
+    # Censo independiente del patron del validador: por contenido, todo json que no es un
+    # ejemplo y se declara esquema ($schema + $id).
+    total = 0
+    for ruta in copia.rglob("*.json"):
+        if ruta.name.endswith(".example.json"):
+            continue
+        doc = json.loads(ruta.read_text())
+        if "$schema" in doc and "$id" in doc:
+            total += 1
     assert total > 100
     assert conteos["esquemas"] == total
     assert (copia / "planned" / "rewards.level.achieved.v1.json").exists()
@@ -197,17 +203,108 @@ def test_ref_dentro_de_default_como_dato_no_falla(copia):
     assert errores == []
 
 
-def test_id_anidado_cambia_la_base_de_sus_ref(copia):
+def _con_anidado(copia, anidado):
+    """Cuelga `anidado` en definitions de un esquema planned y devuelve los errores."""
     ruta = copia / "planned" / "rewards.level.achieved.v1.json"
     doc = json.loads(ruta.read_text())
-    doc.setdefault("definitions", {})["anidado"] = {
-        "$id": "https://otro.example/dir/anidado.json",
-        "type": "object",
-        "properties": {"a": {"$ref": "hermano.json"}},
-    }
+    doc.setdefault("definitions", {})["anidado"] = anidado
     ruta.write_text(json.dumps(doc))
     errores, _ = validador.validar(str(copia))
+    return errores
+
+
+def test_id_anidado_cambia_la_base_de_sus_ref(copia):
+    errores = _con_anidado(
+        copia,
+        {
+            "$id": "https://otro.example/dir/anidado.json",
+            "type": "object",
+            "properties": {"a": {"$ref": "hermano.json"}},
+        },
+    )
     assert any("$ref sin resolver: hermano.json" in e for e in errores)
+
+
+ID_ANIDADO = "https://alebrije.io/schemas/otro/anidado.json"
+
+
+def test_id_anidado_resuelve_ref_solo_con_la_base_anidada(copia):
+    # Mata el mutante que ignora el $id anidado (base raiz): contra la raiz
+    # `../rewards...` saldria de https://alebrije.io/schemas/ y quedaria colgante; contra la
+    # base anidada (.../schemas/otro/) cae en un esquema real del registro.
+    errores = _con_anidado(
+        copia,
+        {
+            "$id": ID_ANIDADO,
+            "type": "object",
+            "properties": {"a": {"$ref": "../rewards.redemption.confirmed.v1.json"}},
+        },
+    )
+    assert errores == []
+
+
+def test_id_anidado_deja_colgante_el_ref_que_solo_cuelga_con_su_base(copia):
+    # Direccion contraria: el mismo nombre resuelve contra la raiz, pero con la base
+    # anidada apunta a .../otro/rewards... que no existe.
+    errores = _con_anidado(
+        copia,
+        {
+            "$id": ID_ANIDADO,
+            "type": "object",
+            "properties": {"a": {"$ref": "rewards.redemption.confirmed.v1.json"}},
+        },
+    )
+    assert any(
+        "rewards.level.achieved.v1.json" in e
+        and "$ref sin resolver: rewards.redemption.confirmed.v1.json" in e
+        for e in errores
+    )
+
+
+def test_esquema_sin_id_resuelve_sus_ref_locales_contra_si_mismo(copia):
+    (copia / "sin.id.evento.v1.json").write_text(
+        json.dumps(
+            {
+                "type": "object",
+                "definitions": {"s": {"type": "string"}},
+                "properties": {"a": {"$ref": "#/definitions/s"}},
+            }
+        )
+    )
+    errores, _ = validador.validar(str(copia))
+    assert errores == []
+
+
+def test_esquema_sin_id_con_ref_local_colgante_falla(copia):
+    (copia / "sin.id.evento.v1.json").write_text(
+        json.dumps(
+            {"type": "object", "properties": {"a": {"$ref": "#/definitions/no"}}}
+        )
+    )
+    errores, _ = validador.validar(str(copia))
+    assert any(
+        "sin.id.evento.v1.json" in e and "$ref sin resolver: #/definitions/no" in e
+        for e in errores
+    )
+
+
+def test_palabra_clave_desconocida_no_se_recorre_pero_una_conocida_si(copia):
+    # draft-07 ignora `x-meta`: un $ref ahi no es referencia. Control positivo: el mismo
+    # $ref colgante bajo `not` (palabra clave de subesquema) si se reporta.
+    colgante = {"$ref": "https://alebrije.io/schemas/no-existe.v1.json"}
+    ruta = copia / "planned" / "rewards.level.achieved.v1.json"
+    doc = json.loads(ruta.read_text())
+    doc["x-meta"] = {"nota": colgante}
+    ruta.write_text(json.dumps(doc))
+    errores, _ = validador.validar(str(copia))
+    assert errores == []
+    doc["not"] = colgante
+    ruta.write_text(json.dumps(doc))
+    errores, _ = validador.validar(str(copia))
+    assert any(
+        "rewards.level.achieved.v1.json" in e and "$ref sin resolver" in e
+        for e in errores
+    )
 
 
 def test_dos_versiones_del_mismo_evento_hacen_ambiguo_el_ejemplo(copia):
