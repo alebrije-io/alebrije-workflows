@@ -1,0 +1,55 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://alebrije.io/schemas/crm.contact.merged.v1.json",
+  "title": "crm.contact.merged v1",
+  "description": "Emitted when two CRM contacts are merged: source (the loser) is detached and target (the winner) keeps the history. Published by alebrije-mod-crm-go through the transactional outbox in the SAME transaction as the merge (one merge per source_id, ever). Delivery is at-least-once; consumers are idempotent by event_id. While the transitional direct XADD backup is on, the same merge also travels on the crm.contact.merged stream without the outbox event_id, so a consumer reading both streams recognises the fact by source_id. Consumers (memberships, agenda, evaluations, rewards, field-ops) re-anchor the loser's rows to the winner; person_id = COALESCE(person_id, source_person_id).",
+  "allOf": [
+    { "$ref": "https://alebrije.io/schemas/envelope.v1.json" },
+    {
+      "type": "object",
+      "properties": {
+        "event_type": { "const": "crm.contact.merged" },
+        "data": {
+          "type": "object",
+          "required": ["source_id", "target_id", "tenant_id"],
+          "properties": {
+            "source_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "UUID of the loser contact (detached, merged_into_id set). One merge per source_id, ever."
+            },
+            "target_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "UUID of the winner contact that keeps the history."
+            },
+            "merged_into": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Always equal to target_id; the name the customer-facing API uses (409 contacto_fusionado)."
+            },
+            "tenant_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Tenant that owns both contacts."
+            },
+            "source_phone": {
+              "type": "string",
+              "description": "The loser's real phone BEFORE the merge sentinel, so consumers that re-anchor by phone keep working. May be empty."
+            },
+            "target_phone": {
+              "type": "string",
+              "description": "The winner's phone. May be empty."
+            },
+            "source_person_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Optional. The sub-profile (contact_person) the loser became in the winner (ADR-143 section 8.3). Present only when the merge created it (the merge of the identity-review flow); absent in the bulk merge."
+            }
+          },
+          "additionalProperties": true
+        }
+      }
+    }
+  ]
+}

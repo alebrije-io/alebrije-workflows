@@ -1,0 +1,19 @@
+{
+  "event_id": "018f3a2d-2e3f-7012-c4d5-e6f708192a3b",
+  "event_type": "crm.contact.merged",
+  "event_version": "1.0",
+  "tenant_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+  "timestamp": "2026-12-03T17:25:14Z",
+  "producer": {
+    "service": "outbox-poller"
+  },
+  "data": {
+    "source_id": "d5e6f708-1920-4a3b-9c4d-5e6f70819203",
+    "target_id": "0a1b2c3d-4e5f-4607-8819-2a3b4c5d6e7f",
+    "merged_into": "0a1b2c3d-4e5f-4607-8819-2a3b4c5d6e7f",
+    "tenant_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+    "source_phone": "+5215587654321",
+    "target_phone": "+5215512345678",
+    "source_person_id": "1b2c3d4e-5f60-4718-9920-3b4c5d6e7f80"
+  }
+}
