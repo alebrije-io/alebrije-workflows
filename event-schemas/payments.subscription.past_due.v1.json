@@ -43,6 +43,26 @@
               "description": "Importe del cobro como decimal en cadena (Money); lo lee membresias si viene.",
               "pattern": "^[0-9]+(\\.[0-9]+)?$"
             },
+            "period_start": {
+              "type": "string",
+              "format": "date-time",
+              "description": "Inicio del periodo COBRADO (el del libro subscription_period_charges). Opcional; con period_end forma la llave de idempotencia del consumidor."
+            },
+            "period_end": {
+              "type": "string",
+              "format": "date-time",
+              "description": "Fin del periodo COBRADO (llave del libro de payments). El consumidor usa renovacion:<subscription_id>:<period_end> como llave de idempotencia, el mismo valor que la ruta interna /api/v1/payments/internal/subscriptions/periods."
+            },
+            "next_period_start": {
+              "type": "string",
+              "format": "date-time",
+              "description": "Inicio de la vigencia NUEVA de la suscripción tras este cobro. Opcional."
+            },
+            "next_period_end": {
+              "type": "string",
+              "format": "date-time",
+              "description": "Fin de la vigencia NUEVA; de aquí sale la nueva memberships.fin en membresías. Opcional."
+            },
             "currency": {
               "type": "string",
               "description": "Moneda ISO 4217 del importe.",
