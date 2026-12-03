@@ -1,0 +1,27 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://alebrije.io/schemas/crm.contact.erased.v1.json",
+  "title": "crm.contact.erased v1",
+  "description": "FLAT payload (does NOT use the envelope.v1 data-nested shape) — los campos van al nivel superior, igual que el productor real. Un contacto fue borrado (derecho de supresion) y los demas modulos purgan lo suyo. Productor: alebrije-mod-crm-go (internal/service/redis_publisher.go, ContactErased lineas 323-329, XADD directo por xaddValidated, no outbox). xaddValidated estampa event_type en primer nivel cuando el esquema es plano. Consumidores: lectores de campos sueltos, p. ej. alebrije-mod-evaluaciones-go (cmd/server/sigue_fusion.go). Sin telefono ni otro dato personal por contrato: solo ids.",
+  "type": "object",
+  "required": ["event_type", "contact_id", "tenant_id"],
+  "properties": {
+    "event_type": {
+      "const": "crm.contact.erased",
+      "description": "event_type que estampa xaddValidated (redis_publisher.go) en el cable plano."
+    },
+    "contact_id": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+      "description": "Contacto borrado (id.String() en ContactErased)."
+    },
+    "tenant_id": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+      "description": "Tenant dueno del contacto (tenantID.String() en ContactErased)."
+    }
+  },
+  "additionalProperties": true
+}

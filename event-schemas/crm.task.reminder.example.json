@@ -1,0 +1,8 @@
+{
+  "event_type": "crm.task.reminder",
+  "task_id": "a1a2a3a4-a5a6-4a7a-8a8a-a9aaabacadae",
+  "tenant_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+  "assigned_to": "b1b2b3b4-b5b6-4b7b-8b8b-b9babbbcbdbe",
+  "title": "Llamar para dar seguimiento",
+  "due_at": "2026-12-02T18:00:00Z"
+}

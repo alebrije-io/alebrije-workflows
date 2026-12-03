@@ -1,0 +1,43 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://alebrije.io/schemas/crm.task.reminder.v1.json",
+  "title": "crm.task.reminder v1",
+  "description": "FLAT payload (does NOT use the envelope.v1 data-nested shape) — los campos van al nivel superior, igual que el productor real. Recordatorio de una tarea de CRM por vencer, para el worker de recordatorios de tareas. Productor: alebrije-mod-crm-go (internal/service/redis_publisher.go, TaskReminder desde la linea 342, XADD directo por xaddValidated, no outbox). xaddValidated estampa event_type en primer nivel cuando el esquema es plano. Las cinco llaves siempre vienen; due_at sale en UTC con formato 2006-01-02T15:04:05Z.",
+  "type": "object",
+  "required": ["event_type", "task_id", "tenant_id", "assigned_to", "title", "due_at"],
+  "properties": {
+    "event_type": {
+      "const": "crm.task.reminder",
+      "description": "event_type que estampa xaddValidated (redis_publisher.go) en el cable plano."
+    },
+    "task_id": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+      "description": "Tarea a recordar (t.ID.String())."
+    },
+    "tenant_id": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+      "description": "Tenant dueno de la tarea (t.TenantID.String())."
+    },
+    "assigned_to": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+      "description": "Usuario a quien se asigno la tarea (t.AssignedTo.String())."
+    },
+    "title": {
+      "type": "string",
+      "description": "Titulo de la tarea tal cual (t.Title)."
+    },
+    "due_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$",
+      "description": "Vencimiento en UTC (t.DueAt.UTC().Format(\"2006-01-02T15:04:05Z\"))."
+    }
+  },
+  "additionalProperties": true
+}
