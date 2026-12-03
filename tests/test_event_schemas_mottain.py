@@ -816,28 +816,6 @@ def test_base_schemas_need_the_domain_id():
         assert list(v.iter_errors(_sobre(f"{dom}.x.y", {}, "svc")))
 
 
-def _run_standalone() -> int:
-    tests = [
-        (n, f)
-        for n, f in sorted(globals().items())
-        if n.startswith("test_") and callable(f)
-    ]
-    fallos = 0
-    for nombre, fn in tests:
-        try:
-            fn()
-            print(f"PASS {nombre}")
-        except Exception as exc:  # reporta y cuenta; el exit del proceso lo refleja
-            fallos += 1
-            print(f"FAIL {nombre}: {type(exc).__name__}: {exc}")
-    print(f"\n{len(tests) - fallos} passed, {fallos} failed, {len(tests)} total")
-    return 1 if fallos else 0
-
-
-if __name__ == "__main__":
-    sys.exit(_run_standalone())
-
-
 # ---------------------------------------------------------------------------
 # crm.contact.erased y crm.task.reminder (planos), refunded y disputed (sobre), renewed
 # ---------------------------------------------------------------------------
@@ -969,3 +947,25 @@ def test_mutation_dropping_a_required_from_refunded_and_disputed_is_caught():
         requeridos.remove(campo)
         data, servicio = _ejemplo(tipo)
         assert campo in _requeridos_aceptados(tipo, data, servicio, mutado), (tipo, campo)
+
+
+def _run_standalone() -> int:
+    tests = [
+        (n, f)
+        for n, f in sorted(globals().items())
+        if n.startswith("test_") and callable(f)
+    ]
+    fallos = 0
+    for nombre, fn in tests:
+        try:
+            fn()
+            print(f"PASS {nombre}")
+        except Exception as exc:  # reporta y cuenta; el exit del proceso lo refleja
+            fallos += 1
+            print(f"FAIL {nombre}: {type(exc).__name__}: {exc}")
+    print(f"\n{len(tests) - fallos} passed, {fallos} failed, {len(tests)} total")
+    return 1 if fallos else 0
+
+
+if __name__ == "__main__":
+    sys.exit(_run_standalone())
