@@ -930,23 +930,29 @@ def test_disputed_kind_is_only_chargeback():
     assert _errores(tipo, _sobre(tipo, dict(data, kind=None), servicio))
 
 
-def test_renewed_period_fields_are_optional_date_time_and_in_the_example():
+def test_renewed_period_fields_are_optional_date_time_and_cite_the_outbox_producer():
     tipo = "payments.subscription.renewed"
     data, servicio = _ejemplo(tipo)
     with open(os.path.join(SCHEMA_DIR, "payments.subscription.renewed.example.json")) as fh:
         ejemplo = json.load(fh)
-    assert {"period_start", "period_end"} <= set(ejemplo["data"])
+    # el ejemplo lleva el sobre de la ruta Redis de respaldo (renewal_worker.go), que NO manda
+    # period_*: no puede mezclarse con los campos del outbox (tests/test_ejemplos_contexto.py regla 4)
+    assert ejemplo["producer"] == {"service": "alebrije-mod-payments-go"}
+    assert not {"period_start", "period_end"} & set(ejemplo["data"])
     assert _errores(tipo, ejemplo) == []
-    # la ruta vieja (renewal_worker.go:498) no los manda: siguen opcionales
-    assert _errores(tipo, _sobre(tipo, data, servicio)) == []
+    # la ruta del outbox (lifecycle_outbox.go:109-112) si los manda, en RFC3339Nano UTC
+    con_periodo = dict(
+        data,
+        period_start="2026-11-01T12:00:00.123456789Z",
+        period_end="2026-12-01T12:00:00.123456789Z",
+    )
+    assert _errores(tipo, _sobre(tipo, con_periodo, servicio)) == []
     with open(os.path.join(SCHEMA_DIR, f"{tipo}.v1.json")) as fh:
         props = json.load(fh)["allOf"][1]["properties"]["data"]
     for campo in ("period_start", "period_end"):
         assert props["properties"][campo]["format"] == "date-time", campo
         assert campo not in props["required"], campo
-        assert campo in props["properties"][campo]["description"] or "lifecycle_outbox.go" in props[
-            "properties"
-        ][campo]["description"]
+        assert "lifecycle_outbox.go" in props["properties"][campo]["description"], campo
 
 
 def test_mutation_dropping_a_required_from_refunded_and_disputed_is_caught():
