@@ -1,0 +1,83 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://alebrije.io/schemas/payments.payment.disputed.v1.json",
+  "title": "payments.payment.disputed v1",
+  "description": "Se abrio un contracargo (chargeback) sobre un pago ligado a una compra de membresia. Productor: alebrije-mod-payments-go (internal/service/payment_reversal_events.go, publishMembershipChargeback lineas 125-136; se emite por el outbox con llave de idempotencia payments.payment.disputed:<dispute_id>). Viaja en el sobre envelope.v1 con el payload en data. Solo kind chargeback (filtrado en la linea 117) y solo con referencia de membresia.",
+  "allOf": [
+    {
+      "$ref": "https://alebrije.io/schemas/envelope.v1.json"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "event_type": {
+          "const": "payments.payment.disputed"
+        },
+        "data": {
+          "type": "object",
+          "required": [
+            "dispute_id",
+            "payment_id",
+            "link_id",
+            "kind",
+            "status",
+            "reference_type",
+            "reference_id"
+          ],
+          "properties": {
+            "dispute_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+              "description": "Disputa (d.ID)."
+            },
+            "payment_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+              "description": "Pago disputado (d.PaymentID)."
+            },
+            "link_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+              "description": "Liga de pago de la compra (link.ID)."
+            },
+            "kind": {
+              "type": "string",
+              "enum": [
+                "chargeback"
+              ],
+              "description": "Tipo de disputa. Hoy solo chargeback: el productor filtra el resto (payment_reversal_events.go:117)."
+            },
+            "status": {
+              "type": "string",
+              "description": "Estado de la disputa (d.Status)."
+            },
+            "reference_type": {
+              "type": "string",
+              "minLength": 1,
+              "description": "ADR-133: tipo del objeto que pago la liga (link.EffectiveReference()); siempre viene en este evento porque solo se emite sobre compras de membresia."
+            },
+            "reference_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+              "description": "ADR-133: id del objeto que pago la liga (refID.String()); siempre viene."
+            },
+            "contact_id": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "uuid",
+              "description": "Contacto de la liga. Opcional: el productor solo lo agrega si link.ContactID no es nulo; se OMITE, y se acepta null por tolerancia.",
+              "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+            }
+          },
+          "additionalProperties": true
+        }
+      }
+    }
+  ]
+}

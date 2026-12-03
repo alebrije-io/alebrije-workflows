@@ -1,0 +1,104 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://alebrije.io/schemas/payments.payment.refunded.v1.json",
+  "title": "payments.payment.refunded v1",
+  "description": "Se reembolso (total o parcialmente) un pago ligado a una compra de membresia. Productor: alebrije-mod-payments-go (internal/service/payment_reversal_events.go, publishMembershipRefund lineas 96-111; se emite por el outbox con llave de idempotencia payments.payment.refunded:<refund_id>). Viaja en el sobre envelope.v1 con el payload en data. Solo se emite cuando la liga tiene referencia de membresia. Los montos son cadenas decimales.",
+  "allOf": [
+    {
+      "$ref": "https://alebrije.io/schemas/envelope.v1.json"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "event_type": {
+          "const": "payments.payment.refunded"
+        },
+        "data": {
+          "type": "object",
+          "required": [
+            "payment_id",
+            "refund_id",
+            "link_id",
+            "refund_amount",
+            "refunded_total",
+            "payment_amount",
+            "currency",
+            "link_status",
+            "refund_origin",
+            "reference_type",
+            "reference_id"
+          ],
+          "properties": {
+            "payment_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+              "description": "Pago sobre el que se hizo el reembolso (refund.PaymentID)."
+            },
+            "refund_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+              "description": "Reembolso (refund.ID)."
+            },
+            "link_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+              "description": "Liga de pago de la compra (link.ID)."
+            },
+            "refund_amount": {
+              "type": "string",
+              "pattern": "^[0-9]+(\\.[0-9]+)?$",
+              "description": "Monto de ESTE reembolso como decimal en cadena (models.Refund.Amount es string)."
+            },
+            "refunded_total": {
+              "type": "string",
+              "pattern": "^[0-9]+(\\.[0-9]+)?$",
+              "description": "Total reembolsado acumulado del pago, decimal en cadena."
+            },
+            "payment_amount": {
+              "type": "string",
+              "pattern": "^[0-9]+(\\.[0-9]+)?$",
+              "description": "Monto original del pago, decimal en cadena (models.Payment.Amount es string)."
+            },
+            "currency": {
+              "type": "string",
+              "pattern": "^[A-Z]{3}$",
+              "description": "ISO 4217; la del reembolso o, si viene vacia, la de la liga."
+            },
+            "link_status": {
+              "type": "string",
+              "description": "Estado de la liga tras el reembolso."
+            },
+            "refund_origin": {
+              "type": "string",
+              "description": "Origen del reembolso (parametro origin del productor)."
+            },
+            "reference_type": {
+              "type": "string",
+              "minLength": 1,
+              "description": "ADR-133: tipo del objeto que pago la liga (link.EffectiveReference()); siempre viene en este evento porque solo se emite sobre compras de membresia."
+            },
+            "reference_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+              "description": "ADR-133: id del objeto que pago la liga (refID.String()); siempre viene."
+            },
+            "contact_id": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "uuid",
+              "description": "Contacto de la liga. Opcional: el productor solo lo agrega si link.ContactID no es nulo; se OMITE, y se acepta null por tolerancia.",
+              "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+            }
+          },
+          "additionalProperties": true
+        }
+      }
+    }
+  ]
+}
