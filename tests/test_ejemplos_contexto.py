@@ -29,7 +29,7 @@ Reglas (medidas en los productores, no inventadas):
          (event_publisher.go:280-295): producer {"service": "alebrije-mod-payments-go"}, sin version.
          Ese respaldo NO manda period_start/period_end (subscriptionLifecyclePayload,
          renewal_worker.go:498). Solo el sobre del OUTBOX (producer outbox-poller) los lleva:
-         addLifecyclePeriod, lifecycle_outbox.go:108-112, RFC3339 UTC; el ejemplo de renewed es
+         addLifecyclePeriod, lifecycle_outbox.go:107-121 (period_* y next_period_*), RFC3339 UTC; el ejemplo de renewed es
          el del outbox. period_* en el sobre de respaldo se rechaza.
   5. agenda.class_session.cancelled lleva context_id UUID (evento plano).
 
@@ -89,6 +89,16 @@ def _es_uuid(valor: object) -> bool:
 def _rfc3339(valor: str) -> datetime:
     assert valor.endswith("Z"), valor
     return datetime.fromisoformat(valor[:-1] + "+00:00")
+
+
+def _rfc3339_o_none(valor: object) -> datetime | None:
+    """RFC3339 UTC (termina en Z) o None si no lo es; nunca lanza."""
+    if not isinstance(valor, str) or not valor.endswith("Z"):
+        return None
+    try:
+        return datetime.fromisoformat(valor[:-1] + "+00:00")
+    except ValueError:
+        return None
 
 
 def errores_sobre_poller(doc: dict) -> list[str]:
@@ -225,8 +235,16 @@ DATA_SUSCRIPCION_EMITIDA = frozenset(
         "currency",
     }
 )
-# period_*: solo los escribe addLifecyclePeriod (lifecycle_outbox.go:108-112), camino del outbox.
-DATA_PERIODO_OUTBOX = frozenset({"period_start", "period_end"})
+# period_* y next_period_*: solo los escribe addLifecyclePeriod (lifecycle_outbox.go:107-121),
+# camino del outbox: period_* del periodo que termino y next_period_* del que abrio el avance.
+DATA_PERIODO_OUTBOX = frozenset(
+    {"period_start", "period_end", "next_period_start", "next_period_end"}
+)
+# Pares (inicio, fin) de DATA_PERIODO_OUTBOX: el fin va despues del inicio cuando vienen los dos.
+PARES_PERIODO_OUTBOX = (
+    ("period_start", "period_end"),
+    ("next_period_start", "next_period_end"),
+)
 PRODUCER_RESPALDO = {"service": "alebrije-mod-payments-go"}
 PRODUCER_OUTBOX = {"service": "outbox-poller"}
 PAYMENTS_FALLBACK = PAYMENTS[2:]
@@ -269,12 +287,16 @@ def errores_sobre_suscripcion(doc: dict) -> list[str]:
     for campo in data:
         if campo not in DATA_SUSCRIPCION_EMITIDA | DATA_PERIODO_OUTBOX:
             errs.append(f"data.{campo} no lo emite el outbox")
-    for campo in DATA_PERIODO_OUTBOX & set(data):
-        if not isinstance(data[campo], str) or not data[campo].endswith("Z"):
+    validos = {}
+    for campo in sorted(DATA_PERIODO_OUTBOX & set(data)):
+        valor = _rfc3339_o_none(data[campo])
+        if valor is None:
             errs.append(f"data.{campo} debe ser RFC3339 UTC")
-    if not errs and DATA_PERIODO_OUTBOX <= set(data):
-        if _rfc3339(data["period_end"]) <= _rfc3339(data["period_start"]):
-            errs.append("period_end debe ser posterior a period_start")
+        else:
+            validos[campo] = valor
+    for inicio, fin in PARES_PERIODO_OUTBOX:
+        if inicio in validos and fin in validos and validos[fin] <= validos[inicio]:
+            errs.append(f"{fin} debe ser posterior a {inicio}")
     return errs
 
 
@@ -417,7 +439,31 @@ def test_regla4_mutacion_respaldo_con_period_se_rechaza(campo):
 
 
 def test_regla4_mutacion_respaldo_con_los_dos_period_se_rechaza():
-    assert len(errores_sobre_suscripcion(_renewed_respaldo_con_period())) == 2
+    errs = errores_sobre_suscripcion(_renewed_respaldo_con_period())
+    assert len(errs) == len(DATA_PERIODO_OUTBOX)
+
+
+def test_regla4_outbox_acepta_el_sobre_real_con_next_period():
+    """lifecycle_outbox.go:115-121 escribe next_period_* en el mismo sobre que period_*."""
+    doc = _doc(RENEWED)
+    assert {"next_period_start", "next_period_end"} <= set(doc["data"])
+    assert errores_sobre_suscripcion(doc) == []
+
+
+@pytest.mark.parametrize("campo", ["period_start", "period_end", "next_period_start", "next_period_end"])
+@pytest.mark.parametrize("basura", ["basura Z", "2026-13-45T00:00:00Z", 7, "2026-06-18T15:42:07"])
+def test_regla4_outbox_period_no_fecha_devuelve_error_sin_lanzar(campo, basura):
+    doc = copy.deepcopy(_doc(RENEWED))
+    doc["data"][campo] = basura
+    assert errores_sobre_suscripcion(doc) == [f"data.{campo} debe ser RFC3339 UTC"]
+
+
+def test_regla4_outbox_next_period_invertido_se_rechaza():
+    doc = copy.deepcopy(_doc(RENEWED))
+    doc["data"]["next_period_end"] = doc["data"]["next_period_start"]
+    assert errores_sobre_suscripcion(doc) == [
+        "next_period_end debe ser posterior a next_period_start"
+    ]
 
 
 def test_regla4_mutacion_outbox_con_period_fuera_de_utc_o_invertido():
