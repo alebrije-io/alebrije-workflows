@@ -1,0 +1,21 @@
+{
+  "event_id": "018f3a2d-6a7b-7c8d-9e0f-1a2b3c4d5e6f",
+  "event_type": "catalog.quote_status_changed",
+  "event_version": "1.0",
+  "tenant_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+  "timestamp": "2026-12-03T15:20:34Z",
+  "producer": {
+    "service": "alebrije-mod-catalog-go"
+  },
+  "data": {
+    "quote_id": "3f2a1b0c-9d8e-47f6-a5b4-c3d2e1f0a9b8",
+    "tenant_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+    "context_id": "",
+    "contact_id": "5e6f7081-9203-4a4b-8c5d-6e7f80910a1b",
+    "status": "expired",
+    "total": "1250.00",
+    "currency": "MXN",
+    "valid_until": "2026-12-10T15:02:11Z",
+    "occurred_at": "2026-12-03T15:20:34.995368790Z"
+  }
+}

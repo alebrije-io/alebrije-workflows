@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://alebrije.io/schemas/catalog.quote_status_changed.v1.json",
   "title": "catalog.quote_status_changed v1",
-  "description": "Emitted by alebrije-mod-catalog-go every time a catalog.quotes row moves through its lifecycle (draft->sent->confirmed->paid) — OutboxPublisher.EmitQuoteStatusChanged (internal/service/outbox_publisher.go, outboxQuoteStatusPayload), called by emitQuoteStatusChanged (quote_lifecycle.go) in the SAME tx as the successful QuotesRepo.Transition, from QuoteLifecycleService (MarkSent/ConfirmQuote/MarkQuotePaid) and PaymentOffersService (CreateOffer's draft->sent->confirmed, MarkPaid's confirmed->paid). One event per transition: the outbox idempotency key is '<event_type>:<quote_id>:<status>'. 'expired' is NEVER emitted — expiry is computed lazily (effectiveQuoteStatus); consumers derive it from valid_until. Carries no phone (catalog.quotes has none): consumers tie the move to the contact through the catalog.quote_created event of the same quote_id. Stream/event_type default 'catalog.quote_status_changed' (config.go StreamQuoteStatusChanged, env EVENTBUS_STREAM_CATALOG_QUOTE_STATUS_CHANGED); outbox-only, so fields travel nested under the envelope's `data`. First consumer: alebrije-mod-crm-go TimelineConsumer (C11 episode marks: sent/confirmed = avance, paid = fin).",
+  "description": "Emitted by alebrije-mod-catalog-go every time a catalog.quotes row moves through its lifecycle (draft->sent->confirmed->paid) — OutboxPublisher.EmitQuoteStatusChanged (internal/service/outbox_publisher.go, outboxQuoteStatusPayload), called by emitQuoteStatusChanged (quote_lifecycle.go) in the SAME tx as the successful QuotesRepo.Transition, from QuoteLifecycleService (MarkSent/ConfirmQuote/MarkQuotePaid) and PaymentOffersService (CreateOffer's draft->sent->confirmed, MarkPaid's confirmed->paid). One event per transition: the outbox idempotency key is '<event_type>:<quote_id>:<status>'. 'expired' is emitted ONLY for an open draft that the conversation gives up: QuoteLifecycleService.ExpireDraftQuote (draft->expired, ADR-166 C578, POST /internal/catalog/quotes/expire-draft, catalog 1b26ebb of 2026-10-14). The lazy expiry of a sent/confirmed quote (effectiveQuoteStatus) is never written and never emitted; consumers derive it from valid_until. Carries no phone (catalog.quotes has none): consumers tie the move to the contact through the catalog.quote_created event of the same quote_id. Stream/event_type default 'catalog.quote_status_changed' (config.go StreamQuoteStatusChanged, env EVENTBUS_STREAM_CATALOG_QUOTE_STATUS_CHANGED); outbox-only, so fields travel nested under the envelope's `data`. First consumer: alebrije-mod-crm-go TimelineConsumer (C11 episode marks: sent/confirmed = avance, paid = fin, expired = fin «vencida»).",
   "allOf": [
     { "$ref": "https://alebrije.io/schemas/envelope.v1.json" },
     {
@@ -43,8 +43,8 @@
             },
             "status": {
               "type": "string",
-              "enum": ["sent", "confirmed", "paid"],
-              "description": "The NEW status the transition wrote (the row QuotesRepo.Transition RETURNED)."
+              "enum": ["sent", "confirmed", "paid", "expired"],
+              "description": "The NEW status the transition wrote (the row QuotesRepo.Transition RETURNED). 'expired' only comes from ExpireDraftQuote (draft->expired); until 2026-12-03 the registry lacked it and every such event was dead-lettered by the catalog outbox (53 rows in lafelabs, 2026-11-17..2026-12-03)."
             },
             "payment_choice": {
               "type": "string",
