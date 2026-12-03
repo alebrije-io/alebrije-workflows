@@ -35,6 +35,12 @@ RESERVA = "66666666-6666-6666-6666-666666666666"
 SESION = "77777777-7777-7777-7777-777777777777"
 PRUEBA = "88888888-8888-8888-8888-888888888888"
 CONTEXTO = "99999999-9999-9999-9999-999999999999"
+PAGO = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+REEMBOLSO = "c1c1c1c1-c1c1-4c1c-8c1c-c1c1c1c1c1c1"
+LIGA = "a3a3a3a3-a3a3-4a3a-8a3a-a3a3a3a3a3a3"
+DISPUTA = "d1d1d1d1-d1d1-4d1d-8d1d-d1d1d1d1d1d1"
+TAREA = "a1a1a1a1-a1a1-4a1a-8a1a-a1a1a1a1a1a1"
+USUARIO = "b1b1b1b1-b1b1-4b1b-8b1b-b1b1b1b1b1b1"
 
 
 def _registry() -> Registry:
@@ -259,6 +265,40 @@ EJEMPLOS: list[tuple[str, dict, str]] = [
         {"account_id": "cccccccc-cccc-cccc-cccc-cccccccccccc", "contact_id": CONTACTO},
         AUTH,
     ),
+    # payments: service/payment_reversal_events.go publishMembershipRefund (96-111), por el outbox
+    (
+        "payments.payment.refunded",
+        {
+            "payment_id": PAGO,
+            "refund_id": REEMBOLSO,
+            "link_id": LIGA,
+            "refund_amount": "300.00",
+            "refunded_total": "300.00",
+            "payment_amount": "1299.00",
+            "currency": "MXN",
+            "link_status": "refunded",
+            "refund_origin": "manual",
+            "reference_type": "membership_purchase",
+            "reference_id": COMPRA,
+            "contact_id": CONTACTO,
+        },
+        PAY,
+    ),
+    # payments: service/payment_reversal_events.go publishMembershipChargeback (125-136), por el outbox
+    (
+        "payments.payment.disputed",
+        {
+            "dispute_id": DISPUTA,
+            "payment_id": PAGO,
+            "link_id": LIGA,
+            "kind": "chargeback",
+            "status": "open",
+            "reference_type": "membership_purchase",
+            "reference_id": COMPRA,
+            "contact_id": CONTACTO,
+        },
+        PAY,
+    ),
 ]
 
 # El unico evento plano (sin sobre): lib/alebrije_agenda/event_publisher.ex
@@ -285,6 +325,32 @@ VISITA_EXTERNA = {
     "status": "completed",
 }
 
+# Planos, XADD directo con xaddValidated (alebrije-mod-crm-go internal/service/redis_publisher.go):
+# ContactErased (323-329) y TaskReminder (342 y siguientes); xaddValidated estampa event_type.
+CONTACTO_BORRADO = {
+    "event_type": "crm.contact.erased",
+    "contact_id": CONTACTO,
+    "tenant_id": TENANT,
+}
+
+TAREA_RECORDATORIO = {
+    "event_type": "crm.task.reminder",
+    "task_id": TAREA,
+    "tenant_id": TENANT,
+    "assigned_to": USUARIO,
+    "title": "Llamar para dar seguimiento",
+    "due_at": "2026-12-02T18:00:00Z",
+}
+
+# tipo -> (ejemplo plano, obligatorios que el productor SIEMPRE manda, escrito a mano)
+PLANOS_CRM: dict[str, tuple[dict, tuple[str, ...]]] = {
+    "crm.contact.erased": (CONTACTO_BORRADO, ("event_type", "contact_id", "tenant_id")),
+    "crm.task.reminder": (
+        TAREA_RECORDATORIO,
+        ("event_type", "task_id", "tenant_id", "assigned_to", "title", "due_at"),
+    ),
+}
+
 ENVELOPADOS = sorted({e[0] for e in EJEMPLOS})
 
 
@@ -304,6 +370,8 @@ def test_every_new_event_has_a_schema_and_an_example():
         "payments.subscription.unpaid",
         "auth.customer_account.created",
         "auth.customer_account.deleted",
+        "payments.payment.refunded",
+        "payments.payment.disputed",
     }
     assert set(ENVELOPADOS) == esperados
     for tipo in sorted(
@@ -311,6 +379,7 @@ def test_every_new_event_has_a_schema_and_an_example():
         | {
             "agenda.class_session.cancelled",
             "agenda.external_visit.recorded",
+            *PLANOS_CRM,
             "membresias.base",
             "evaluaciones.base",
         }
@@ -322,6 +391,8 @@ def test_real_producer_examples_validate():
     for tipo, data, servicio in EJEMPLOS:
         assert _errores(tipo, _sobre(tipo, data, servicio)) == [], (tipo, data)
     assert _errores("agenda.class_session.cancelled", CLASE_CANCELADA) == []
+    for tipo, (plano, _req) in PLANOS_CRM.items():
+        assert _errores(tipo, plano) == [], tipo
 
 
 def test_wrong_event_type_and_missing_envelope_are_rejected():
@@ -398,6 +469,29 @@ REQUERIDOS: dict[str, tuple[str, ...]] = {
     "payments.subscription.unpaid": ("subscription_id", "status"),
     "auth.customer_account.created": ("account_id", "contact_id"),
     "auth.customer_account.deleted": ("account_id", "contact_id"),
+    # payments: service/payment_reversal_events.go; contact_id solo si la liga lo tiene: NO obligatorio
+    "payments.payment.refunded": (
+        "payment_id",
+        "refund_id",
+        "link_id",
+        "refund_amount",
+        "refunded_total",
+        "payment_amount",
+        "currency",
+        "link_status",
+        "refund_origin",
+        "reference_type",
+        "reference_id",
+    ),
+    "payments.payment.disputed": (
+        "dispute_id",
+        "payment_id",
+        "link_id",
+        "kind",
+        "status",
+        "reference_type",
+        "reference_id",
+    ),
 }
 
 
@@ -438,6 +532,8 @@ def test_mutation_dropping_a_required_from_the_schema_is_caught():
         ("membresias.membership.expired", "creditos_vencidos"),
         ("membresias.credit.low", "tenant_id"),
         ("membresias.payment.sin_servicio", "subscription_id"),
+        ("payments.payment.refunded", "refund_id"),
+        ("payments.payment.disputed", "dispute_id"),
     ):
         with open(os.path.join(SCHEMA_DIR, f"{tipo}.v1.json")) as fh:
             mutado = json.load(fh)
@@ -740,3 +836,130 @@ def _run_standalone() -> int:
 
 if __name__ == "__main__":
     sys.exit(_run_standalone())
+
+
+# ---------------------------------------------------------------------------
+# crm.contact.erased y crm.task.reminder (planos), refunded y disputed (sobre), renewed
+# ---------------------------------------------------------------------------
+def _ejemplo(tipo: str) -> tuple[dict, str]:
+    return next((d, sv) for t, d, sv in EJEMPLOS if t == tipo)
+
+
+def test_crm_flat_events_enforce_every_required_key():
+    for tipo, (plano, requeridos) in PLANOS_CRM.items():
+        for campo in requeridos:
+            assert _errores(tipo, _sin(plano, campo)), (tipo, campo)
+
+
+def test_crm_flat_events_reject_wrong_event_type_and_envelope_shape():
+    for tipo, (plano, _req) in PLANOS_CRM.items():
+        assert _errores(tipo, dict(plano, event_type="crm.otra.cosa")), tipo
+        # un sobre (data anidada) no es el cable plano del productor
+        assert _errores(tipo, _sobre(tipo, _sin(plano, "event_type"), "alebrije-mod-crm-go")), tipo
+
+
+def test_crm_flat_events_reject_invalid_uuid_and_extra_keys_are_tolerated():
+    for tipo, (plano, _req) in PLANOS_CRM.items():
+        for campo in [c for c in plano if c.endswith("_id") or c == "assigned_to"]:
+            assert _errores(tipo, dict(plano, **{campo: "no-es-uuid"})), (tipo, campo)
+            assert _errores(tipo, dict(plano, **{campo: ""})), (tipo, campo)
+        assert _errores(tipo, dict(plano, extra="ok")) == [], tipo
+
+
+def test_task_reminder_due_at_is_utc_second_precision_and_title_is_string():
+    tipo = "crm.task.reminder"
+    assert _errores(tipo, dict(TAREA_RECORDATORIO, due_at="2026-12-02 18:00:00")), tipo
+    assert _errores(tipo, dict(TAREA_RECORDATORIO, due_at="mañana"))
+    assert _errores(tipo, dict(TAREA_RECORDATORIO, title=None))
+
+
+def test_mutation_dropping_a_required_from_a_flat_crm_schema_is_caught():
+    for tipo, campo in (
+        ("crm.contact.erased", "contact_id"),
+        ("crm.contact.erased", "tenant_id"),
+        ("crm.task.reminder", "assigned_to"),
+        ("crm.task.reminder", "due_at"),
+    ):
+        with open(os.path.join(SCHEMA_DIR, f"{tipo}.v1.json")) as fh:
+            mutado = json.load(fh)
+        assert campo in mutado["required"], (tipo, campo)
+        mutado["required"].remove(campo)
+        plano = PLANOS_CRM[tipo][0]
+        validador = Draft7Validator(mutado, registry=_registry())
+        assert not list(validador.iter_errors(_sin(plano, campo))), (tipo, campo)
+
+
+def test_reversal_events_money_is_decimal_string():
+    tipo = "payments.payment.refunded"
+    data, servicio = _ejemplo(tipo)
+    for campo in ("refund_amount", "refunded_total", "payment_amount"):
+        for malo in ("abc", "-5.00", "1,000.00", "300.", 300, 300.5, None, ""):
+            assert _errores(tipo, _sobre(tipo, dict(data, **{campo: malo}), servicio)), (
+                campo,
+                malo,
+            )
+    assert _errores(tipo, _sobre(tipo, dict(data, currency="mxn"), servicio))
+
+
+def test_reversal_events_reject_invalid_uuid_and_keep_contact_optional():
+    for tipo, ids in (
+        ("payments.payment.refunded", ("payment_id", "refund_id", "link_id", "reference_id")),
+        ("payments.payment.disputed", ("dispute_id", "payment_id", "link_id", "reference_id")),
+    ):
+        data, servicio = _ejemplo(tipo)
+        for campo in ids:
+            assert _errores(tipo, _sobre(tipo, dict(data, **{campo: "no-es-uuid"}), servicio)), (
+                tipo,
+                campo,
+            )
+        assert _errores(tipo, _sobre(tipo, dict(data, contact_id="no-es-uuid"), servicio))
+        assert _errores(tipo, _sobre(tipo, _sin(data, "contact_id"), servicio)) == [], tipo
+
+
+def test_reversal_events_reject_wrong_event_type():
+    for tipo in ("payments.payment.refunded", "payments.payment.disputed"):
+        data, servicio = _ejemplo(tipo)
+        otro = "payments.payment.disputed" if tipo.endswith("refunded") else "payments.payment.refunded"
+        assert _errores(tipo, dict(_sobre(tipo, data, servicio), event_type=otro)), tipo
+
+
+def test_disputed_kind_is_only_chargeback():
+    tipo = "payments.payment.disputed"
+    data, servicio = _ejemplo(tipo)
+    assert _errores(tipo, _sobre(tipo, dict(data, kind="inquiry"), servicio))
+    assert _errores(tipo, _sobre(tipo, dict(data, kind=None), servicio))
+
+
+def test_renewed_period_fields_are_optional_date_time_and_in_the_example():
+    tipo = "payments.subscription.renewed"
+    data, servicio = _ejemplo(tipo)
+    with open(os.path.join(SCHEMA_DIR, "payments.subscription.renewed.example.json")) as fh:
+        ejemplo = json.load(fh)
+    assert {"period_start", "period_end"} <= set(ejemplo["data"])
+    assert _errores(tipo, ejemplo) == []
+    # la ruta vieja (renewal_worker.go:498) no los manda: siguen opcionales
+    assert _errores(tipo, _sobre(tipo, data, servicio)) == []
+    with open(os.path.join(SCHEMA_DIR, f"{tipo}.v1.json")) as fh:
+        props = json.load(fh)["allOf"][1]["properties"]["data"]
+    for campo in ("period_start", "period_end"):
+        assert props["properties"][campo]["format"] == "date-time", campo
+        assert campo not in props["required"], campo
+        assert campo in props["properties"][campo]["description"] or "lifecycle_outbox.go" in props[
+            "properties"
+        ][campo]["description"]
+
+
+def test_mutation_dropping_a_required_from_refunded_and_disputed_is_caught():
+    for tipo, campo in (
+        ("payments.payment.refunded", "refund_amount"),
+        ("payments.payment.refunded", "reference_id"),
+        ("payments.payment.disputed", "kind"),
+        ("payments.payment.disputed", "link_id"),
+    ):
+        with open(os.path.join(SCHEMA_DIR, f"{tipo}.v1.json")) as fh:
+            mutado = json.load(fh)
+        requeridos = mutado["allOf"][1]["properties"]["data"]["required"]
+        assert campo in requeridos, (tipo, campo)
+        requeridos.remove(campo)
+        data, servicio = _ejemplo(tipo)
+        assert campo in _requeridos_aceptados(tipo, data, servicio, mutado), (tipo, campo)

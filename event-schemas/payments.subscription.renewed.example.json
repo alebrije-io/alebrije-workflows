@@ -13,6 +13,8 @@
     "reference_type": "membership_purchase",
     "reference_id": "9d8c7b6a-5e4f-4d3c-8b2a-1f0e9d8c7b6a",
     "amount": "1299.00",
-    "currency": "MXN"
+    "currency": "MXN",
+    "period_start": "2026-11-01T12:00:00.123456789Z",
+    "period_end": "2026-12-01T12:00:00.123456789Z"
   }
 }

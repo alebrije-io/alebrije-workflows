@@ -46,12 +46,12 @@
             "period_start": {
               "type": "string",
               "format": "date-time",
-              "description": "Inicio del periodo COBRADO (el del libro subscription_period_charges). Opcional; con period_end forma la llave de idempotencia del consumidor."
+              "description": "Inicio del periodo COBRADO (el del libro subscription_period_charges). Opcional; con period_end forma la llave de idempotencia del consumidor. Productor: alebrije-mod-payments-go internal/service/lifecycle_outbox.go lineas 109-112 (addLifecyclePeriod, RFC3339Nano en UTC); la ruta vieja subscriptionLifecyclePayload (renewal_worker.go:498) no lo manda, por eso no es obligatorio."
             },
             "period_end": {
               "type": "string",
               "format": "date-time",
-              "description": "Fin del periodo COBRADO (llave del libro de payments). El consumidor usa renovacion:<subscription_id>:<period_end> como llave de idempotencia, el mismo valor que la ruta interna /api/v1/payments/internal/subscriptions/periods."
+              "description": "Fin del periodo COBRADO (llave del libro de payments; lifecycle_outbox.go lineas 109-112, RFC3339Nano en UTC; opcional porque renewal_worker.go:498 no lo manda). El consumidor usa renovacion:<subscription_id>:<period_end> como llave de idempotencia, el mismo valor que la ruta interna /api/v1/payments/internal/subscriptions/periods."
             },
             "next_period_start": {
               "type": "string",
