@@ -5,7 +5,7 @@
   "tenant_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
   "timestamp": "2026-06-18T15:42:07Z",
   "producer": {
-    "service": "alebrije-mod-payments-go"
+    "service": "outbox-poller"
   },
   "data": {
     "subscription_id": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
@@ -13,6 +13,8 @@
     "reference_type": "membership_purchase",
     "reference_id": "9d8c7b6a-5e4f-4d3c-8b2a-1f0e9d8c7b6a",
     "amount": "1299.00",
-    "currency": "MXN"
+    "currency": "MXN",
+    "period_start": "2026-05-18T15:42:07Z",
+    "period_end": "2026-06-18T15:42:07Z"
   }
 }

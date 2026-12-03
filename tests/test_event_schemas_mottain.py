@@ -913,10 +913,10 @@ def test_renewed_period_fields_are_optional_date_time_and_cite_the_outbox_produc
     data, servicio = _ejemplo(tipo)
     with open(os.path.join(SCHEMA_DIR, "payments.subscription.renewed.example.json")) as fh:
         ejemplo = json.load(fh)
-    # el ejemplo lleva el sobre de la ruta Redis de respaldo (renewal_worker.go), que NO manda
-    # period_*: no puede mezclarse con los campos del outbox (tests/test_ejemplos_contexto.py regla 4)
-    assert ejemplo["producer"] == {"service": "alebrije-mod-payments-go"}
-    assert not {"period_start", "period_end"} & set(ejemplo["data"])
+    # el ejemplo lleva el sobre del outbox (lifecycle_outbox.go:108-112), el unico que manda
+    # period_* (el respaldo de renewal_worker.go no; tests/test_ejemplos_contexto.py regla 4)
+    assert ejemplo["producer"] == {"service": "outbox-poller"}
+    assert {"period_start", "period_end"} <= set(ejemplo["data"])
     assert _errores(tipo, ejemplo) == []
     # la ruta del outbox (lifecycle_outbox.go:109-112) si los manda, en RFC3339Nano UTC
     con_periodo = dict(

@@ -27,6 +27,10 @@ Reglas (medidas en los productores, no inventadas):
        payments.subscription.renewed|past_due|unpaid -> RedisEventPublisher.PublishSubscriptionLifecycle
          (event_publisher.go:383, llamado desde renewal_worker.go:401) -> buildFallbackEnvelope
          (event_publisher.go:280-295): producer {"service": "alebrije-mod-payments-go"}, sin version.
+         Ese respaldo NO manda period_start/period_end (subscriptionLifecyclePayload,
+         renewal_worker.go:498). Solo el sobre del OUTBOX (producer outbox-poller) los lleva:
+         addLifecyclePeriod, lifecycle_outbox.go:108-112, RFC3339 UTC; el ejemplo de renewed es
+         el del outbox. period_* en el sobre de respaldo se rechaza.
   5. agenda.class_session.cancelled lleva context_id UUID (evento plano).
 
 Cada regla tiene su mutacion sobre una copia en tmp_path.
@@ -221,7 +225,11 @@ DATA_SUSCRIPCION_EMITIDA = frozenset(
         "currency",
     }
 )
-PAYMENTS_FALLBACK = PAYMENTS[1:]
+# period_*: solo los escribe addLifecyclePeriod (lifecycle_outbox.go:108-112), camino del outbox.
+DATA_PERIODO_OUTBOX = frozenset({"period_start", "period_end"})
+PRODUCER_RESPALDO = {"service": "alebrije-mod-payments-go"}
+PRODUCER_OUTBOX = {"service": "outbox-poller"}
+PAYMENTS_FALLBACK = PAYMENTS[2:]
 
 
 def errores_sobre_completed(doc: dict) -> list[str]:
@@ -242,11 +250,31 @@ def errores_sobre_fallback_payments(doc: dict) -> list[str]:
     errs = errores_sin_context_id(doc)
     if "trace_id" in doc:
         errs.append("el sobre de fallback no lleva trace_id")
-    if doc.get("producer") != {"service": "alebrije-mod-payments-go"}:
+    if doc.get("producer") != PRODUCER_RESPALDO:
         errs.append("producer debe ser {'service': 'alebrije-mod-payments-go'}")
     for campo in doc.get("data", {}):
         if campo not in DATA_SUSCRIPCION_EMITIDA:
             errs.append(f"data.{campo} no lo emite renewal_worker")
+    return errs
+
+
+def errores_sobre_suscripcion(doc: dict) -> list[str]:
+    """Sobre de una suscripcion: respaldo (sin period_*) u outbox (period_* permitidos)."""
+    if doc.get("producer") != PRODUCER_OUTBOX:
+        return errores_sobre_fallback_payments(doc)
+    errs = errores_sin_context_id(doc)
+    if "trace_id" in doc:
+        errs.append("el sobre del outbox no lleva trace_id")
+    data = doc.get("data", {})
+    for campo in data:
+        if campo not in DATA_SUSCRIPCION_EMITIDA | DATA_PERIODO_OUTBOX:
+            errs.append(f"data.{campo} no lo emite el outbox")
+    for campo in DATA_PERIODO_OUTBOX & set(data):
+        if not isinstance(data[campo], str) or not data[campo].endswith("Z"):
+            errs.append(f"data.{campo} debe ser RFC3339 UTC")
+    if not errs and DATA_PERIODO_OUTBOX <= set(data):
+        if _rfc3339(data["period_end"]) <= _rfc3339(data["period_start"]):
+            errs.append("period_end debe ser posterior a period_start")
     return errs
 
 
@@ -310,7 +338,9 @@ def test_regla4_mutacion_completed_con_data_inventada(campo):
 @pytest.mark.parametrize("tipo", PAYMENTS)
 def test_regla4_el_data_del_ejemplo_esta_en_la_lista_blanca_del_productor(tipo):
     permitido = (
-        DATA_COMPLETED_EMITIDA if tipo == PAYMENTS[0] else DATA_SUSCRIPCION_EMITIDA
+        DATA_COMPLETED_EMITIDA
+        if tipo == PAYMENTS[0]
+        else DATA_SUSCRIPCION_EMITIDA | DATA_PERIODO_OUTBOX
     )
     assert set(_doc(tipo)["data"]) <= permitido
 
@@ -350,6 +380,60 @@ def test_regla4_mutacion_suscripcion_con_data_inventada(tipo, campo):
     assert errores_sobre_fallback_payments(doc) == [
         f"data.{campo} no lo emite renewal_worker"
     ]
+
+
+RENEWED = "payments.subscription.renewed"
+
+
+def _renewed_respaldo_con_period() -> dict:
+    """Sobre de la ruta de respaldo (producer alebrije-mod-payments-go) con period_*."""
+    doc = copy.deepcopy(_doc(RENEWED))
+    doc["producer"] = dict(PRODUCER_RESPALDO)
+    return doc
+
+
+def test_regla4_renewed_lleva_el_sobre_del_outbox_con_period():
+    doc = _doc(RENEWED)
+    assert doc["producer"] == PRODUCER_OUTBOX
+    assert DATA_PERIODO_OUTBOX <= set(doc["data"])
+    assert errores_sobre_suscripcion(doc) == []
+
+
+def test_regla4_respaldo_sin_period_es_valido():
+    doc = _renewed_respaldo_con_period()
+    for campo in DATA_PERIODO_OUTBOX:
+        del doc["data"][campo]
+    assert errores_sobre_suscripcion(doc) == []
+
+
+@pytest.mark.parametrize("campo", sorted(DATA_PERIODO_OUTBOX))
+def test_regla4_mutacion_respaldo_con_period_se_rechaza(campo):
+    doc = _renewed_respaldo_con_period()
+    for otro in DATA_PERIODO_OUTBOX - {campo}:
+        del doc["data"][otro]
+    assert errores_sobre_suscripcion(doc) == [
+        f"data.{campo} no lo emite renewal_worker"
+    ]
+
+
+def test_regla4_mutacion_respaldo_con_los_dos_period_se_rechaza():
+    assert len(errores_sobre_suscripcion(_renewed_respaldo_con_period())) == 2
+
+
+def test_regla4_mutacion_outbox_con_period_fuera_de_utc_o_invertido():
+    doc = copy.deepcopy(_doc(RENEWED))
+    doc["data"]["period_end"] = "2026-06-18T09:42:07-06:00"
+    assert errores_sobre_suscripcion(doc) == ["data.period_end debe ser RFC3339 UTC"]
+    doc = copy.deepcopy(_doc(RENEWED))
+    doc["data"]["period_end"] = doc["data"]["period_start"]
+    assert errores_sobre_suscripcion(doc) == ["period_end debe ser posterior a period_start"]
+
+
+def test_regla4_mutacion_outbox_con_trace_id_o_data_inventada():
+    doc = copy.deepcopy(_doc(RENEWED))
+    doc["trace_id"] = "4bf92f3577b34da6a3ce929d0e0e4736"
+    doc["data"]["invoice_id"] = "x"
+    assert len(errores_sobre_suscripcion(doc)) == 2
 
 
 def test_regla5_agenda_con_uuid():
