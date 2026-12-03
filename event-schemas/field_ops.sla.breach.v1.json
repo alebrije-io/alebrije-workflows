@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://alebrije.io/schemas/field_ops.sla.breach.v1.json",
   "title": "field_ops.sla.breach v1",
-  "description": "FLAT payload (does NOT use the envelope.v1 data-nested shape) — forma plana que este esquema supone desde antes: los campos van al nivel superior. DESAJUSTE DE NOMBRE Y FORMA, no un contrato vivo: ningun productor emite el event_type 'field_ops.sla.breach'. El productor real (alebrije-mod-field-ops-ex lib/alebrije_field_ops/workers/event_publisher.ex:52 y :184-189) emite 'field_ops.sla.breached' con el sobre canonico completo de AlebrijeCommon.Events.Publish.build_envelope/3 (event_id, event_version, timestamp, producer, data); su esquema es field_ops.sla.breached.v1.json. Este archivo se conserva porque los consumidores se suscriben al nombre 'breach' (agentic config.py:54 y orchestration_service.py, mcp-go eventbridge/defaults.go:41) y por eso no recibiran el evento hasta alinear el nombre; ver pendiente. Los campos de abajo describen el payload plano asumido antes y no corresponden a lo que viaja hoy.",
+  "description": "FLAT payload (does NOT use the envelope.v1 data-nested shape) — forma plana que este esquema supone desde antes: los campos van al nivel superior. DESAJUSTE DE NOMBRE Y FORMA, no un contrato vivo: ningun productor emite el event_type 'field_ops.sla.breach'. El productor real (alebrije-mod-field-ops-ex lib/alebrije_field_ops/workers/event_publisher.ex:52 y :184-189) emite 'field_ops.sla.breached' con el sobre canonico completo de AlebrijeCommon.Events.Publish.build_envelope/3 (event_id, event_version, timestamp, producer, data); su esquema es field_ops.sla.breached.v1.json. Este archivo se conserva porque el unico consumidor vivo, el trigger 'sla-breach-notify' de alebrije-mcp-go (internal/eventbridge/defaults.go:68, EventPattern 'field_ops.sla.breach', Active true, comparacion exacta), se suscribe al nombre 'breach' y por eso no recibira el evento hasta alinear el nombre. alebrije-mod-agentic ya quito esa suscripcion el 2026-06-26 (app/config.py:88-95). Los campos de abajo describen el payload plano asumido antes y no corresponden a lo que viaja hoy.",
   "type": "object",
   "required": [
     "event_type",
@@ -13,7 +13,7 @@
   "properties": {
     "event_type": {
       "const": "field_ops.sla.breach",
-      "description": "Canonical event_type EN-USO stamped by build_envelope/3. Consumers route on this exact value."
+      "description": "Nombre que este esquema supone para el event_type; NO es el que estampa build_envelope/3 (ese es 'field_ops.sla.breached', event_publisher.ex:52). Los consumidores enrutan por valor exacto."
     },
     "tenant_id": {
       "type": "string",
