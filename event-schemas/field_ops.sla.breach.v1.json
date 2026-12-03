@@ -2,18 +2,13 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://alebrije.io/schemas/field_ops.sla.breach.v1.json",
   "title": "field_ops.sla.breach v1",
-  "description": "FLAT payload (does NOT use the envelope.v1 data-nested shape) — forma plana que este esquema supone desde antes: los campos van al nivel superior. DESAJUSTE DE NOMBRE Y FORMA, no un contrato vivo: ningun productor emite el event_type 'field_ops.sla.breach'. El productor real (alebrije-mod-field-ops-ex lib/alebrije_field_ops/workers/event_publisher.ex:52 y :184-189) emite 'field_ops.sla.breached' con el sobre canonico completo de AlebrijeCommon.Events.Publish.build_envelope/3 (event_id, event_version, timestamp, producer, data); su esquema es field_ops.sla.breached.v1.json. Este archivo se conserva porque el unico consumidor vivo, el trigger 'sla-breach-notify' de alebrije-mcp-go (internal/eventbridge/defaults.go:68, EventPattern 'field_ops.sla.breach', Active true, comparacion exacta), se suscribe al nombre 'breach' y por eso no recibira el evento hasta alinear el nombre. alebrije-mod-agentic ya quito esa suscripcion el 2026-06-26 (app/config.py:88-95). Los campos de abajo describen el payload plano asumido antes y no corresponden a lo que viaja hoy.",
+  "description": "FLAT payload (does NOT use the envelope.v1 data-nested shape) — a flat shape this schema has assumed from before: fields sit at top level. NAME AND SHAPE MISMATCH, not a live contract: no producer emits event_type 'field_ops.sla.breach'. The real producer (alebrije-mod-field-ops-ex lib/alebrije_field_ops/workers/event_publisher.ex:52 and :184-189) emits 'field_ops.sla.breached' with the full canonical envelope from AlebrijeCommon.Events.Publish.build_envelope/3 (event_id, event_version, timestamp, producer, data); its schema is field_ops.sla.breached.v1.json. This file is kept because the only live consumer, the 'sla-breach-notify' trigger of alebrije-mcp-go (internal/eventbridge/defaults.go:68, EventPattern 'field_ops.sla.breach', Active true, exact match), subscribes to the 'breach' name and so will not receive the event until the name is aligned. alebrije-mod-agentic already removed that subscription on 2026-06-26 (app/config.py:88-95). The fields below describe the flat payload assumed before and do not match what travels today.",
   "type": "object",
-  "required": [
-    "event_type",
-    "tenant_id",
-    "order_id",
-    "sla_id"
-  ],
+  "required": ["event_type", "tenant_id", "order_id", "sla_id"],
   "properties": {
     "event_type": {
       "const": "field_ops.sla.breach",
-      "description": "Nombre que este esquema supone para el event_type; NO es el que estampa build_envelope/3 (ese es 'field_ops.sla.breached', event_publisher.ex:52). Los consumidores enrutan por valor exacto."
+      "description": "Event type name this schema assumes; it is NOT what build_envelope/3 stamps (that is 'field_ops.sla.breached', event_publisher.ex:52). Consumers route on the exact value."
     },
     "tenant_id": {
       "type": "string",
@@ -21,10 +16,7 @@
       "description": "Tenant that owns the breached order. Stringified from the telemetry metadata tenant_id (ADR-25)."
     },
     "context_id": {
-      "type": [
-        "string",
-        "null"
-      ],
+      "type": ["string", "null"],
       "description": "Optional multi-context selector (ADR-25). Stringified from telemetry metadata; may be null when the order has no context."
     },
     "order_id": {
