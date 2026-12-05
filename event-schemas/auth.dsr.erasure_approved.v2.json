@@ -1,0 +1,90 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://alebrije.io/schemas/auth.dsr.erasure_approved.v2.json",
+  "title": "auth.dsr.erasure_approved v2",
+  "description": "FLAT payload (does NOT use the envelope.v1 data-nested shape): alebrije-svc-auth app/services/arco_service.py ArcoService._emitir_v2 arma el payload en el primer nivel y lo escribe en el outbox (EventOutbox); el relay (app/services/event_outbox_service.py) lo publica como {\"message\": json.dumps(payload)} en alebrije:events:auth, igual que el v1. ADR-195 Anexo C1: disparador canonico del borrado ARCO por DSR. Sin datos personales: ni data_subject, ni user_id, ni telefonos ni correos; el modulo pide las llaves a svc-auth (C2) con el dsr_id. event_id identico en cada re-emision de la misma fila.",
+  "type": "object",
+  "required": [
+    "event_id",
+    "event_type",
+    "schema_version",
+    "tenant_id",
+    "dsr_id",
+    "sujeto_tipo",
+    "audit"
+  ],
+  "properties": {
+    "event_id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Identico en cada re-emision de la misma fila del outbox."
+    },
+    "event_type": {
+      "const": "auth.dsr.erasure_approved",
+      "description": "Mismo nombre que el v1; la version la dice schema_version."
+    },
+    "schema_version": {
+      "const": "2",
+      "description": "Cadena, como en el v1."
+    },
+    "tenant_id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Tenant de la DSR; el modulo purga solo en la base de ese tenant."
+    },
+    "dsr_id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Llave de deduplicacion junto con el modulo."
+    },
+    "sujeto_tipo": {
+      "enum": [
+        "cliente",
+        "personal"
+      ],
+      "description": "Un cliente nunca toca shared.users; un empleado nunca toca crm."
+    },
+    "audit": {
+      "type": "object",
+      "description": "Quien aprobo, cuando y el plazo legal de la DSR.",
+      "required": [
+        "approved_by",
+        "approved_at",
+        "legal_deadline_at"
+      ],
+      "properties": {
+        "approved_by": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Usuario que aprobo la DSR."
+        },
+        "approved_at": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Momento de la aprobacion."
+        },
+        "legal_deadline_at": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Vencimiento legal del borrado."
+        }
+      },
+      "additionalProperties": true
+    }
+  },
+  "not": {
+    "anyOf": [
+      {
+        "required": [
+          "data_subject"
+        ]
+      },
+      {
+        "required": [
+          "user_id"
+        ]
+      }
+    ]
+  },
+  "additionalProperties": true
+}

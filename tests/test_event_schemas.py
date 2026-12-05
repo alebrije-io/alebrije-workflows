@@ -883,6 +883,59 @@ def test_required_fields_have_descriptions():
     )
 
 
+# ===========================================================================
+# ADR-195 Anexo C1 (2026-12-04) — auth.dsr.erasure_approved v2: el disparador
+# del borrado ARCO SIN datos personales. svc-auth ArcoService._emitir_v2
+# (app/services/arco_service.py) lo arma plano, sin data, y el relay del outbox
+# lo publica en alebrije:events:auth como el v1.
+# ===========================================================================
+def _dsr_erasure_approved_v2(**overrides) -> dict:
+    event = {
+        "event_id": "0190b8c0-aaaa-7a4b-9c2d-3e4f5a6b7c8d",
+        "event_type": "auth.dsr.erasure_approved",
+        "schema_version": "2",
+        "tenant_id": "11111111-1111-1111-1111-111111111111",
+        "dsr_id": "0190b8c0-bbbb-7a4b-9c2d-3e4f5a6b7c8d",
+        "sujeto_tipo": "cliente",
+        "audit": {
+            "approved_by": "0190b8c0-cccc-7a4b-9c2d-3e4f5a6b7c8d",
+            "approved_at": "2026-12-04T18:00:00+00:00",
+            "legal_deadline_at": "2026-12-24T18:00:00+00:00",
+        },
+    }
+    event.update(overrides)
+    return event
+
+
+def test_dsr_erasure_approved_v2_validates_the_real_payload_and_rejects_pii():
+    """ADR-195 C1: el objeto de ArcoService._emitir_v2 pasa, de cliente y de
+    personal; con data_subject o user_id (datos personales), con otra version,
+    otro sujeto, otro evento o sin un obligatorio, no pasa."""
+    v = _validator_for("auth.dsr.erasure_approved.v2.json")
+    for event in (
+        _dsr_erasure_approved_v2(),
+        _dsr_erasure_approved_v2(sujeto_tipo="personal"),
+    ):
+        assert [e.message for e in v.iter_errors(event)] == []
+
+    good = _dsr_erasure_approved_v2()
+    for bad in (
+        dict(good, data_subject={"email": "sujeto@ejemplo.mx"}),
+        dict(good, user_id="0190b8c0-dddd-7a4b-9c2d-3e4f5a6b7c8d"),
+        dict(good, schema_version="1"),
+        dict(good, schema_version=2),
+        dict(good, sujeto_tipo="paciente"),
+        dict(good, event_type="auth.user.deletion_requested"),
+        {k: val for k, val in good.items() if k != "sujeto_tipo"},
+        {k: val for k, val in good.items() if k != "dsr_id"},
+        dict(
+            good,
+            audit={k: val for k, val in good["audit"].items() if k != "legal_deadline_at"},
+        ),
+    ):
+        assert list(v.iter_errors(bad)), bad
+
+
 # ---------------------------------------------------------------------------
 # Stand-alone runner (no pytest dependency required)
 # ---------------------------------------------------------------------------
