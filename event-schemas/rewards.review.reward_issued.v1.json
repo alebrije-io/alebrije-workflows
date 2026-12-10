@@ -1,0 +1,135 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://alebrije.io/schemas/rewards.review.reward_issued.v1.json",
+  "title": "rewards.review.reward_issued v1",
+  "description": "The adapter created the coupon of a review reward (ADR-186 §10.7, 2026-12-10): a member's completed order got a review and pays one coupon for the next purchase (one per order). Source: alebrije-mod-rewards-go (repo/review_rewards.go; the reward is a rewards.stamp_cards row with origin = review), written to the rewards outbox in the SAME transaction as the row (internal/service/stamps.go emitStampEvent) and relayed to the enveloped events:rewards stream. Emitted only when the review's CONTRATO-v1 §6 data.messaging allowed the notice (allowed and pieces[\"rewards.stamps\"]). rewards sends no message itself: each tenant's cadences/notifications rule decides (ADR-152).",
+  "allOf": [
+    {
+      "$ref": "https://alebrije.io/schemas/envelope.v1.json"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "event_type": {
+          "const": "rewards.review.reward_issued"
+        },
+        "data": {
+          "type": "object",
+          "required": [
+            "user_id",
+            "metadata"
+          ],
+          "properties": {
+            "event_type": {
+              "const": "rewards.review.reward_issued"
+            },
+            "tenant_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "user_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Rewards member id."
+            },
+            "contact_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "contact_phone": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{6,14}$"
+            },
+            "amount": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Always 0: a review reward counts no stamps."
+            },
+            "reason": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "removed: refunded or cancelled; reward_pending_email: no_email."
+            },
+            "reference": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "The order id, when the event has one."
+            },
+            "metadata": {
+              "type": "object",
+              "additionalProperties": true,
+              "required": [
+                "site_id",
+                "card_id",
+                "coupon_code",
+                "reward_kind",
+                "reward_value",
+                "order_id",
+                "label"
+              ],
+              "properties": {
+                "site_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "CONTRATO-v1 §6 site id: the store of the order. A card event names the store where the reward coupon is valid."
+                },
+                "order_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "The WooCommerce order the review reward paid (the member's most recent completed order in that store without one)."
+                },
+                "stamps": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "Always 0: a review reward counts no stamps."
+                },
+                "stamps_goal": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "Always 0: a review reward has no card goal."
+                },
+                "reward_kind": {
+                  "type": "string",
+                  "enum": [
+                    "amount",
+                    "percent"
+                  ],
+                  "description": "The coupon of the tenant's review rule."
+                },
+                "reward_value": {
+                  "type": "string",
+                  "pattern": "^([0-9]+(\\.[0-9]+)?)?$",
+                  "description": "Decimal text (D17.3); empty on events that do not carry the rule (removed)."
+                },
+                "card_id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "description": "Tarjeta de sellos del miembro."
+                },
+                "coupon_code": {
+                  "type": "string",
+                  "description": "Código del cupón que se emitió como premio."
+                },
+                "label": {
+                  "type": "string",
+                  "maxLength": 40,
+                  "description": "The text of the reward the member sees (the tenant's review rule)."
+                }
+              },
+              "description": "Datos del sello: tarjeta, regla, pedido y sitio que lo originaron."
+            },
+            "occurred_at": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          "additionalProperties": true
+        }
+      }
+    }
+  ]
+}
