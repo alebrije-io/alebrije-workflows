@@ -94,6 +94,8 @@
                   "enum": [
                     "amount",
                     "percent",
+                    "free_product",
+                    "two_for_one",
                     ""
                   ],
                   "description": "Empty on events that do not carry the rule (removed)."
