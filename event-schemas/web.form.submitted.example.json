@@ -1,0 +1,44 @@
+{
+  "event_id": "018f3a2d-2e3f-7012-c4d5-e6f708192a4c",
+  "event_type": "web.form.submitted",
+  "event_version": "1.0",
+  "tenant_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+  "external_ref": "wp:5914cf5c-a7a9-477f-801a-949c210165ff:form:2f7c1d9e-4b3a-4c8d-9e21-6a5b4c3d2e1f",
+  "timestamp": "2026-12-11T15:04:05Z",
+  "producer": {
+    "service": "alebrije-adapt-wordpress"
+  },
+  "data": {
+    "site_id": "5914cf5c-a7a9-477f-801a-949c210165ff",
+    "source": "wordpress",
+    "origin": "live",
+    "occurred_at": "2026-12-11T15:04:03Z",
+    "messaging": {
+      "allowed": true,
+      "test_mode": false,
+      "pieces": {
+        "notifications.order_updates": true,
+        "cadences.abandoned_cart": true,
+        "cadences.review_request": true,
+        "cadences.form_follow_up": true,
+        "rewards.stamps": true
+      }
+    },
+    "form": {
+      "form_plugin": "custom",
+      "form_id": "bienvenida",
+      "form_title": "Bienvenida 10 %",
+      "message": null,
+      "fields": {
+        "coupon_code": "bienvenida-7k2m9q"
+      }
+    },
+    "contact": {
+      "phone_e164": "+525555501234",
+      "name": "Ana",
+      "email": "ana@ejemplo.mx",
+      "country": "MX"
+    },
+    "page_url": "https://tienda.ejemplo.mx/"
+  }
+}

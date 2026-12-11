@@ -67,7 +67,7 @@
                   "additionalProperties": {
                     "type": "boolean"
                   },
-                  "description": "Interruptor de cada pieza que puede mandar (notifications.order_updates, cadences.abandoned_cart, cadences.review_request, rewards.stamps)."
+                  "description": "Interruptor de cada pieza que puede mandar (notifications.order_updates, cadences.abandoned_cart, cadences.review_request, cadences.form_follow_up, rewards.stamps)."
                 }
               },
               "required": [
@@ -88,9 +88,22 @@
                   "enum": [
                     "cf7",
                     "wpforms",
-                    "elementor"
+                    "elementor",
+                    "custom"
                   ],
-                  "description": "Plugin de formularios (cf7, wpforms, gravity…)."
+                  "description": "Plugin de formularios (cf7, wpforms, elementor) o custom: un formulario propio del sitio, que lo manda con la acción alebrije_submit_form del plugin (ADR-186 D19.15, 2026-12-11)."
+                },
+                "fields": {
+                  "type": "object",
+                  "maxProperties": 10,
+                  "propertyNames": {
+                    "pattern": "^[a-z][a-z0-9_]{0,39}$"
+                  },
+                  "additionalProperties": {
+                    "type": "string",
+                    "maxLength": 200
+                  },
+                  "description": "Datos que un formulario custom decidió mandar además del contacto, como coupon_code (el cupón que mostró). Cadences los lee como {{ form.fields.<clave> }}."
                 },
                 "form_id": {
                   "type": "string",
