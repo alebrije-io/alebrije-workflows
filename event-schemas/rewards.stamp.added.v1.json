@@ -78,7 +78,7 @@
                 },
                 "order_id": {
                   "type": "string",
-                  "description": "The WooCommerce order of the stamp (absent on card events that come from the sweep)."
+                  "description": "The WooCommerce order of the stamp (absent on card events that come from the sweep). A referral stamp (origin = referral) carries its key instead: 'ref:<order>' or 'ref:<order>:<n>', where <order> is the friend's first order, not an order of the member."
                 },
                 "stamps": {
                   "type": "integer",
@@ -112,6 +112,13 @@
                 },
                 "coupon_code": {
                   "type": "string"
+                },
+                "origin": {
+                  "type": "string",
+                  "enum": [
+                    "referral"
+                  ],
+                  "description": "Present when the event's order_id is a referral stamp key ('ref:<order>' or 'ref:<order>:<n>'): a referral stamp (the member's friend completed their first order with the member's code; ADR-186, adenda 2026-12-12) or a card event that such a stamp caused. Absent otherwise."
                 }
               },
               "description": "Datos del sello: tarjeta, regla, pedido y sitio que lo originaron."

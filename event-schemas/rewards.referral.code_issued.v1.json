@@ -1,0 +1,129 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://alebrije.io/schemas/rewards.referral.code_issued.v1.json",
+  "title": "rewards.referral.code_issued v1",
+  "description": "The adapter created the shared coupon of a member's referral code (ADR-186, adenda 2026-12-12, rewards 0.0.122): the code is the member's own (rewards.member_codes, one per member and tenant) and its store coupon gives a newcomer the program's percent on their first purchase; when that order completes, the member gets the program's stamps. Source: alebrije-mod-rewards-go (repo/referral_stamps.go MarkReferralCouponIssued), written to the rewards outbox in the SAME transaction that marks the code issued (internal/service/stamps.go emitStampEvent) and relayed to the enveloped events:rewards stream; one per member (idempotency key event_type:member_id). Emitted only when the order that earned the code allowed the notice (CONTRATO-v1 §6 data.messaging: allowed and pieces[\"rewards.stamps\"]). rewards sends no message itself: each tenant's cadences/notifications rule decides (ADR-152).",
+  "allOf": [
+    {
+      "$ref": "https://alebrije.io/schemas/envelope.v1.json"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "event_type": {
+          "const": "rewards.referral.code_issued"
+        },
+        "data": {
+          "type": "object",
+          "required": [
+            "user_id",
+            "metadata"
+          ],
+          "properties": {
+            "event_type": {
+              "const": "rewards.referral.code_issued"
+            },
+            "tenant_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "user_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Rewards member id: the owner of the code."
+            },
+            "contact_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "contact_phone": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{6,14}$"
+            },
+            "amount": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Always 0: issuing the code counts no stamps."
+            },
+            "reason": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "Always empty."
+            },
+            "reference": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "Always empty: the code belongs to no order."
+            },
+            "metadata": {
+              "type": "object",
+              "additionalProperties": true,
+              "required": [
+                "site_id",
+                "coupon_code",
+                "reward_kind",
+                "reward_value",
+                "label"
+              ],
+              "properties": {
+                "site_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "CONTRATO-v1 §6 site id: the store where the code's coupon exists."
+                },
+                "order_id": {
+                  "type": "string",
+                  "maxLength": 0,
+                  "description": "Always empty: the code belongs to no order."
+                },
+                "stamps": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "Always 0: issuing the code counts no stamps."
+                },
+                "stamps_goal": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "Always 0: the code has no card goal."
+                },
+                "reward_kind": {
+                  "type": "string",
+                  "enum": [
+                    "percent"
+                  ],
+                  "description": "The newcomer's discount is always a percent (the tenant's referral rule)."
+                },
+                "reward_value": {
+                  "type": "string",
+                  "pattern": "^[0-9]+(\\.[0-9]+)?$",
+                  "description": "Decimal text (D17.3): the newcomer's percent on their first purchase, as the coupon was created."
+                },
+                "coupon_code": {
+                  "type": "string",
+                  "pattern": "^[A-Z0-9]{4,32}$",
+                  "description": "The member's referral code, which is also the exact code of the shared store coupon (uppercase; WooCommerce stores it in lowercase)."
+                },
+                "label": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 40,
+                  "description": "The program's text the member sees (the tenant's referral rule label, e.g. 'Invita a una amiga')."
+                }
+              },
+              "description": "The referral code and the store where its coupon is valid."
+            },
+            "occurred_at": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          "additionalProperties": true
+        }
+      }
+    }
+  ]
+}

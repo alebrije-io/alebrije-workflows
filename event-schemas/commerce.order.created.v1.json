@@ -176,6 +176,16 @@
                 "attribution": {
                   "type": "object",
                   "additionalProperties": true
+                },
+                "coupons": {
+                  "type": "array",
+                  "maxItems": 10,
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64
+                  },
+                  "description": "The coupon codes the order used (WooCommerce coupon_lines), in uppercase, without repeats and at most 10; absent when it used none (CONTRATO-v1 §6, adapter 0.1.38). Outside the fingerprint. rewards pays the referral stamp with them (ADR-186, adenda 2026-12-12: the first coupon that is another member's referral code)."
                 }
               },
               "additionalProperties": true
