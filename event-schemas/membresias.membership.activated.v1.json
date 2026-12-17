@@ -66,7 +66,12 @@
             },
             "origin": {
               "type": "string",
-              "description": "Origen de la membresia."
+              "description": "Origen de la membresia (memberships.origen): venta (la vende el personal), compra_app (el socio la paga con liga, desde la app o desde la pagina del negocio) o migracion (viene de otro sistema). Rewards (alebrije-mod-rewards-go, service/membership_consumer.go) no abona una membresia migrada: el pasado no cuenta."
+            },
+            "canal": {
+              "type": "string",
+              "pattern": "^[a-z_]+$",
+              "description": "Por donde entro la compra que activa la membresia (purchases.canal): app (rutas del socio en la app), sitio (la pagina del negocio, ADR-196) o mostrador (la vende el personal). Se OMITE cuando la membresia no nace de una compra con canal (venta directa, migracion o una compra anterior a la marca, migracion 0016 de membresias). Productor: alebrije-mod-membresias-go (membresias.ArmarActivada). Consumidor: alebrije-mod-rewards-go (service/membership_consumer.go), que con benefits_config.earn_channels decide si la compra suma puntos y monedas; sin canal lo deduce del origin (compra_app = app, venta = mostrador)."
             },
             "kind": {
               "type": "string",
