@@ -17,6 +17,7 @@
     "coins_amount": "300.00",
     "reference_type": "membership_purchase",
     "reference_id": "5e6f7a8b-9c0d-4e1f-8a2b-3c4d5e6f7a8b",
+    "canal": "app",
     "currency": "MXN",
     "method": "card",
     "tenant_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7"

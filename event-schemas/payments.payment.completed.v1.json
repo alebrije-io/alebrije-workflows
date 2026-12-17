@@ -66,7 +66,7 @@
             "reference_type": {
               "type": "string",
               "minLength": 1,
-              "description": "ADR-133 (adenda 2026-11-30): tipo del objeto que paga la liga cobrada (p. ej. membership_purchase, cuyo dueno es membresias). Opcional: payments lo OMITE (nunca null) cuando la liga no tiene referencia; viaja siempre junto con reference_id. Lo lee membresias (alebrije-mod-membresias-go, service/compras/eventos.go, pagoData y referencia) para activar una compra con el primer pago: solo actua si vale membership_purchase; otro tipo no es suyo y lo ignora. Rewards no lo lee (su campo reference sale de una clave distinta, \"reference\"). Catalog tampoco lo lee del evento: resuelve el tipo y el id con una llamada interna a payments por payment_id (PaymentReferenceResolver) y solo actua si es catalog_order o su oferta de pago."
+              "description": "ADR-133 (adenda 2026-11-30): tipo del objeto que paga la liga cobrada (p. ej. membership_purchase, cuyo dueno es membresias). Opcional: payments lo OMITE (nunca null) cuando la liga no tiene referencia; viaja siempre junto con reference_id. Lo lee membresias (alebrije-mod-membresias-go, service/compras/eventos.go, pagoData y referencia) para activar una compra con el primer pago: solo actua si vale membership_purchase; otro tipo no es suyo y lo ignora. Rewards lo lee para las citas pagadas: con reference_type appointment (la liga que crea agenda para una cita o un evento) abona puntos y monedas por lo cobrado con tarjeta (alebrije-mod-rewards-go, ServiceConsumer); otro tipo no es suyo. Su campo reference de campañas sale de una clave distinta, \"reference\". Catalog tampoco lo lee del evento: resuelve el tipo y el id con una llamada interna a payments por payment_id (PaymentReferenceResolver) y solo actua si es catalog_order o su oferta de pago."
             },
             "reference_id": {
               "type": "string",
@@ -83,6 +83,11 @@
               "type": "string",
               "pattern": "^[0-9]+(\\.[0-9]+)?$",
               "description": "Solo en un cobro mixto: parte pagada con monedas, cadena decimal (amount_total = amount + coins_amount). Se OMITE en un cobro solo con tarjeta; viaja siempre junto con amount_total. Hoy ningun consumidor lo lee (membresias, rewards y catalog usan solo amount). Lo emite payments (alebrije-mod-payments-go, service/event_publisher.go, addCoinsToEvent)."
+            },
+            "canal": {
+              "type": "string",
+              "pattern": "^[a-z_]+$",
+              "description": "Por donde se hizo lo que paga la liga, como lo dijo quien la creo: app (la app del cliente), sitio (la pagina del negocio), mostrador (recepcion) o whatsapp (el asistente). Se OMITE (nunca null) cuando la liga no lo trae. Lo pone agenda al crear la liga de una cita o un evento (AlebrijeAgenda.Pagos.canal_de: created_by cliente_app o cliente:<contacto> es app, sitio es sitio, booking_source whatsapp es whatsapp y manual es mostrador) y payments lo guarda en payment_links.canal (migracion 0043). Lo lee rewards para saber si la cita suma (benefits_config.earn_channels). Lo emite payments (alebrije-mod-payments-go, service/event_publisher.go, addCanalToEvent)."
             }
           },
           "dependencies": {

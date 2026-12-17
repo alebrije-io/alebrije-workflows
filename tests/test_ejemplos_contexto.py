@@ -204,7 +204,9 @@ DATA_NO_EMITIDA = (
 # event_publisher.go:229-242 (camino sin tx) arman payment_id, link_id, tenant_id,
 # contact_phone, amount, currency, method; contact_id si hay contacto (:106-108 / :238-240);
 # reference_type y reference_id via addReferenceToEvent (event_publisher.go:422-428);
-# amount_total y coins_amount via addCoinsToEvent (event_publisher.go:411-418).
+# amount_total y coins_amount via addCoinsToEvent (event_publisher.go:411-418); canal via
+# addCanalToEvent (event_publisher.go:435, llamado en outbox_publisher.go:111 y
+# event_publisher.go:243; payments 8b9b935, Mottain §2) cuando la liga lo trae.
 DATA_COMPLETED_EMITIDA = frozenset(
     {
         "payment_id",
@@ -219,6 +221,7 @@ DATA_COMPLETED_EMITIDA = frozenset(
         "reference_id",
         "amount_total",
         "coins_amount",
+        "canal",
     }
 )
 # Lista blanca del data de las suscripciones: renewal_worker.go:458-467
