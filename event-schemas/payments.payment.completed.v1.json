@@ -88,6 +88,21 @@
               "type": "string",
               "pattern": "^[a-z_]+$",
               "description": "Por donde se hizo lo que paga la liga, como lo dijo quien la creo: app (la app del cliente), sitio (la pagina del negocio), mostrador (recepcion) o whatsapp (el asistente). Se OMITE (nunca null) cuando la liga no lo trae. Lo pone agenda al crear la liga de una cita o un evento (AlebrijeAgenda.Pagos.canal_de: created_by cliente_app o cliente:<contacto> es app, sitio es sitio, booking_source whatsapp es whatsapp y manual es mostrador) y payments lo guarda en payment_links.canal (migracion 0043). Lo lee rewards para saber si la cita suma (benefits_config.earn_channels). Lo emite payments (alebrije-mod-payments-go, service/event_publisher.go, addCanalToEvent)."
+            },
+            "attributed_context_id": {
+              "type": ["string", "null"],
+              "format": "uuid",
+              "description": "ADR-198 (sucursal K0 de los cobros): la sucursal atribuida de la liga, payment_links.attributed_context_id (columna generada de la migracion 0030: atencion, luego caso, luego origen). Viaja SIEMPRE que el pago sale de una liga (con un uuid o null: sin dato se dice, ADR-198 D2.4, nunca una sucursal inventada); sin liga se OMITE. Es lo que la liga ya guarda, sin recalcular la regla K0. Lo lee crm-go para colgar el pago de su libro con su sucursal, atribuida > atencion > origen (alebrije-mod-crm-go, internal/service/episode_marks.go, SucursalDelEvento). Lo emite payments (alebrije-mod-payments-go, service/sucursal_del_evento.go, addSucursalToEvent, llamado en event_publisher.go y outbox_publisher.go)."
+            },
+            "branch_context_id": {
+              "type": ["string", "null"],
+              "format": "uuid",
+              "description": "ADR-198: la sucursal de ATENCION de la liga, payment_links.branch_context_id (migracion 0027: donde se atendio, p. ej. la orden de Toronja que la respalda). Viaja SIEMPRE que el pago sale de una liga (con un uuid o null: sin dato se dice, ADR-198 D2.4, nunca una sucursal inventada); sin liga se OMITE. Es lo que la liga ya guarda, sin recalcular la regla K0. Lo lee crm-go para colgar el pago de su libro con su sucursal, atribuida > atencion > origen (alebrije-mod-crm-go, internal/service/episode_marks.go, SucursalDelEvento). Lo emite payments (alebrije-mod-payments-go, service/sucursal_del_evento.go, addSucursalToEvent, llamado en event_publisher.go y outbox_publisher.go)."
+            },
+            "sold_context_id": {
+              "type": ["string", "null"],
+              "format": "uuid",
+              "description": "ADR-198: el ORIGEN de la liga, donde se vendio (payment_links.context_id). En este evento se llama sold_context_id y NUNCA context_id (decision de main del 12-18): rewards lee data.context_id de este evento y con el cambiaria el multiplicador por contexto, el filtro de campanas y el contexto del abono (alebrije-mod-rewards-go, internal/service/events_consumer.go). Viaja SIEMPRE que el pago sale de una liga (con un uuid o null: sin dato se dice, ADR-198 D2.4, nunca una sucursal inventada); sin liga se OMITE. Es lo que la liga ya guarda, sin recalcular la regla K0. Lo lee crm-go para colgar el pago de su libro con su sucursal, atribuida > atencion > origen (alebrije-mod-crm-go, internal/service/episode_marks.go, SucursalDelEvento). Lo emite payments (alebrije-mod-payments-go, service/sucursal_del_evento.go, addSucursalToEvent, llamado en event_publisher.go y outbox_publisher.go)."
             }
           },
           "dependencies": {

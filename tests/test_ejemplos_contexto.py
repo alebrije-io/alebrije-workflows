@@ -206,7 +206,10 @@ DATA_NO_EMITIDA = (
 # reference_type y reference_id via addReferenceToEvent (event_publisher.go:422-428);
 # amount_total y coins_amount via addCoinsToEvent (event_publisher.go:411-418); canal via
 # addCanalToEvent (event_publisher.go:435, llamado en outbox_publisher.go:111 y
-# event_publisher.go:243; payments 8b9b935, Mottain §2) cuando la liga lo trae.
+# event_publisher.go:243; payments 8b9b935, Mottain §2) cuando la liga lo trae;
+# attributed_context_id, branch_context_id y sold_context_id via addSucursalToEvent
+# (sucursal_del_evento.go, llamado en outbox_publisher.go:113 y event_publisher.go:245;
+# ADR-198, payments 0.1.217), uuid o null, siempre que el pago sale de una liga.
 DATA_COMPLETED_EMITIDA = frozenset(
     {
         "payment_id",
@@ -222,6 +225,9 @@ DATA_COMPLETED_EMITIDA = frozenset(
         "amount_total",
         "coins_amount",
         "canal",
+        "attributed_context_id",
+        "branch_context_id",
+        "sold_context_id",
     }
 )
 # Lista blanca del data de las suscripciones: renewal_worker.go:458-467

@@ -20,6 +20,9 @@
     "canal": "app",
     "currency": "MXN",
     "method": "card",
-    "tenant_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+    "tenant_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+    "attributed_context_id": "4b8e2f6a-1c3d-4e5f-9a7b-2c1d0e9f8a7b",
+    "branch_context_id": "4b8e2f6a-1c3d-4e5f-9a7b-2c1d0e9f8a7b",
+    "sold_context_id": null
   }
 }
