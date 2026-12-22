@@ -1,0 +1,61 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://alebrije.io/schemas/agenda.group_visit.scheduled.v1.json",
+  "title": "agenda.group_visit.scheduled v1",
+  "description": "El equipo fijó (o cambió) la fecha de la visita de un grupo (ADR-201 K18, confirmar_fecha/3): se avisa a cada integrante. Sale otra vez solo si cambia la fecha o el horario. Payload PLANO (no usa el sobre con data): así publica agenda-ex en events:agenda.",
+  "type": "object",
+  "required": [
+    "event_type",
+    "tenant_id",
+    "group_id",
+    "visit_date",
+    "window_text",
+    "area_text",
+    "members"
+  ],
+  "properties": {
+    "event_type": {
+      "const": "agenda.group_visit.scheduled",
+      "description": "Lo pone EventosDeDominio.emitir/4."
+    },
+    "tenant_id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Negocio dueño del evento (ADR-25)."
+    },
+    "group_id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "El grupo."
+    },
+    "visit_date": {
+      "type": "string",
+      "format": "date",
+      "description": "Día de la visita, en la zona del negocio."
+    },
+    "window_text": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Horario, como lo escribió el equipo."
+    },
+    "area_text": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "La zona."
+    },
+    "members": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "pattern": "^\\+?[0-9]{10,15}$"
+      },
+      "description": "Teléfonos de los integrantes, en el orden en que se unieron."
+    }
+  },
+  "additionalProperties": true
+}

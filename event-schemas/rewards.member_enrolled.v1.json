@@ -1,0 +1,99 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://alebrije.io/schemas/rewards.member_enrolled.v1.json",
+  "title": "rewards.member_enrolled v1",
+  "description": "Una persona se dio de alta en el club del negocio por su voluntad (la compra no inscribe). La publica alebrije-mod-rewards-go por su outbox, en la misma transacción que el alta (ADR-201 K3, internal/service/club.go emitMemberEnrolled), en events:rewards. Una sola vez por socio: volver a pedir el alta no la repite.",
+  "allOf": [
+    {
+      "$ref": "https://alebrije.io/schemas/envelope.v1.json"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "event_type": {
+          "const": "rewards.member_enrolled"
+        },
+        "data": {
+          "type": "object",
+          "required": [
+            "event_type",
+            "tenant_id",
+            "member_id",
+            "contact_id",
+            "phone",
+            "canal",
+            "codigo",
+            "context_id",
+            "evento_id",
+            "occurred_at"
+          ],
+          "properties": {
+            "event_type": {
+              "const": "rewards.member_enrolled"
+            },
+            "tenant_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Negocio; el mismo del sobre."
+            },
+            "member_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Socio que nació con el alta."
+            },
+            "contact_id": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "uuid",
+              "description": "Contacto del CRM; null si el alta llegó antes de ligarlo."
+            },
+            "phone": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^\\+?[0-9]{7,15}$",
+              "description": "Teléfono canónico del socio (ADR-142)."
+            },
+            "canal": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]{1,19}$",
+              "description": "Por dónde se dio de alta: whatsapp, mostrador, app, bolsa…"
+            },
+            "codigo": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "Código de alta con el que llegó (el de un cartel, una bolsa o un evento); null sin código."
+            },
+            "context_id": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "uuid",
+              "description": "Sucursal del código; null si no tiene."
+            },
+            "evento_id": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "uuid",
+              "description": "Evento del código; null si no tiene."
+            },
+            "occurred_at": {
+              "type": "string",
+              "format": "date-time",
+              "description": "Cuándo se dio de alta."
+            }
+          },
+          "additionalProperties": true
+        }
+      }
+    }
+  ]
+}

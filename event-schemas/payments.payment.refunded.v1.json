@@ -78,7 +78,7 @@
             "reference_type": {
               "type": "string",
               "minLength": 1,
-              "description": "ADR-133: tipo del objeto que pago la liga (link.EffectiveReference()); siempre viene en este evento porque solo se emite sobre compras de membresia."
+              "description": "ADR-133: tipo del objeto que pagó la liga (link.EffectiveReference()); siempre viene. Solo se emite sobre una compra de membresía (membership_purchase), una recarga del monedero (wallet_topup) o un regalo (gift_purchase) (ADR-201 K5 y K6)."
             },
             "reference_id": {
               "type": "string",
@@ -94,6 +94,20 @@
               "format": "uuid",
               "description": "Contacto de la liga. Opcional: el productor solo lo agrega si link.ContactID no es nulo; se OMITE, y se acepta null por tolerancia.",
               "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+            },
+            "amount": {
+              "type": "string",
+              "pattern": "^[0-9]+(\\.[0-9]+)?$",
+              "description": "Lo que devolvió ESTE reembolso, igual que refund_amount. Solo en wallet_topup y gift_purchase; se OMITE en lo demás."
+            },
+            "contact_phone": {
+              "type": "string",
+              "description": "Teléfono de la liga. Solo en wallet_topup y gift_purchase (ADR-201 K5 y K6), donde el monedero identifica a la persona por él; se OMITE en lo demás."
+            },
+            "canal": {
+              "type": "string",
+              "pattern": "^[a-z_]+$",
+              "description": "Por dónde se hizo lo que pagó la liga, si lo trae. Solo en wallet_topup y gift_purchase; se OMITE en lo demás."
             }
           },
           "additionalProperties": true

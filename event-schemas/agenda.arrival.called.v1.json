@@ -1,0 +1,52 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://alebrije.io/schemas/agenda.arrival.called.v1.json",
+  "title": "agenda.arrival.called v1",
+  "description": "El equipo llama a quien espera su turno (ADR-201 K19, fila_de_llegada.ex llamar/3): notificaciones le avisa por WhatsApp. Una sola vez por llegada. Payload PLANO (no usa el sobre con data): así publica agenda-ex en events:agenda.",
+  "type": "object",
+  "required": [
+    "event_type",
+    "tenant_id",
+    "arrival_id",
+    "phone",
+    "name",
+    "context_id"
+  ],
+  "properties": {
+    "event_type": {
+      "const": "agenda.arrival.called",
+      "description": "Lo pone EventosDeDominio.emitir/4."
+    },
+    "tenant_id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Negocio dueño del evento (ADR-25)."
+    },
+    "arrival_id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "La llegada que se llama."
+    },
+    "phone": {
+      "type": "string",
+      "pattern": "^\\+?[0-9]{10,15}$",
+      "description": "Teléfono de quien espera."
+    },
+    "name": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Nombre que dio al llegar; null si no lo dio."
+    },
+    "context_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "uuid",
+      "description": "Sucursal donde espera; null si no se sabe."
+    }
+  },
+  "additionalProperties": true
+}

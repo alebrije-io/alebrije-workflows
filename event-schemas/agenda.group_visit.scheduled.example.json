@@ -1,0 +1,12 @@
+{
+  "event_type": "agenda.group_visit.scheduled",
+  "tenant_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+  "group_id": "b4eac201-9f3c-4b88-8056-7d1e3f405b6c",
+  "visit_date": "2027-01-10",
+  "window_text": "de 8 a 11 de la mañana",
+  "area_text": "Colonia de prueba",
+  "members": [
+    "525555550101",
+    "525555550102"
+  ]
+}

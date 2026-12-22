@@ -1,0 +1,22 @@
+{
+  "event_id": "0197a3c2-6c2f-7e51-8a32-4d5e6f7a8b9c",
+  "event_type": "rewards.member_enrolled",
+  "event_version": "1.0",
+  "tenant_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+  "timestamp": "2026-12-22T16:00:03Z",
+  "producer": {
+    "service": "alebrije-mod-rewards-go"
+  },
+  "data": {
+    "event_type": "rewards.member_enrolled",
+    "tenant_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+    "member_id": "5e6f7a8b-9c0d-4e1f-8a2b-3c4d5e6f7a8b",
+    "contact_id": null,
+    "phone": "+525555550101",
+    "canal": "bolsa",
+    "codigo": "BOLSA1",
+    "context_id": "90a979d0-033f-4a3b-b460-42f467b1be97",
+    "evento_id": null,
+    "occurred_at": "2026-12-22T16:00:02Z"
+  }
+}

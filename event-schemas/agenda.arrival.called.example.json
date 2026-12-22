@@ -1,0 +1,8 @@
+{
+  "event_type": "agenda.arrival.called",
+  "tenant_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+  "arrival_id": "a3d9c1f0-8e2b-4a77-bf45-6c0d2e3f4a5b",
+  "phone": "525555550101",
+  "name": "Persona de prueba",
+  "context_id": "90a979d0-033f-4a3b-b460-42f467b1be97"
+}

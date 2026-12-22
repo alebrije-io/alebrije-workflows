@@ -1,0 +1,174 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://alebrije.io/schemas/catalog.purchase_recorded.v1.json",
+  "title": "catalog.purchase_recorded v1",
+  "description": "Una compra de una persona, venga de un sistema de sucursal (branch:<folio>) o de una orden de Alebrije pagada (order:<uuid>). La publica alebrije-mod-catalog-go por su outbox, en la misma transacción que el cambio (ADR-201 K1, internal/repo/purchase_events_repo.go), en el stream catalog.purchase_recorded, solo en los negocios que encendieron el evento. Una corrección o una cancelación es OTRA revisión de la misma purchase_key: el consumidor guarda la última revisión que vio y descarta una menor o igual. Solo compras de una persona con teléfono (LEY DE ADMISIÓN).",
+  "allOf": [
+    {
+      "$ref": "https://alebrije.io/schemas/envelope.v1.json"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "event_type": {
+          "const": "catalog.purchase_recorded"
+        },
+        "data": {
+          "type": "object",
+          "required": [
+            "purchase_key",
+            "source",
+            "status",
+            "revision",
+            "contact_phone",
+            "contact_id",
+            "context_id",
+            "occurred_at",
+            "currency",
+            "total_cents",
+            "lines",
+            "channel",
+            "evento_id",
+            "origin_system"
+          ],
+          "properties": {
+            "purchase_key": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "^(branch|order):.+",
+              "description": "La llave de la compra: branch:<folio> u order:<uuid>. No cambia entre revisiones."
+            },
+            "source": {
+              "type": "string",
+              "enum": [
+                "branch",
+                "order"
+              ],
+              "description": "branch = un folio de un sistema de sucursal; order = una orden de Alebrije."
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "recorded",
+                "cancelled"
+              ],
+              "description": "cancelled revierte todo lo que esa compra dio."
+            },
+            "revision": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "Sube con cada estado distinto de la compra."
+            },
+            "contact_phone": {
+              "type": "string",
+              "pattern": "^\\+[0-9]{6,15}$",
+              "description": "Teléfono de quien compró: «+» y sus dígitos (ADR-142)."
+            },
+            "contact_id": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "uuid",
+              "description": "Contacto del CRM si la compra lo trae; null en los folios de sucursal."
+            },
+            "context_id": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "uuid",
+              "description": "Sucursal de la compra; null = quien la mandó no lo dijo."
+            },
+            "occurred_at": {
+              "type": "string",
+              "format": "date-time",
+              "description": "Cuándo se compró (para una orden, cuándo se pagó)."
+            },
+            "currency": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[A-Z]{3}$",
+              "description": "Moneda ISO 4217 del total; null = sin dato."
+            },
+            "total_cents": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0,
+              "description": "Lo cobrado en centavos; null = no se conoce."
+            },
+            "lines": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "key",
+                  "item_id",
+                  "quantity",
+                  "price_cents"
+                ],
+                "additionalProperties": true,
+                "properties": {
+                  "key": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "Clave externa del artículo si la tiene y, si no, su sku."
+                  },
+                  "item_id": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "format": "uuid",
+                    "description": "Artículo del catálogo; null si la clave no está en el catálogo."
+                  },
+                  "quantity": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "description": "Unidades del renglón."
+                  },
+                  "price_cents": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "minimum": 0,
+                    "description": "Precio de UNA unidad en centavos. null = quien mandó la compra no lo dijo; nunca un 0 inventado."
+                  }
+                }
+              },
+              "description": "Los renglones de la compra; puede venir vacío."
+            },
+            "channel": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "Canal: mostrador para un folio de sucursal; el de la orden cuando lo trae."
+            },
+            "evento_id": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "uuid",
+              "description": "Evento o stand donde se vendió; null si no fue en uno."
+            },
+            "origin_system": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "El sistema que mandó el folio; null en una orden de Alebrije."
+            }
+          },
+          "additionalProperties": true
+        }
+      }
+    }
+  ]
+}
