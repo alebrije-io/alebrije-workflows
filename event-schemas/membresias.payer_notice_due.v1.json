@@ -1,0 +1,59 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://alebrije.io/schemas/membresias.payer_notice_due.v1.json",
+  "title": "membresias.payer_notice_due v1",
+  "description": "Quien paga el plan de otra persona debe saber que esa persona fue (ADR-201 K13). Lo publica alebrije-mod-membresias-go por su outbox (internal/service/planextras/avisos.go), solo si la persona dio permiso. Una sola vez por visita. Dice que fue, nunca a qué ni con qué resultado. Notificaciones le escribe a quien paga, y solo con un flujo activo del negocio.",
+  "allOf": [
+    {
+      "$ref": "https://alebrije.io/schemas/envelope.v1.json"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "event_type": {
+          "const": "membresias.payer_notice_due"
+        },
+        "data": {
+          "type": "object",
+          "required": [
+            "membership_id",
+            "payer_phone",
+            "beneficiary_name",
+            "kind",
+            "occurred_at"
+          ],
+          "properties": {
+            "membership_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "El plan."
+            },
+            "payer_phone": {
+              "type": "string",
+              "pattern": "^\\+?[0-9]{10,15}$",
+              "description": "Teléfono de quien paga, a quien se le avisa (ley de admisión)."
+            },
+            "beneficiary_name": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Nombre de quien usa el plan."
+            },
+            "kind": {
+              "type": "string",
+              "enum": [
+                "visita"
+              ],
+              "description": "Qué pasó."
+            },
+            "occurred_at": {
+              "type": "string",
+              "format": "date-time",
+              "description": "Cuándo fue."
+            }
+          },
+          "additionalProperties": true
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "event_id": "0197a3c2-7d3e-7e51-8a32-4d5e6f7a8b9c",
+  "event_type": "rewards.gift_ready",
+  "event_version": "1.0",
+  "tenant_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+  "timestamp": "2026-12-22T16:00:03Z",
+  "producer": {
+    "service": "alebrije-mod-rewards-go"
+  },
+  "data": {
+    "event_type": "rewards.gift_ready",
+    "tenant_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+    "gift_id": "5e6f7a8b-9c0d-4e1f-8a2b-3c4d5e6f7a8c",
+    "buyer_phone": "525555550101",
+    "code": "7KQ2M9XTB4HD",
+    "title": "Café de temporada",
+    "share_text": "Te regalaron: Café de temporada. Tu código es 7KQ2-M9XT-B4HD.",
+    "occurred_at": "2026-12-22T16:00:02Z"
+  }
+}

@@ -1,0 +1,74 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://alebrije.io/schemas/rewards.gift_ready.v1.json",
+  "title": "rewards.gift_ready v1",
+  "description": "Un regalo quedó pagado y listo para entregarse (ADR-201 K6). Lo publica alebrije-mod-rewards-go por su outbox, en la misma transacción que lo deja vigente (internal/service/regalos.go emitGiftReady), en events:rewards. Una sola vez por regalo. Notificaciones le escribe a quien lo compró, y solo con un flujo activo del negocio.",
+  "allOf": [
+    {
+      "$ref": "https://alebrije.io/schemas/envelope.v1.json"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "event_type": {
+          "const": "rewards.gift_ready"
+        },
+        "data": {
+          "type": "object",
+          "required": [
+            "event_type",
+            "tenant_id",
+            "gift_id",
+            "buyer_phone",
+            "code",
+            "title",
+            "share_text",
+            "occurred_at"
+          ],
+          "properties": {
+            "event_type": {
+              "const": "rewards.gift_ready",
+              "description": "El mismo del sobre."
+            },
+            "tenant_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Negocio; el mismo del sobre."
+            },
+            "gift_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "El regalo; el aviso sale una vez por él."
+            },
+            "buyer_phone": {
+              "type": "string",
+              "pattern": "^\\+?[0-9]{10,15}$",
+              "description": "Teléfono de quien compró, a quien se le avisa (ley de admisión)."
+            },
+            "code": {
+              "type": "string",
+              "pattern": "^[0-9A-Z]{12}$",
+              "description": "Código con el que se reclama, 12 símbolos sin guiones. Es dinero: no va a logs ni a trazas."
+            },
+            "title": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Qué se regala, como lo lee la gente."
+            },
+            "share_text": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Texto listo para reenviar a quien recibe el regalo."
+            },
+            "occurred_at": {
+              "type": "string",
+              "format": "date-time",
+              "description": "Cuándo quedó listo."
+            }
+          },
+          "additionalProperties": true
+        }
+      }
+    }
+  ]
+}

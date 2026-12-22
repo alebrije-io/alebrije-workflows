@@ -1,0 +1,68 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://alebrije.io/schemas/membresias.schedule_due.v1.json",
+  "title": "membresias.schedule_due v1",
+  "description": "A una persona le toca un renglón del calendario de su plan (ADR-201 K14). Lo publica alebrije-mod-membresias-go por su outbox (internal/service/calendario/trabajo.go), una sola vez por renglón y fecha. Notificaciones le escribe a la persona, y solo con un flujo activo del negocio.",
+  "allOf": [
+    {
+      "$ref": "https://alebrije.io/schemas/envelope.v1.json"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "event_type": {
+          "const": "membresias.schedule_due"
+        },
+        "data": {
+          "type": "object",
+          "required": [
+            "membership_id",
+            "phone",
+            "label",
+            "due_date",
+            "keys",
+            "sujeto"
+          ],
+          "properties": {
+            "membership_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "El plan."
+            },
+            "phone": {
+              "type": "string",
+              "pattern": "^\\+?[0-9]{10,15}$",
+              "description": "Teléfono de la persona (ley de admisión)."
+            },
+            "label": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Qué le toca, como lo lee la gente."
+            },
+            "due_date": {
+              "type": "string",
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+              "description": "El día que le toca, en la zona del negocio."
+            },
+            "keys": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Claves de los estudios, artículos o servicios del renglón; vacío si solo es un recordatorio."
+            },
+            "sujeto": {
+              "type": "string",
+              "description": "De quién es el renglón (ley del sujeto): el resultado de una persona nunca se atribuye a otra.",
+              "enum": [
+                "titular",
+                "dependiente"
+              ]
+            }
+          },
+          "additionalProperties": true
+        }
+      }
+    }
+  ]
+}
