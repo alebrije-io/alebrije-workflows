@@ -1,0 +1,94 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://alebrije.io/schemas/catalog.order_stage_changed.v1.json",
+  "title": "catalog.order_stage_changed v1",
+  "description": "Un pedido para recoger cambió de etapa (ADR-201 K20). Lo publica alebrije-mod-catalog-go por su outbox, en la misma transacción que el cambio (internal/repo/pickup_holds.go), en el stream catalog.order_stage_changed. Solo sale de pedidos para recoger: una orden de otra clase no lo emite. Notificaciones avisa al cliente cuando stage es lista, y solo con un flujo activo del negocio.",
+  "allOf": [
+    {
+      "$ref": "https://alebrije.io/schemas/envelope.v1.json"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "event_type": {
+          "const": "catalog.order_stage_changed"
+        },
+        "data": {
+          "type": "object",
+          "required": [
+            "order_id",
+            "folio",
+            "stage",
+            "phone",
+            "contact_phone",
+            "contact_id",
+            "context_id",
+            "pickup_name",
+            "origin"
+          ],
+          "properties": {
+            "order_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "La orden."
+            },
+            "folio": {
+              "type": "string",
+              "minLength": 1,
+              "description": "El número que se canta en la barra."
+            },
+            "stage": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Etapa a la que entró. El aviso al cliente sale con lista."
+            },
+            "phone": {
+              "type": "string",
+              "pattern": "^\\+?[0-9]{10,15}$",
+              "description": "Teléfono de quien pidió (ley de admisión: sin él no hay pedido)."
+            },
+            "contact_phone": {
+              "type": "string",
+              "pattern": "^\\+?[0-9]{10,15}$",
+              "description": "El mismo que phone, con el nombre que usa el anexo."
+            },
+            "contact_id": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "uuid",
+              "description": "Contacto del CRM; null cuando el pedido entró sin él."
+            },
+            "context_id": {
+              "type": "string",
+              "description": "Sucursal donde se recoge."
+            },
+            "pickup_name": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "A nombre de quién se recoge."
+            },
+            "origin": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "enum": [
+                "mostrador",
+                "whatsapp",
+                "sitio",
+                "app",
+                null
+              ],
+              "description": "Por dónde entró el pedido."
+            }
+          },
+          "additionalProperties": true
+        }
+      }
+    }
+  ]
+}

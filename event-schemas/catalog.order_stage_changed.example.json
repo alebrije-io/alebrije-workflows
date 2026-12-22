@@ -1,0 +1,21 @@
+{
+  "event_id": "0197a3c2-5b1e-7d40-9f21-3c4d5e6f7a9c",
+  "event_type": "catalog.order_stage_changed",
+  "event_version": "1.0",
+  "tenant_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+  "timestamp": "2026-12-22T15:42:07Z",
+  "producer": {
+    "service": "alebrije-mod-catalog-go"
+  },
+  "data": {
+    "order_id": "3f2b1c0d-9e8f-4a7b-8c6d-5e4f3a2b1c0d",
+    "folio": "1042",
+    "stage": "lista",
+    "phone": "+525555550101",
+    "contact_phone": "+525555550101",
+    "contact_id": null,
+    "context_id": "90a979d0-033f-4a3b-b460-42f467b1be97",
+    "pickup_name": "Persona de prueba",
+    "origin": "whatsapp"
+  }
+}
