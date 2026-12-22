@@ -1,0 +1,25 @@
+{
+  "event_id": "018f3a2d-2e3f-7012-c4d5-e6f708192a3b",
+  "event_type": "crm.referral_created",
+  "event_version": "1.0",
+  "tenant_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+  "timestamp": "2026-12-03T17:25:14Z",
+  "producer": {
+    "service": "outbox-poller"
+  },
+  "data": {
+    "referral_id": "5d0b7a52-1a5e-4c0b-9d6e-0f6a3f1c2b10",
+    "referrer_id": "0b7d5c4e-3f2a-4b1c-8d9e-7a6b5c4d3e2f",
+    "referrer_name": "Dra. de Prueba",
+    "patient_phone": "+525555550102",
+    "patient_name": "Paciente de Prueba",
+    "patient_agreed": true,
+    "contact_id": null,
+    "quote_id": "f1e2d3c4-b5a6-4789-8c0d-1e2f3a4b5c6d",
+    "quote_folio": "1842",
+    "quote_total_cents": 35000,
+    "quote_currency": "MXN",
+    "source": "asistente",
+    "created_at": "2026-12-22T15:00:00Z"
+  }
+}

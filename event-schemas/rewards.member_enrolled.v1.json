@@ -29,7 +29,8 @@
           ],
           "properties": {
             "event_type": {
-              "const": "rewards.member_enrolled"
+              "const": "rewards.member_enrolled",
+              "description": "El mismo del sobre."
             },
             "tenant_id": {
               "type": "string",

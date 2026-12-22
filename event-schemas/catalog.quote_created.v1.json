@@ -68,6 +68,7 @@
               "items": { "type": "string", "format": "uuid" },
               "description": "UUIDs of the catalog items in the quoted basket (q.Items[].ItemID) — may be empty in the degenerate case of a zero-item quote, though GenerateQuote's own validation rejects an empty basket before persistence is ever reached in practice."
             },
+            "seguimiento": {"type": "boolean", "description": "ADR-201 K17: false cuando quien cotizó pidió que no se le dé seguimiento (nadie aceptó que se le escriba); cadences-ex no la inscribe. Ausente o true: como siempre."},
             "valid_until": {
               "type": "string",
               "format": "date-time",

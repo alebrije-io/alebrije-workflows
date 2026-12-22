@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://alebrije.io/schemas/agenda.arrival.called.v1.json",
   "title": "agenda.arrival.called v1",
-  "description": "El equipo llama a quien espera su turno (ADR-201 K19, fila_de_llegada.ex llamar/3): notificaciones le avisa por WhatsApp. Una sola vez por llegada. Payload PLANO (no usa el sobre con data): así publica agenda-ex en events:agenda.",
+  "description": "El equipo llama a quien espera su turno (ADR-201 K19, fila_de_llegada.ex llamar/3): notificaciones le avisa por WhatsApp. Una sola vez por llegada. FLAT payload (does NOT use the envelope.v1 data-nested shape): así publica agenda-ex en events:agenda.",
   "type": "object",
   "required": [
     "event_type",

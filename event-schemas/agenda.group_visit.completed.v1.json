@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://alebrije.io/schemas/agenda.group_visit.completed.v1.json",
   "title": "agenda.group_visit.completed v1",
-  "description": "Un grupo de vecinos llegó a su número (ADR-201 K18, visitas_en_grupo.ex): se avisa al equipo para fijarle fecha. Una sola vez por grupo. Payload PLANO (no usa el sobre con data): así publica agenda-ex en events:agenda.",
+  "description": "Un grupo de vecinos llegó a su número (ADR-201 K18, visitas_en_grupo.ex): se avisa al equipo para fijarle fecha. Una sola vez por grupo. FLAT payload (does NOT use the envelope.v1 data-nested shape): así publica agenda-ex en events:agenda.",
   "type": "object",
   "required": [
     "event_type",

@@ -1,0 +1,121 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://alebrije.io/schemas/crm.referral_created.v1.json",
+  "title": "crm.referral_created v1",
+  "description": "Quien refiere mandó a un paciente (ADR-201 K17, permisos_referidores.go CreateReferral). Sale una vez por referencia nueva, en events:crm, y nunca por los webhooks de salida. Notificaciones le escribe al paciente solo si patient_agreed es true y hay cotización; sin permiso, nadie le escribe.",
+  "allOf": [
+    {
+      "$ref": "https://alebrije.io/schemas/envelope.v1.json"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "event_type": {
+          "const": "crm.referral_created"
+        },
+        "data": {
+          "type": "object",
+          "required": [
+            "referral_id",
+            "referrer_id",
+            "referrer_name",
+            "patient_phone",
+            "patient_name",
+            "patient_agreed",
+            "contact_id",
+            "quote_id",
+            "quote_folio",
+            "quote_total_cents",
+            "quote_currency",
+            "source",
+            "created_at"
+          ],
+          "properties": {
+            "referral_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "La referencia; el aviso sale una vez por ella."
+            },
+            "referrer_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Quién refiere (crm.referrers)."
+            },
+            "referrer_name": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Su nombre, leído del CRM y no de la petición."
+            },
+            "patient_phone": {
+              "type": "string",
+              "pattern": "^\\+?[0-9]{10,15}$",
+              "description": "Teléfono del paciente (ley de admisión: sin él no hay referencia)."
+            },
+            "patient_name": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "Nombre que dio quien refiere; null si no lo dio."
+            },
+            "patient_agreed": {
+              "type": "boolean",
+              "description": "El paciente aceptó recibir su cotización por WhatsApp. false: no se le escribe por ningún camino."
+            },
+            "contact_id": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "uuid",
+              "description": "Contacto del paciente si ya existía."
+            },
+            "quote_id": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "uuid",
+              "description": "Su cotización en catálogo."
+            },
+            "quote_folio": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "maxLength": 100,
+              "description": "Folio que se le puede decir."
+            },
+            "quote_total_cents": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0,
+              "description": "Total de su cotización, en centavos."
+            },
+            "quote_currency": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[A-Z]{3}$",
+              "description": "ISO 4217; null sin total."
+            },
+            "source": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Quién la registró (asistente, panel)."
+            },
+            "created_at": {
+              "type": "string",
+              "format": "date-time",
+              "description": "Cuándo se registró la referencia (UTC)."
+            }
+          },
+          "additionalProperties": true
+        }
+      }
+    }
+  ]
+}
