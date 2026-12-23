@@ -140,9 +140,12 @@
                     "description": "Precio de UNA unidad en centavos. null = quien mandó la compra no lo dijo; nunca un 0 inventado."
                   },
                   "plan_units": {
-                    "type": "integer",
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
                     "minimum": 0,
-                    "description": "Unidades del renglón que cubrió el plan de la persona (ADR-201 K39). Solo viene en un pedido para recoger: membresías usa exactamente esas (0 = ninguna). Ausente = lo decide el consumidor con su plan."
+                    "description": "Unidades del renglón que cubrió el plan de la persona (ADR-201 K39). Solo trae número en un pedido para recoger: membresías usa exactamente esas (0 = ninguna). null o ausente = lo decide el consumidor con su plan."
                   }
                 }
               },
@@ -171,9 +174,12 @@
               "description": "El sistema que mandó el folio; null en una orden de Alebrije."
             },
             "discount_cents": {
-              "type": "integer",
+              "type": [
+                "integer",
+                "null"
+              ],
               "minimum": 1,
-              "description": "Lo que la persona pagó de menos contra el precio de lista (ADR-201 K38). Ausente = no hubo o no se sabe. Lo que cubrió su plan no va aquí."
+              "description": "Lo que la persona pagó de menos contra el precio de lista (ADR-201 K38). null o ausente = no hubo o no se sabe. Lo que cubrió su plan no va aquí."
             }
           },
           "additionalProperties": true
