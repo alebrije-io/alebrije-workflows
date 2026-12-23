@@ -66,7 +66,7 @@
             },
             "origin": {
               "type": "string",
-              "description": "Origen de la membresia (memberships.origen): venta (la vende el personal), compra_app (el socio la paga con liga, desde la app o desde la pagina del negocio) o migracion (viene de otro sistema). Rewards (alebrije-mod-rewards-go, service/membership_consumer.go) no abona una membresia migrada: el pasado no cuenta."
+              "description": "Origen de la membresia (memberships.origen): venta (la vende el personal), compra_app (el socio la paga con liga, desde la app o desde la pagina del negocio) migracion (viene de otro sistema) o convenio (la paga la empresa de la persona, ADR-201 K45: sin compra_id y con importe 0). Rewards (alebrije-mod-rewards-go, service/membership_consumer.go) no abona una membresia migrada (el pasado no cuenta) ni la de un convenio (la persona no compro)."
             },
             "canal": {
               "type": "string",
