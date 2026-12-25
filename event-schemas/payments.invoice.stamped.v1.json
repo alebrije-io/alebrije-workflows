@@ -111,6 +111,26 @@
               "type": "string",
               "minLength": 1,
               "description": "Id de aquello."
+            },
+            "payment_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "El pago que abona. Solo en un comprobante de pago (P), igual que los tres que siguen."
+            },
+            "paid_on": {
+              "type": "string",
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+              "description": "Día en que se pagó."
+            },
+            "paid_amount": {
+              "type": "string",
+              "pattern": "^[0-9]{1,12}(\\.[0-9]{1,2})?$",
+              "description": "Lo que ese pago abonó a la factura."
+            },
+            "paid_tax_amount": {
+              "type": "string",
+              "pattern": "^[0-9]{1,12}(\\.[0-9]{1,2})?$",
+              "description": "IVA trasladado que va dentro de ese abono."
             }
           },
           "additionalProperties": false

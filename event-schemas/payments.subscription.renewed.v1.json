@@ -67,6 +67,20 @@
               "type": "string",
               "description": "Moneda ISO 4217 del importe.",
               "pattern": "^[A-Z]{3}$"
+            },
+            "payment_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "El pago con el que se cobro el periodo: el mismo id que llevan payments.refund.completed y payments.dispute.lost si despues se devuelve. Opcional mientras haya emisores viejos (ADR-189)."
+            },
+            "provider": {
+              "type": "string",
+              "description": "Procesador que lo cobro. Opcional (ADR-189)."
+            },
+            "settled_at": {
+              "type": "string",
+              "format": "date-time",
+              "description": "Cuando se cobro. Opcional (ADR-189)."
             }
           },
           "additionalProperties": true,

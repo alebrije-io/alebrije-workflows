@@ -22,6 +22,10 @@
     "context_id": "0a1b2c3d-0000-4000-8000-000000000140",
     "related_invoice_id": "0a1b2c3d-0000-4000-8000-000000000141",
     "origin_type": "cobranza_cargo",
-    "origin_id": "1"
+    "origin_id": "1",
+    "payment_id": "0a1b2c3d-0000-4000-8000-000000000144",
+    "paid_on": "2026-12-25",
+    "paid_amount": "1",
+    "paid_tax_amount": "1"
   }
 }

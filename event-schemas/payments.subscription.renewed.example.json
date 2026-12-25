@@ -17,6 +17,9 @@
     "period_start": "2026-05-18T15:42:07Z",
     "period_end": "2026-06-18T15:42:07Z",
     "next_period_start": "2026-06-18T15:42:07Z",
-    "next_period_end": "2026-07-18T15:42:07Z"
+    "next_period_end": "2026-07-18T15:42:07Z",
+    "payment_id": "0a1b2c3d-0000-4000-8000-000000000201",
+    "provider": "stripe",
+    "settled_at": "2026-06-18T15:42:05Z"
   }
 }
