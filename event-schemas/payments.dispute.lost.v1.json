@@ -1,0 +1,84 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://alebrije.io/schemas/payments.dispute.lost.v1.json",
+  "title": "payments.dispute.lost v1",
+  "description": "El banco le quitó al negocio el importe de un contracargo. Productor: alebrije-mod-payments-go, por su outbox y en la misma transacción que el cambio (ADR-189, anexo de contratos). Solo ids, códigos, importes y fechas.",
+  "allOf": [
+    {
+      "$ref": "https://alebrije.io/schemas/envelope.v1.json"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "event_type": {
+          "const": "payments.dispute.lost"
+        },
+        "data": {
+          "type": "object",
+          "required": [
+            "dispute_id",
+            "payment_id",
+            "amount",
+            "currency",
+            "provider",
+            "method",
+            "lost_at"
+          ],
+          "properties": {
+            "dispute_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Contracargo."
+            },
+            "payment_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Pago original."
+            },
+            "amount": {
+              "type": "string",
+              "pattern": "^[0-9]{1,12}(\\.[0-9]{1,2})?$",
+              "description": "Importe."
+            },
+            "currency": {
+              "type": "string",
+              "pattern": "^[A-Z]{3}$",
+              "description": "ISO 4217."
+            },
+            "provider": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Procesador."
+            },
+            "method": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Forma de pago del original (card, spei, oxxo…)."
+            },
+            "lost_at": {
+              "type": "string",
+              "format": "date-time",
+              "description": "Cuándo."
+            },
+            "reference_type": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Tipo de lo que pagaba la liga, si lo tiene."
+            },
+            "reference_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Id de lo que pagaba la liga, si lo tiene."
+            },
+            "attributed_context_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Sucursal a la que cuenta el pago, si se sabe."
+            }
+          },
+          "additionalProperties": false
+        }
+      }
+    }
+  ]
+}

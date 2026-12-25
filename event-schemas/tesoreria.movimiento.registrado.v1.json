@@ -1,0 +1,120 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://alebrije.io/schemas/tesoreria.movimiento.registrado.v1.json",
+  "title": "tesoreria.movimiento.registrado v1",
+  "description": "Un movimiento del libro del dinero, completo: suma cero y no cambia nunca. Productor: alebrije-mod-tesoreria-go, por su outbox y en la misma transacción que el cambio (ADR-189, anexo de contratos). Solo ids, códigos, importes y fechas.",
+  "allOf": [
+    {
+      "$ref": "https://alebrije.io/schemas/envelope.v1.json"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "event_type": {
+          "const": "tesoreria.movimiento.registrado"
+        },
+        "data": {
+          "type": "object",
+          "required": [
+            "movimiento_id",
+            "fecha",
+            "ocurrido_at",
+            "origen",
+            "origen_id",
+            "moneda",
+            "renglones"
+          ],
+          "properties": {
+            "movimiento_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Movimiento."
+            },
+            "fecha": {
+              "type": "string",
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+              "description": "Día en la zona del negocio."
+            },
+            "ocurrido_at": {
+              "type": "string",
+              "format": "date-time",
+              "description": "Cuándo."
+            },
+            "origen": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Qué lo originó (gasto, pago_de_gasto, entrada, traspaso, corte…)."
+            },
+            "origen_id": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Id de lo que lo originó."
+            },
+            "moneda": {
+              "type": "string",
+              "pattern": "^[A-Z]{3}$",
+              "description": "ISO 4217."
+            },
+            "renglones": {
+              "type": "array",
+              "minItems": 2,
+              "description": "Sus renglones; positivo es cargo.",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "renglon_id",
+                  "cuenta_id",
+                  "tipo",
+                  "centavos"
+                ],
+                "properties": {
+                  "renglon_id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "description": "Renglón."
+                  },
+                  "cuenta_id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "description": "Cuenta de Tesorería."
+                  },
+                  "tipo": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "Tipo de la cuenta."
+                  },
+                  "clave": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "Clave, si es una cuenta de sistema."
+                  },
+                  "centavos": {
+                    "type": "integer",
+                    "description": "Importe con signo."
+                  }
+                }
+              }
+            },
+            "context_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Sucursal. Se omite si es de toda la empresa."
+            },
+            "reversa_de": {
+              "type": "string",
+              "format": "uuid",
+              "description": "El movimiento que este revierte."
+            },
+            "iva_centavos": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "La parte de IVA de un pago, para pasarla de pendiente a pagada."
+            }
+          },
+          "additionalProperties": false
+        }
+      }
+    }
+  ]
+}

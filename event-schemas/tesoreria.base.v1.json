@@ -1,0 +1,20 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://alebrije.io/schemas/tesoreria.base.v1.json",
+  "title": "tesoreria base schema v1",
+  "description": "Base de los eventos de tesoreria (ADR-189). Productor: alebrije-mod-tesoreria-go. Solo ids, códigos, importes y fechas: nunca nombres, correos, teléfonos ni conceptos libres.",
+  "allOf": [
+    {
+      "$ref": "https://alebrije.io/schemas/envelope.v1.json"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "data": {
+          "type": "object",
+          "additionalProperties": true
+        }
+      }
+    }
+  ]
+}

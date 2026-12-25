@@ -1,0 +1,60 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://alebrije.io/schemas/conciliacion.movimiento.conciliado.v1.json",
+  "title": "conciliacion.movimiento.conciliado v1",
+  "description": "Se empató, o se deshizo el empate, de unos renglones del libro con el banco. Productor: alebrije-mod-conciliacion-go, por su outbox y en la misma transacción que el cambio (ADR-189, anexo de contratos). Solo ids, códigos, importes y fechas.",
+  "allOf": [
+    {
+      "$ref": "https://alebrije.io/schemas/envelope.v1.json"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "event_type": {
+          "const": "conciliacion.movimiento.conciliado"
+        },
+        "data": {
+          "type": "object",
+          "required": [
+            "empate_id",
+            "version",
+            "conciliado",
+            "renglones",
+            "conciliado_at"
+          ],
+          "properties": {
+            "empate_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Empate."
+            },
+            "version": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "Versión. Un evento con una versión menor a la ya aplicada se ignora."
+            },
+            "conciliado": {
+              "type": "boolean",
+              "description": "Falso si se deshizo."
+            },
+            "renglones": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "description": "Renglones de Tesorería."
+            },
+            "conciliado_at": {
+              "type": "string",
+              "format": "date-time",
+              "description": "Cuándo."
+            }
+          },
+          "additionalProperties": false
+        }
+      }
+    }
+  ]
+}

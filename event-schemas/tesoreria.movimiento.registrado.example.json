@@ -1,0 +1,37 @@
+{
+  "event_id": "0193f0a0-0189-7a4b-9c2d-000000000000",
+  "event_type": "tesoreria.movimiento.registrado",
+  "event_version": "1.0",
+  "tenant_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+  "timestamp": "2026-12-25T18:30:00Z",
+  "producer": {
+    "service": "outbox-poller"
+  },
+  "data": {
+    "movimiento_id": "0a1b2c3d-0000-4000-8000-000000000001",
+    "fecha": "2026-12-25",
+    "ocurrido_at": "2026-12-25T18:30:00Z",
+    "origen": "gasto",
+    "origen_id": "1",
+    "moneda": "MXN",
+    "renglones": [
+      {
+        "renglon_id": "0a1b2c3d-0000-4000-8000-000000000008",
+        "cuenta_id": "0a1b2c3d-0000-4000-8000-000000000009",
+        "tipo": "banco",
+        "clave": "por_pagar",
+        "centavos": 10000
+      },
+      {
+        "renglon_id": "0a1b2c3d-0000-4000-8000-000000000013",
+        "cuenta_id": "0a1b2c3d-0000-4000-8000-000000000014",
+        "tipo": "banco",
+        "clave": "por_pagar",
+        "centavos": -10000
+      }
+    ],
+    "context_id": "0a1b2c3d-0000-4000-8000-000000000018",
+    "reversa_de": "0a1b2c3d-0000-4000-8000-000000000019",
+    "iva_centavos": 100
+  }
+}

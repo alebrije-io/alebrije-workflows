@@ -1,0 +1,75 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://alebrije.io/schemas/payments.settlement.paid.v1.json",
+  "title": "payments.settlement.paid v1",
+  "description": "El procesador depositó lo cobrado, ya sin su comisión. Productor: alebrije-mod-payments-go, por su outbox y en la misma transacción que el cambio (ADR-189, anexo de contratos). Solo ids, códigos, importes y fechas.",
+  "allOf": [
+    {
+      "$ref": "https://alebrije.io/schemas/envelope.v1.json"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "event_type": {
+          "const": "payments.settlement.paid"
+        },
+        "data": {
+          "type": "object",
+          "required": [
+            "settlement_id",
+            "provider",
+            "gross_amount",
+            "fee_amount",
+            "fee_tax_amount",
+            "net_amount",
+            "currency",
+            "settled_at"
+          ],
+          "properties": {
+            "settlement_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Liquidación."
+            },
+            "provider": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Procesador."
+            },
+            "gross_amount": {
+              "type": "string",
+              "pattern": "^[0-9]{1,12}(\\.[0-9]{1,2})?$",
+              "description": "Lo cobrado."
+            },
+            "fee_amount": {
+              "type": "string",
+              "pattern": "^[0-9]{1,12}(\\.[0-9]{1,2})?$",
+              "description": "Comisión sin IVA."
+            },
+            "fee_tax_amount": {
+              "type": "string",
+              "pattern": "^[0-9]{1,12}(\\.[0-9]{1,2})?$",
+              "description": "IVA de la comisión."
+            },
+            "net_amount": {
+              "type": "string",
+              "pattern": "^[0-9]{1,12}(\\.[0-9]{1,2})?$",
+              "description": "Lo depositado."
+            },
+            "currency": {
+              "type": "string",
+              "pattern": "^[A-Z]{3}$",
+              "description": "ISO 4217."
+            },
+            "settled_at": {
+              "type": "string",
+              "format": "date-time",
+              "description": "Cuándo."
+            }
+          },
+          "additionalProperties": false
+        }
+      }
+    }
+  ]
+}

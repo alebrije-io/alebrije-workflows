@@ -1,0 +1,27 @@
+{
+  "event_id": "0193f0a0-0189-7a4b-9c2d-000000000015",
+  "event_type": "payments.invoice.stamped",
+  "event_version": "1.0",
+  "tenant_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+  "timestamp": "2026-12-25T18:30:00Z",
+  "producer": {
+    "service": "outbox-poller"
+  },
+  "data": {
+    "invoice_id": "0a1b2c3d-0000-4000-8000-000000000129",
+    "cfdi_uuid": "0a1b2c3d-0000-4000-8000-000000000130",
+    "kind": "I",
+    "total": "1",
+    "currency": "MXN",
+    "method": "PUE",
+    "subtotal": "1",
+    "tax_amount": "1",
+    "withheld_amount": "1",
+    "stamped_at": "2026-12-25T18:30:00Z",
+    "issued_on": "2026-12-25",
+    "context_id": "0a1b2c3d-0000-4000-8000-000000000140",
+    "related_invoice_id": "0a1b2c3d-0000-4000-8000-000000000141",
+    "origin_type": "cobranza_cargo",
+    "origin_id": "1"
+  }
+}

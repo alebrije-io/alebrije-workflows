@@ -1,0 +1,23 @@
+{
+  "event_id": "0193f0a0-0189-7a4b-9c2d-000000000005",
+  "event_type": "cobranza.recibo.registrado",
+  "event_version": "1.0",
+  "tenant_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+  "timestamp": "2026-12-25T18:30:00Z",
+  "producer": {
+    "service": "outbox-poller"
+  },
+  "data": {
+    "recibo_id": "0a1b2c3d-0000-4000-8000-000000000049",
+    "version": 100,
+    "empresa_id": "0a1b2c3d-0000-4000-8000-000000000051",
+    "centavos": 100,
+    "moneda": "MXN",
+    "forma_de_pago": "03",
+    "recibido_el": "2026-12-25",
+    "recibido_at": "2026-12-25T18:30:00Z",
+    "en_linea": true,
+    "context_id": "0a1b2c3d-0000-4000-8000-000000000058",
+    "cuenta_id": "0a1b2c3d-0000-4000-8000-000000000059"
+  }
+}

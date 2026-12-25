@@ -1,0 +1,53 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://alebrije.io/schemas/tesoreria.aviso.abierto.v1.json",
+  "title": "tesoreria.aviso.abierto v1",
+  "description": "Algo de Tesorería pide atención. Productor: alebrije-mod-tesoreria-go, por su outbox y en la misma transacción que el cambio (ADR-189, anexo de contratos). Solo ids, códigos, importes y fechas.",
+  "allOf": [
+    {
+      "$ref": "https://alebrije.io/schemas/envelope.v1.json"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "event_type": {
+          "const": "tesoreria.aviso.abierto"
+        },
+        "data": {
+          "type": "object",
+          "required": [
+            "aviso_id",
+            "tipo"
+          ],
+          "properties": {
+            "aviso_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Aviso."
+            },
+            "tipo": {
+              "type": "string",
+              "enum": [
+                "pago_proximo",
+                "saldo_bajo",
+                "resumen_semanal",
+                "corte_con_diferencia",
+                "corte_sin_entregar",
+                "traslado_sin_recibir",
+                "apertura_distinta",
+                "efectivo_acumulado"
+              ],
+              "description": "Qué pasa."
+            },
+            "context_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Sucursal. Se omite si es de toda la empresa."
+            }
+          },
+          "additionalProperties": false
+        }
+      }
+    }
+  ]
+}

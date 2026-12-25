@@ -1,0 +1,79 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://alebrije.io/schemas/cobranza.aplicacion.deshecha.v1.json",
+  "title": "cobranza.aplicacion.deshecha v1",
+  "description": "Se deshizo una aplicación. Productor: alebrije-mod-cobranza-go, por su outbox y en la misma transacción que el cambio (ADR-189, anexo de contratos). Solo ids, códigos, importes y fechas.",
+  "allOf": [
+    {
+      "$ref": "https://alebrije.io/schemas/envelope.v1.json"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "event_type": {
+          "const": "cobranza.aplicacion.deshecha"
+        },
+        "data": {
+          "type": "object",
+          "required": [
+            "aplicacion_id",
+            "recibo_id",
+            "cargo_id",
+            "centavos",
+            "iva_centavos",
+            "moneda",
+            "aplicado_el"
+          ],
+          "properties": {
+            "aplicacion_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Aplicación de un recibo a un cargo."
+            },
+            "recibo_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Recibo."
+            },
+            "cargo_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Cargo."
+            },
+            "centavos": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "Importe aplicado."
+            },
+            "iva_centavos": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "La parte de IVA de ese importe."
+            },
+            "moneda": {
+              "type": "string",
+              "pattern": "^[A-Z]{3}$",
+              "description": "ISO 4217."
+            },
+            "aplicado_el": {
+              "type": "string",
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+              "description": "Día en la zona del negocio."
+            },
+            "context_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Sucursal. Se omite si es de toda la empresa."
+            },
+            "invoice_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Factura del cargo, si ya la tiene."
+            }
+          },
+          "additionalProperties": false
+        }
+      }
+    }
+  ]
+}

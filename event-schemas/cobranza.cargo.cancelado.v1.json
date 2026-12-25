@@ -1,0 +1,90 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://alebrije.io/schemas/cobranza.cargo.cancelado.v1.json",
+  "title": "cobranza.cargo.cancelado v1",
+  "description": "Se canceló un cargo. Productor: alebrije-mod-cobranza-go, por su outbox y en la misma transacción que el cambio (ADR-189, anexo de contratos). Solo ids, códigos, importes y fechas.",
+  "allOf": [
+    {
+      "$ref": "https://alebrije.io/schemas/envelope.v1.json"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "event_type": {
+          "const": "cobranza.cargo.cancelado"
+        },
+        "data": {
+          "type": "object",
+          "required": [
+            "cargo_id",
+            "version",
+            "empresa_id",
+            "total_centavos",
+            "iva_centavos",
+            "moneda",
+            "emitido_el",
+            "vence_el"
+          ],
+          "properties": {
+            "cargo_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Cargo."
+            },
+            "version": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "Versión. Un evento con una versión menor a la ya aplicada se ignora."
+            },
+            "empresa_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Empresa del CRM (solo el id)."
+            },
+            "total_centavos": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "Total."
+            },
+            "iva_centavos": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "IVA trasladado dentro del total."
+            },
+            "moneda": {
+              "type": "string",
+              "pattern": "^[A-Z]{3}$",
+              "description": "ISO 4217."
+            },
+            "emitido_el": {
+              "type": "string",
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+              "description": "Día de emisión en la zona del negocio."
+            },
+            "vence_el": {
+              "type": "string",
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+              "description": "Vencimiento."
+            },
+            "context_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Sucursal. Se omite si es de toda la empresa."
+            },
+            "contrato_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Contrato del que salió."
+            },
+            "proyecto_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Proyecto."
+            }
+          },
+          "additionalProperties": false
+        }
+      }
+    }
+  ]
+}

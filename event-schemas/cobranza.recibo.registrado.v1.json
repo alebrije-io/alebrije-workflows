@@ -1,0 +1,90 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://alebrije.io/schemas/cobranza.recibo.registrado.v1.json",
+  "title": "cobranza.recibo.registrado v1",
+  "description": "Una empresa pagó. Sale siempre; Tesorería salta los que llegaron en línea. Productor: alebrije-mod-cobranza-go, por su outbox y en la misma transacción que el cambio (ADR-189, anexo de contratos). Solo ids, códigos, importes y fechas.",
+  "allOf": [
+    {
+      "$ref": "https://alebrije.io/schemas/envelope.v1.json"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "event_type": {
+          "const": "cobranza.recibo.registrado"
+        },
+        "data": {
+          "type": "object",
+          "required": [
+            "recibo_id",
+            "version",
+            "empresa_id",
+            "centavos",
+            "moneda",
+            "forma_de_pago",
+            "recibido_el",
+            "recibido_at",
+            "en_linea"
+          ],
+          "properties": {
+            "recibo_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Recibo."
+            },
+            "version": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "Versión. Un evento con una versión menor a la ya aplicada se ignora."
+            },
+            "empresa_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Empresa del CRM (solo el id)."
+            },
+            "centavos": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "Importe."
+            },
+            "moneda": {
+              "type": "string",
+              "pattern": "^[A-Z]{3}$",
+              "description": "ISO 4217."
+            },
+            "forma_de_pago": {
+              "type": "string",
+              "pattern": "^[0-9]{2}$",
+              "description": "c_FormaPago del SAT."
+            },
+            "recibido_el": {
+              "type": "string",
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+              "description": "Día en la zona del negocio."
+            },
+            "recibido_at": {
+              "type": "string",
+              "format": "date-time",
+              "description": "Cuándo."
+            },
+            "en_linea": {
+              "type": "boolean",
+              "description": "Si llegó por un procesador: a Tesorería ya se lo dice Pagos."
+            },
+            "context_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Sucursal. Se omite si es de toda la empresa."
+            },
+            "cuenta_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Cuenta de Tesorería donde cayó."
+            }
+          },
+          "additionalProperties": false
+        }
+      }
+    }
+  ]
+}
