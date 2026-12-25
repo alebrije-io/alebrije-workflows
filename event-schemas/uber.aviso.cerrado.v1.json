@@ -1,0 +1,52 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://alebrije.io/schemas/uber.aviso.cerrado.v1.json",
+  "title": "uber.aviso.cerrado v1",
+  "description": "Un aviso de la conexión se resolvió. Productor: alebrije-adapt-uber, por su outbox y en la misma transacción que el cambio (ADR-205, anexo de contratos). Solo ids, códigos, importes y fechas.",
+  "allOf": [
+    {
+      "$ref": "https://alebrije.io/schemas/envelope.v1.json"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "event_type": {
+          "const": "uber.aviso.cerrado"
+        },
+        "data": {
+          "type": "object",
+          "required": [
+            "aviso_id",
+            "tipo"
+          ],
+          "properties": {
+            "aviso_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Aviso."
+            },
+            "tipo": {
+              "type": "string",
+              "enum": [
+                "conexion_caida",
+                "articulo_sin_ligar",
+                "tienda_sin_ligar",
+                "pedido_por_vencer",
+                "pedido_cancelado",
+                "menu_distinto",
+                "falta_permiso"
+              ],
+              "description": "Qué pasa."
+            },
+            "context_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Sucursal. Se omite si es de toda la empresa."
+            }
+          },
+          "additionalProperties": false
+        }
+      }
+    }
+  ]
+}

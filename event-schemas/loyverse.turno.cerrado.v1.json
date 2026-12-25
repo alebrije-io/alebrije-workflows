@@ -1,0 +1,85 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://alebrije.io/schemas/loyverse.turno.cerrado.v1.json",
+  "title": "loyverse.turno.cerrado v1",
+  "description": "Se cerró una caja. Productor: alebrije-adapt-loyverse, por su outbox y en la misma transacción que el cambio (ADR-205, anexo de contratos). Solo ids, códigos, importes y fechas.",
+  "allOf": [
+    {
+      "$ref": "https://alebrije.io/schemas/envelope.v1.json"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "event_type": {
+          "const": "loyverse.turno.cerrado"
+        },
+        "data": {
+          "type": "object",
+          "required": [
+            "turno_id",
+            "revision",
+            "conexion_id",
+            "context_id",
+            "moneda",
+            "abierto_at",
+            "cerrado_at",
+            "ventas_centavos",
+            "esperado_centavos",
+            "contado_centavos"
+          ],
+          "properties": {
+            "turno_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Turno."
+            },
+            "revision": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "Versión."
+            },
+            "conexion_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Conexión con el proveedor."
+            },
+            "context_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Sucursal."
+            },
+            "moneda": {
+              "type": "string",
+              "pattern": "^[A-Z]{3}$",
+              "description": "ISO 4217."
+            },
+            "abierto_at": {
+              "type": "string",
+              "format": "date-time",
+              "description": "Cuándo abrió."
+            },
+            "cerrado_at": {
+              "type": "string",
+              "format": "date-time",
+              "description": "Cuándo cerró."
+            },
+            "ventas_centavos": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Vendido."
+            },
+            "esperado_centavos": {
+              "type": "integer",
+              "description": "Efectivo que debía haber."
+            },
+            "contado_centavos": {
+              "type": "integer",
+              "description": "Efectivo que se contó."
+            }
+          },
+          "additionalProperties": false
+        }
+      }
+    }
+  ]
+}

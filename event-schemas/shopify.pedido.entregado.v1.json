@@ -1,0 +1,61 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://alebrije.io/schemas/shopify.pedido.entregado.v1.json",
+  "title": "shopify.pedido.entregado v1",
+  "description": "Llegó un envío. Productor: alebrije-adapt-shopify, por su outbox y en la misma transacción que el cambio (ADR-185, anexo de contratos). Solo ids, códigos, importes y fechas.",
+  "allOf": [
+    {
+      "$ref": "https://alebrije.io/schemas/envelope.v1.json"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "event_type": {
+          "const": "shopify.pedido.entregado"
+        },
+        "data": {
+          "type": "object",
+          "required": [
+            "entrega_id",
+            "venta_id",
+            "conexion_id",
+            "ocurrido_at"
+          ],
+          "properties": {
+            "entrega_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Entrega."
+            },
+            "venta_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Venta."
+            },
+            "conexion_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Conexión con el proveedor."
+            },
+            "ocurrido_at": {
+              "type": "string",
+              "format": "date-time",
+              "description": "Cuándo."
+            },
+            "context_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Sucursal. Se omite si es de toda la empresa."
+            },
+            "contact_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Contacto del CRM."
+            }
+          },
+          "additionalProperties": false
+        }
+      }
+    }
+  ]
+}

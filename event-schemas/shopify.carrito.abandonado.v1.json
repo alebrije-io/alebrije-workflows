@@ -1,0 +1,73 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://alebrije.io/schemas/shopify.carrito.abandonado.v1.json",
+  "title": "shopify.carrito.abandonado v1",
+  "description": "Un carrito se quedó a medias, o el que se había quedado ya se compró o venció. La liga se pide aparte. Productor: alebrije-adapt-shopify, por su outbox y en la misma transacción que el cambio (ADR-185, anexo de contratos). Solo ids, códigos, importes y fechas.",
+  "allOf": [
+    {
+      "$ref": "https://alebrije.io/schemas/envelope.v1.json"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "event_type": {
+          "const": "shopify.carrito.abandonado"
+        },
+        "data": {
+          "type": "object",
+          "required": [
+            "carrito_id",
+            "conexion_id",
+            "context_id",
+            "contact_id",
+            "moneda",
+            "total_centavos",
+            "estado"
+          ],
+          "properties": {
+            "carrito_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Carrito."
+            },
+            "conexion_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Conexión con el proveedor."
+            },
+            "context_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Sucursal."
+            },
+            "contact_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Contacto del CRM."
+            },
+            "moneda": {
+              "type": "string",
+              "pattern": "^[A-Z]{3}$",
+              "description": "ISO 4217."
+            },
+            "total_centavos": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Importe."
+            },
+            "estado": {
+              "type": "string",
+              "enum": [
+                "abandonado",
+                "comprado",
+                "vencido"
+              ],
+              "description": "Qué pasó."
+            }
+          },
+          "additionalProperties": false
+        }
+      }
+    }
+  ]
+}

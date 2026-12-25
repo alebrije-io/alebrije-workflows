@@ -1,0 +1,164 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://alebrije.io/schemas/shopify.venta.registrada.v1.json",
+  "title": "shopify.venta.registrada v1",
+  "description": "Una venta cobrada en el proveedor, o un cambio de ella. Misma forma en todos los conectores. Productor: alebrije-adapt-shopify, por su outbox y en la misma transacción que el cambio (ADR-185, anexo de contratos). Solo ids, códigos, importes y fechas.",
+  "allOf": [
+    {
+      "$ref": "https://alebrije.io/schemas/envelope.v1.json"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "event_type": {
+          "const": "shopify.venta.registrada"
+        },
+        "data": {
+          "type": "object",
+          "required": [
+            "venta_id",
+            "revision",
+            "conexion_id",
+            "folio",
+            "tipo",
+            "estado",
+            "context_id",
+            "moneda",
+            "total_centavos",
+            "impuestos_centavos",
+            "propina_centavos",
+            "ocurrido_at",
+            "pagos"
+          ],
+          "properties": {
+            "venta_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Venta."
+            },
+            "revision": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "Sube con cada cambio de la misma venta; una menor a la ya aplicada se ignora."
+            },
+            "conexion_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Conexión con el proveedor."
+            },
+            "folio": {
+              "type": "string",
+              "minLength": 1,
+              "description": "El número que le puso el proveedor."
+            },
+            "tipo": {
+              "type": "string",
+              "enum": [
+                "venta",
+                "devolucion"
+              ],
+              "description": "Sentido."
+            },
+            "estado": {
+              "type": "string",
+              "enum": [
+                "vigente",
+                "cancelada"
+              ],
+              "description": "Cancelada revierte todo lo suyo."
+            },
+            "context_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Sucursal."
+            },
+            "moneda": {
+              "type": "string",
+              "pattern": "^[A-Z]{3}$",
+              "description": "ISO 4217."
+            },
+            "total_centavos": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Total."
+            },
+            "impuestos_centavos": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Impuestos dentro del total."
+            },
+            "propina_centavos": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Propina, aparte del total."
+            },
+            "ocurrido_at": {
+              "type": "string",
+              "format": "date-time",
+              "description": "Cuándo se cobró."
+            },
+            "pagos": {
+              "type": "array",
+              "minItems": 0,
+              "description": "Con qué se pagó.",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "forma",
+                  "nombre",
+                  "centavos"
+                ],
+                "properties": {
+                  "forma": {
+                    "type": "string",
+                    "enum": [
+                      "efectivo",
+                      "tarjeta",
+                      "transferencia",
+                      "en_linea",
+                      "plataforma",
+                      "otro"
+                    ],
+                    "description": "Clase de pago."
+                  },
+                  "nombre": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "Cómo la llama el proveedor."
+                  },
+                  "centavos": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "description": "Importe."
+                  }
+                }
+              }
+            },
+            "contact_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Contacto del CRM; se omite si la persona no dejó teléfono."
+            },
+            "comision_centavos": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Lo que se quedó el proveedor, cuando ya se sabe."
+            },
+            "de_folio": {
+              "type": "string",
+              "minLength": 1,
+              "description": "La venta que se devuelve."
+            },
+            "orden_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "La orden de Alebrije que se mandó a cobrar allá: no es otra venta."
+            }
+          },
+          "additionalProperties": false
+        }
+      }
+    }
+  ]
+}

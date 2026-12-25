@@ -1,0 +1,71 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://alebrije.io/schemas/uber.pedido.cambiado.v1.json",
+  "title": "uber.pedido.cambiado v1",
+  "description": "Un pedido entró o cambió de etapa. Productor: alebrije-adapt-uber, por su outbox y en la misma transacción que el cambio (ADR-205, anexo de contratos). Solo ids, códigos, importes y fechas.",
+  "allOf": [
+    {
+      "$ref": "https://alebrije.io/schemas/envelope.v1.json"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "event_type": {
+          "const": "uber.pedido.cambiado"
+        },
+        "data": {
+          "type": "object",
+          "required": [
+            "pedido_id",
+            "version",
+            "conexion_id",
+            "context_id",
+            "etapa",
+            "contestar_antes_de"
+          ],
+          "properties": {
+            "pedido_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Pedido."
+            },
+            "version": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "Versión. Un evento con una versión menor a la ya aplicada se ignora."
+            },
+            "conexion_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Conexión con el proveedor."
+            },
+            "context_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Sucursal."
+            },
+            "etapa": {
+              "type": "string",
+              "enum": [
+                "por_aceptar",
+                "aceptado",
+                "en_preparacion",
+                "listo",
+                "entregado",
+                "rechazado",
+                "cancelado"
+              ],
+              "description": "En qué va."
+            },
+            "contestar_antes_de": {
+              "type": "string",
+              "format": "date-time",
+              "description": "Límite para contestar."
+            }
+          },
+          "additionalProperties": false
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://alebrije.io/schemas/shopify.conexion.cambiada.v1.json",
+  "title": "shopify.conexion.cambiada v1",
+  "description": "Cambió el plan, los permisos o el estado de la tienda. Productor: alebrije-adapt-shopify, por su outbox y en la misma transacción que el cambio (ADR-185, anexo de contratos). Solo ids, códigos, importes y fechas.",
+  "allOf": [
+    {
+      "$ref": "https://alebrije.io/schemas/envelope.v1.json"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "event_type": {
+          "const": "shopify.conexion.cambiada"
+        },
+        "data": {
+          "type": "object",
+          "required": [
+            "conexion_id",
+            "context_id",
+            "estado",
+            "capacidades"
+          ],
+          "properties": {
+            "conexion_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Conexión con el proveedor."
+            },
+            "context_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Sucursal."
+            },
+            "estado": {
+              "type": "string",
+              "enum": [
+                "conectada",
+                "detenida",
+                "error",
+                "desconectada"
+              ],
+              "description": "Cómo está."
+            },
+            "capacidades": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Las activas."
+            }
+          },
+          "additionalProperties": false
+        }
+      }
+    }
+  ]
+}
