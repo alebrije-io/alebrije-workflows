@@ -1,0 +1,59 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://alebrije.io/schemas/flotilla.aviso.abierto.v1.json",
+  "title": "flotilla.aviso.abierto v1",
+  "description": "Algo de Flotilla pide atención. Productor: alebrije-mod-flotilla-go, por su outbox y en la misma transacción que el cambio (ADR-204, anexo de contratos). Solo ids, códigos, importes y fechas.",
+  "allOf": [
+    {
+      "$ref": "https://alebrije.io/schemas/envelope.v1.json"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "event_type": {
+          "const": "flotilla.aviso.abierto"
+        },
+        "data": {
+          "type": "object",
+          "required": [
+            "aviso_id",
+            "tipo"
+          ],
+          "properties": {
+            "aviso_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Aviso."
+            },
+            "tipo": {
+              "type": "string",
+              "enum": [
+                "documento_por_vencer",
+                "servicio_proximo",
+                "servicio_vencido",
+                "falla_critica",
+                "sin_lectura",
+                "rendimiento_bajo",
+                "carga_sospechosa",
+                "orden_detenida",
+                "resumen_semanal"
+              ],
+              "description": "Qué pasa."
+            },
+            "context_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Sucursal. Se omite si es de toda la empresa."
+            },
+            "unidad_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Unidad de Flotilla."
+            }
+          },
+          "additionalProperties": false
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://alebrije.io/schemas/flotilla.refacciones.usadas.v1.json",
+  "title": "flotilla.refacciones.usadas v1",
+  "description": "Se terminó, o se corrigió, una orden de servicio que usó refacciones del almacén. La lista completa se pide por su id; con una versión mayor, vale la diferencia. Productor: alebrije-mod-flotilla-go, por su outbox y en la misma transacción que el cambio (ADR-204, anexo de contratos). Solo ids, códigos, importes y fechas.",
+  "allOf": [
+    {
+      "$ref": "https://alebrije.io/schemas/envelope.v1.json"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "event_type": {
+          "const": "flotilla.refacciones.usadas"
+        },
+        "data": {
+          "type": "object",
+          "required": [
+            "orden_id",
+            "version",
+            "unidad_id",
+            "context_id"
+          ],
+          "properties": {
+            "orden_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Orden de servicio."
+            },
+            "version": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "Versión. Un evento con una versión menor a la ya aplicada se ignora."
+            },
+            "unidad_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Unidad."
+            },
+            "context_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Sucursal."
+            }
+          },
+          "additionalProperties": false
+        }
+      }
+    }
+  ]
+}

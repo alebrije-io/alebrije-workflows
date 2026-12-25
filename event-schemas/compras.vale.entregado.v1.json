@@ -1,0 +1,75 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://alebrije.io/schemas/compras.vale.entregado.v1.json",
+  "title": "compras.vale.entregado v1",
+  "description": "Salió, volvió o se comprobó algo de un vale. El detalle se pide por el id de la entrega. Productor: alebrije-mod-compras-go, por su outbox y en la misma transacción que el cambio (ADR-204, anexo de contratos). Solo ids, códigos, importes y fechas.",
+  "allOf": [
+    {
+      "$ref": "https://alebrije.io/schemas/envelope.v1.json"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "event_type": {
+          "const": "compras.vale.entregado"
+        },
+        "data": {
+          "type": "object",
+          "required": [
+            "entrega_id",
+            "vale_id",
+            "tipo_de_entrega",
+            "como",
+            "es_combustible",
+            "context_id"
+          ],
+          "properties": {
+            "entrega_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Entrega, devolución o comprobación."
+            },
+            "vale_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Vale."
+            },
+            "tipo_de_entrega": {
+              "type": "string",
+              "enum": [
+                "entrega",
+                "devolucion",
+                "comprobacion"
+              ],
+              "description": "Qué pasó."
+            },
+            "como": {
+              "type": "string",
+              "enum": [
+                "almacen",
+                "proveedor",
+                "prestamo"
+              ],
+              "description": "De dónde salió."
+            },
+            "es_combustible": {
+              "type": "boolean",
+              "description": "Si es de combustible."
+            },
+            "context_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Sucursal."
+            },
+            "unidad_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Unidad de Flotilla."
+            }
+          },
+          "additionalProperties": false
+        }
+      }
+    }
+  ]
+}

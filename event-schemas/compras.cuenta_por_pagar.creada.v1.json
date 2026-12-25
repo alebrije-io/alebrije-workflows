@@ -1,0 +1,68 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://alebrije.io/schemas/compras.cuenta_por_pagar.creada.v1.json",
+  "title": "compras.cuenta_por_pagar.creada v1",
+  "description": "Hay algo que pagar. Productor: alebrije-mod-compras-go, por su outbox y en la misma transacción que el cambio (ADR-204, anexo de contratos). Solo ids, códigos, importes y fechas.",
+  "allOf": [
+    {
+      "$ref": "https://alebrije.io/schemas/envelope.v1.json"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "event_type": {
+          "const": "compras.cuenta_por_pagar.creada"
+        },
+        "data": {
+          "type": "object",
+          "required": [
+            "cuenta_id",
+            "version",
+            "proveedor_id",
+            "total_centavos",
+            "moneda",
+            "vence_el"
+          ],
+          "properties": {
+            "cuenta_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Cuenta por pagar."
+            },
+            "version": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "Versión. Un evento con una versión menor a la ya aplicada se ignora."
+            },
+            "proveedor_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Proveedor (solo el id)."
+            },
+            "total_centavos": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "Total."
+            },
+            "moneda": {
+              "type": "string",
+              "pattern": "^[A-Z]{3}$",
+              "description": "ISO 4217."
+            },
+            "vence_el": {
+              "type": "string",
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+              "description": "Vencimiento."
+            },
+            "context_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Sucursal. Se omite si es de toda la empresa."
+            }
+          },
+          "additionalProperties": false
+        }
+      }
+    }
+  ]
+}

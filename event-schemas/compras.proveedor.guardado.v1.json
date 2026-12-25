@@ -1,0 +1,39 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://alebrije.io/schemas/compras.proveedor.guardado.v1.json",
+  "title": "compras.proveedor.guardado v1",
+  "description": "Se dio de alta o cambió un proveedor. Sus datos se piden por su id. Productor: alebrije-mod-compras-go, por su outbox y en la misma transacción que el cambio (ADR-204, anexo de contratos). Solo ids, códigos, importes y fechas.",
+  "allOf": [
+    {
+      "$ref": "https://alebrije.io/schemas/envelope.v1.json"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "event_type": {
+          "const": "compras.proveedor.guardado"
+        },
+        "data": {
+          "type": "object",
+          "required": [
+            "proveedor_id",
+            "version"
+          ],
+          "properties": {
+            "proveedor_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Proveedor."
+            },
+            "version": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "Versión. Un evento con una versión menor a la ya aplicada se ignora."
+            }
+          },
+          "additionalProperties": false
+        }
+      }
+    }
+  ]
+}

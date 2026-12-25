@@ -1,0 +1,19 @@
+{
+  "event_id": "0193f0a0-0189-7a4b-9c2d-000000000006",
+  "event_type": "compras.vale.anulado",
+  "event_version": "1.0",
+  "tenant_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+  "timestamp": "2026-12-25T18:30:00Z",
+  "producer": {
+    "service": "outbox-poller"
+  },
+  "data": {
+    "entrega_id": "0a1b2c3d-0000-4000-8000-000000000032",
+    "vale_id": "0a1b2c3d-0000-4000-8000-000000000033",
+    "tipo_de_entrega": "entrega",
+    "como": "almacen",
+    "es_combustible": true,
+    "context_id": "0a1b2c3d-0000-4000-8000-000000000037",
+    "unidad_id": "0a1b2c3d-0000-4000-8000-000000000038"
+  }
+}
