@@ -1,0 +1,79 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://alebrije.io/schemas/mostrador.cobro.registrado.v1.json",
+  "title": "mostrador.cobro.registrado v1",
+  "description": "Entró o regresó dinero de una orden. Productor: alebrije-mod-mostrador-go, por su outbox y en la misma transacción que el cambio (ADR-184, anexo A, K0). Solo ids, códigos, importes y fechas.",
+  "allOf": [
+    {
+      "$ref": "https://alebrije.io/schemas/envelope.v1.json"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "event_type": {
+          "const": "mostrador.cobro.registrado"
+        },
+        "data": {
+          "type": "object",
+          "required": [
+            "orden_id",
+            "version",
+            "context_id",
+            "cobro_id",
+            "tipo",
+            "monto_centavos",
+            "moneda",
+            "adeudo_centavos"
+          ],
+          "properties": {
+            "orden_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Orden del mostrador (solo el id)."
+            },
+            "version": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "Versión de la orden. Un evento con una versión menor a la ya aplicada se ignora."
+            },
+            "context_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Sucursal donde pasó."
+            },
+            "cobro_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Cobro o devolución."
+            },
+            "tipo": {
+              "type": "string",
+              "enum": [
+                "cobro",
+                "devolucion",
+                "anulacion"
+              ],
+              "description": "Sentido."
+            },
+            "monto_centavos": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "Importe en centavos."
+            },
+            "moneda": {
+              "type": "string",
+              "pattern": "^[A-Z]{3}$",
+              "description": "ISO 4217."
+            },
+            "adeudo_centavos": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Lo que queda por pagar."
+            }
+          },
+          "additionalProperties": false
+        }
+      }
+    }
+  ]
+}

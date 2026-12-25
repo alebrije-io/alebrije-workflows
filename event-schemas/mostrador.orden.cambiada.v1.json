@@ -1,0 +1,109 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://alebrije.io/schemas/mostrador.orden.cambiada.v1.json",
+  "title": "mostrador.orden.cambiada v1",
+  "description": "Cambiaron los renglones o los datos de una orden. Productor: alebrije-mod-mostrador-go, por su outbox y en la misma transacción que el cambio (ADR-184, anexo A, K0). Solo ids, códigos, importes y fechas.",
+  "allOf": [
+    {
+      "$ref": "https://alebrije.io/schemas/envelope.v1.json"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "event_type": {
+          "const": "mostrador.orden.cambiada"
+        },
+        "data": {
+          "type": "object",
+          "required": [
+            "orden_id",
+            "version",
+            "context_id",
+            "urgente",
+            "renglones"
+          ],
+          "properties": {
+            "orden_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Orden del mostrador (solo el id)."
+            },
+            "version": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "Versión de la orden. Un evento con una versión menor a la ya aplicada se ignora."
+            },
+            "context_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Sucursal donde pasó."
+            },
+            "urgente": {
+              "type": "boolean",
+              "description": "Si es urgente."
+            },
+            "renglones": {
+              "type": "array",
+              "minItems": 1,
+              "description": "Los renglones de la orden, completos en cada evento.",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "renglon_id",
+                  "catalog_item_id",
+                  "tipo",
+                  "cantidad",
+                  "estado",
+                  "incluye"
+                ],
+                "properties": {
+                  "renglon_id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "description": "Renglón."
+                  },
+                  "catalog_item_id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "description": "Artículo del catálogo."
+                  },
+                  "tipo": {
+                    "type": "string",
+                    "enum": [
+                      "articulo",
+                      "paquete"
+                    ],
+                    "description": "Artículo suelto o paquete."
+                  },
+                  "cantidad": {
+                    "type": "string",
+                    "pattern": "^[0-9]{1,9}(\\.[0-9]{1,3})?$",
+                    "description": "Cantidad con punto decimal."
+                  },
+                  "estado": {
+                    "type": "string",
+                    "enum": [
+                      "activo",
+                      "quitado"
+                    ],
+                    "description": "Quitado queda en la lista con su estado."
+                  },
+                  "incluye": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "description": "Artículos que trae el paquete; vacío en un artículo suelto."
+                  }
+                }
+              }
+            }
+          },
+          "additionalProperties": false
+        }
+      }
+    }
+  ]
+}

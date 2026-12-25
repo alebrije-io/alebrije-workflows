@@ -1,0 +1,66 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://alebrije.io/schemas/laboratorio.reporte.listo.v1.json",
+  "title": "laboratorio.reporte.listo v1",
+  "description": "Hay un PDF nuevo de una orden. Productor: alebrije-mod-laboratorio-go, por su outbox y en la misma transacción que el cambio (ADR-184, anexo A, K0). Solo ids, códigos, importes y fechas.",
+  "allOf": [
+    {
+      "$ref": "https://alebrije.io/schemas/envelope.v1.json"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "event_type": {
+          "const": "laboratorio.reporte.listo"
+        },
+        "data": {
+          "type": "object",
+          "required": [
+            "reporte_id",
+            "orden_id",
+            "context_id",
+            "version",
+            "completo"
+          ],
+          "properties": {
+            "reporte_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Reporte."
+            },
+            "orden_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Orden del mostrador (solo el id)."
+            },
+            "context_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Sucursal donde pasó."
+            },
+            "version": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "Versión del reporte."
+            },
+            "completo": {
+              "type": "boolean",
+              "description": "Si ya trae todas las pruebas de la orden."
+            },
+            "contact_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Contacto del CRM, si tiene."
+            },
+            "person_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Persona de ese contacto, si no es el titular."
+            }
+          },
+          "additionalProperties": false
+        }
+      }
+    }
+  ]
+}

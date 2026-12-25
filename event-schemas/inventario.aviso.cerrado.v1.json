@@ -1,0 +1,61 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://alebrije.io/schemas/inventario.aviso.cerrado.v1.json",
+  "title": "inventario.aviso.cerrado v1",
+  "description": "Un aviso de inventario se resolvió. Productor: alebrije-mod-inventario-go, por su outbox y en la misma transacción que el cambio (ADR-184, anexo A, K0). Solo ids, códigos, importes y fechas.",
+  "allOf": [
+    {
+      "$ref": "https://alebrije.io/schemas/envelope.v1.json"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "event_type": {
+          "const": "inventario.aviso.cerrado"
+        },
+        "data": {
+          "type": "object",
+          "required": [
+            "aviso_id",
+            "tipo",
+            "insumo_id",
+            "context_id"
+          ],
+          "properties": {
+            "aviso_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Aviso."
+            },
+            "tipo": {
+              "type": "string",
+              "enum": [
+                "bajo_minimo",
+                "por_caducar",
+                "caducado",
+                "sin_existencia"
+              ],
+              "description": "Qué pasa."
+            },
+            "insumo_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Insumo."
+            },
+            "context_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Sucursal donde pasó."
+            },
+            "lote_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Lote."
+            }
+          },
+          "additionalProperties": false
+        }
+      }
+    }
+  ]
+}

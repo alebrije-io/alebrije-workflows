@@ -1,0 +1,62 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://alebrije.io/schemas/mostrador.turno.cerrado.v1.json",
+  "title": "mostrador.turno.cerrado v1",
+  "description": "Una persona cerró su caja. Productor: alebrije-mod-mostrador-go, por su outbox y en la misma transacción que el cambio (ADR-184, anexo A, K0). Solo ids, códigos, importes y fechas.",
+  "allOf": [
+    {
+      "$ref": "https://alebrije.io/schemas/envelope.v1.json"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "event_type": {
+          "const": "mostrador.turno.cerrado"
+        },
+        "data": {
+          "type": "object",
+          "required": [
+            "turno_id",
+            "context_id",
+            "cajero_id",
+            "moneda",
+            "diferencia_centavos",
+            "cerrado_at"
+          ],
+          "properties": {
+            "turno_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Turno de caja."
+            },
+            "context_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Sucursal donde pasó."
+            },
+            "cajero_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Persona del equipo."
+            },
+            "moneda": {
+              "type": "string",
+              "pattern": "^[A-Z]{3}$",
+              "description": "ISO 4217."
+            },
+            "diferencia_centavos": {
+              "type": "integer",
+              "description": "Contado menos esperado; negativo si faltó."
+            },
+            "cerrado_at": {
+              "type": "string",
+              "format": "date-time",
+              "description": "Cuándo."
+            }
+          },
+          "additionalProperties": false
+        }
+      }
+    }
+  ]
+}

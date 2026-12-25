@@ -1,0 +1,30 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://alebrije.io/schemas/mostrador.base.v1.json",
+  "title": "mostrador base schema v1",
+  "description": "Base de los eventos de mostrador (ADR-184). Productor: alebrije-mod-mostrador-go. Solo ids, códigos, importes y fechas: nunca nombres, teléfonos ni valores clínicos.",
+  "allOf": [
+    {
+      "$ref": "https://alebrije.io/schemas/envelope.v1.json"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "data": {
+          "type": "object",
+          "required": [
+            "context_id"
+          ],
+          "properties": {
+            "context_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Sucursal donde pasó."
+            }
+          },
+          "additionalProperties": true
+        }
+      }
+    }
+  ]
+}

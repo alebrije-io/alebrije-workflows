@@ -1,0 +1,45 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://alebrije.io/schemas/mostrador.orden.cancelada.v1.json",
+  "title": "mostrador.orden.cancelada v1",
+  "description": "Se canceló una orden. Productor: alebrije-mod-mostrador-go, por su outbox y en la misma transacción que el cambio (ADR-184, anexo A, K0). Solo ids, códigos, importes y fechas.",
+  "allOf": [
+    {
+      "$ref": "https://alebrije.io/schemas/envelope.v1.json"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "event_type": {
+          "const": "mostrador.orden.cancelada"
+        },
+        "data": {
+          "type": "object",
+          "required": [
+            "orden_id",
+            "version",
+            "context_id"
+          ],
+          "properties": {
+            "orden_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Orden del mostrador (solo el id)."
+            },
+            "version": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "Versión de la orden. Un evento con una versión menor a la ya aplicada se ignora."
+            },
+            "context_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Sucursal donde pasó."
+            }
+          },
+          "additionalProperties": false
+        }
+      }
+    }
+  ]
+}

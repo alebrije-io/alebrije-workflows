@@ -1,0 +1,45 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://alebrije.io/schemas/laboratorio.muestra.rechazada.v1.json",
+  "title": "laboratorio.muestra.rechazada v1",
+  "description": "Una muestra no sirvió y hay que tomarla otra vez. Productor: alebrije-mod-laboratorio-go, por su outbox y en la misma transacción que el cambio (ADR-184, anexo A, K0). Solo ids, códigos, importes y fechas.",
+  "allOf": [
+    {
+      "$ref": "https://alebrije.io/schemas/envelope.v1.json"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "event_type": {
+          "const": "laboratorio.muestra.rechazada"
+        },
+        "data": {
+          "type": "object",
+          "required": [
+            "muestra_id",
+            "orden_id",
+            "context_id"
+          ],
+          "properties": {
+            "muestra_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Muestra."
+            },
+            "orden_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Orden del mostrador (solo el id)."
+            },
+            "context_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Sucursal donde pasó."
+            }
+          },
+          "additionalProperties": false
+        }
+      }
+    }
+  ]
+}

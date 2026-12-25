@@ -1,0 +1,61 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://alebrije.io/schemas/agentes_locales.incidencia.cerrada.v1.json",
+  "title": "agentes_locales.incidencia.cerrada v1",
+  "description": "Se recuperó. Productor: alebrije-svc-local-agents-go, por su outbox y en la misma transacción que el cambio (ADR-184, anexo A, K0). Solo ids, códigos, importes y fechas.",
+  "allOf": [
+    {
+      "$ref": "https://alebrije.io/schemas/envelope.v1.json"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "event_type": {
+          "const": "agentes_locales.incidencia.cerrada"
+        },
+        "data": {
+          "type": "object",
+          "required": [
+            "incidencia_id",
+            "agente_id",
+            "tipo",
+            "context_id"
+          ],
+          "properties": {
+            "incidencia_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Incidencia."
+            },
+            "agente_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Agente local."
+            },
+            "tipo": {
+              "type": "string",
+              "enum": [
+                "sin_latido",
+                "equipo_desconectado",
+                "cola_atrasada",
+                "version_vieja"
+              ],
+              "description": "Qué pasa."
+            },
+            "context_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Sucursal donde pasó."
+            },
+            "conector_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Conector."
+            }
+          },
+          "additionalProperties": false
+        }
+      }
+    }
+  ]
+}

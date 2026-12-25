@@ -1,0 +1,57 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://alebrije.io/schemas/laboratorio.prueba.invalidada.v1.json",
+  "title": "laboratorio.prueba.invalidada v1",
+  "description": "Se retiró la firma de una prueba. Productor: alebrije-mod-laboratorio-go, por su outbox y en la misma transacción que el cambio (ADR-184, anexo A, K0). Solo ids, códigos, importes y fechas.",
+  "allOf": [
+    {
+      "$ref": "https://alebrije.io/schemas/envelope.v1.json"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "event_type": {
+          "const": "laboratorio.prueba.invalidada"
+        },
+        "data": {
+          "type": "object",
+          "required": [
+            "prueba_id",
+            "orden_id",
+            "catalog_item_id",
+            "context_id",
+            "version"
+          ],
+          "properties": {
+            "prueba_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Prueba (un estudio de una orden)."
+            },
+            "orden_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Orden del mostrador (solo el id)."
+            },
+            "catalog_item_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Artículo del catálogo que se hizo."
+            },
+            "context_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Sucursal donde se procesa."
+            },
+            "version": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "Versión de la prueba."
+            }
+          },
+          "additionalProperties": false
+        }
+      }
+    }
+  ]
+}
