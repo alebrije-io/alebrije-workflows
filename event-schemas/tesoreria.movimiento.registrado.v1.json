@@ -110,6 +110,16 @@
               "type": "integer",
               "minimum": 0,
               "description": "La parte de IVA de un pago, para pasarla de pendiente a pagada."
+            },
+            "gasto_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "El gasto que registra o paga. En una reversa, el del original."
+            },
+            "factura_de_compra_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "La factura de Compras de la que salió ese gasto."
             }
           },
           "additionalProperties": false
