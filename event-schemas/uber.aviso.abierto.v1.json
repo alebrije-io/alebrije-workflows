@@ -37,7 +37,8 @@
                 "falta_permiso",
                 "pedido_rechazado",
                 "privacidad_por_vencer",
-                "diferencia_de_catalogo"
+                "diferencia_de_catalogo",
+                "recibo_por_corregir"
               ],
               "description": "Qué pasa."
             },
