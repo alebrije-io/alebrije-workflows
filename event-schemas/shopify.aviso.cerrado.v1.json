@@ -34,7 +34,10 @@
                 "pedido_por_vencer",
                 "pedido_cancelado",
                 "menu_distinto",
-                "falta_permiso"
+                "falta_permiso",
+                "pedido_rechazado",
+                "privacidad_por_vencer",
+                "diferencia_de_catalogo"
               ],
               "description": "Qué pasa."
             },

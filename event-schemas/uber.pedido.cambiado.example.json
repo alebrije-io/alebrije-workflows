@@ -8,10 +8,10 @@
     "service": "outbox-poller"
   },
   "data": {
-    "pedido_id": "0a1b2c3d-0000-4000-8000-000000000089",
+    "pedido_id": "0a1b2c3d-0000-4000-8000-000000000092",
     "version": 100,
-    "conexion_id": "0a1b2c3d-0000-4000-8000-000000000091",
-    "context_id": "0a1b2c3d-0000-4000-8000-000000000092",
+    "conexion_id": "0a1b2c3d-0000-4000-8000-000000000094",
+    "context_id": "0a1b2c3d-0000-4000-8000-000000000095",
     "etapa": "por_aceptar",
     "contestar_antes_de": "2026-12-25T18:30:00Z"
   }

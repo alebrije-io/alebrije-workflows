@@ -29,7 +29,8 @@
     ],
     "contact_id": "0a1b2c3d-0000-4000-8000-000000000017",
     "comision_centavos": 100,
+    "comision_iva_centavos": 100,
     "de_folio": "1",
-    "orden_id": "0a1b2c3d-0000-4000-8000-000000000020"
+    "orden_id": "0a1b2c3d-0000-4000-8000-000000000021"
   }
 }

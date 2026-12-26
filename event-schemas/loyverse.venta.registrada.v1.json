@@ -143,7 +143,12 @@
             "comision_centavos": {
               "type": "integer",
               "minimum": 0,
-              "description": "Lo que se quedó el proveedor, cuando ya se sabe."
+              "description": "Lo que se quedó el proveedor, cuando ya se sabe. Sin su impuesto si comision_iva_centavos viene."
+            },
+            "comision_iva_centavos": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "El impuesto de esa comisión, cuando se sabe."
             },
             "de_folio": {
               "type": "string",

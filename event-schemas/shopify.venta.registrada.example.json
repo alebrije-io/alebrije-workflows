@@ -8,13 +8,13 @@
     "service": "outbox-poller"
   },
   "data": {
-    "venta_id": "0a1b2c3d-0000-4000-8000-000000000053",
+    "venta_id": "0a1b2c3d-0000-4000-8000-000000000055",
     "revision": 100,
-    "conexion_id": "0a1b2c3d-0000-4000-8000-000000000055",
+    "conexion_id": "0a1b2c3d-0000-4000-8000-000000000057",
     "folio": "1",
     "tipo": "venta",
     "estado": "vigente",
-    "context_id": "0a1b2c3d-0000-4000-8000-000000000059",
+    "context_id": "0a1b2c3d-0000-4000-8000-000000000061",
     "moneda": "MXN",
     "total_centavos": 100,
     "impuestos_centavos": 100,
@@ -27,9 +27,10 @@
         "centavos": 100
       }
     ],
-    "contact_id": "0a1b2c3d-0000-4000-8000-000000000069",
+    "contact_id": "0a1b2c3d-0000-4000-8000-000000000071",
     "comision_centavos": 100,
+    "comision_iva_centavos": 100,
     "de_folio": "1",
-    "orden_id": "0a1b2c3d-0000-4000-8000-000000000072"
+    "orden_id": "0a1b2c3d-0000-4000-8000-000000000075"
   }
 }

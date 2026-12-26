@@ -8,8 +8,8 @@
     "service": "outbox-poller"
   },
   "data": {
-    "aviso_id": "0a1b2c3d-0000-4000-8000-000000000076",
+    "aviso_id": "0a1b2c3d-0000-4000-8000-000000000079",
     "tipo": "conexion_caida",
-    "context_id": "0a1b2c3d-0000-4000-8000-000000000078"
+    "context_id": "0a1b2c3d-0000-4000-8000-000000000081"
   }
 }
