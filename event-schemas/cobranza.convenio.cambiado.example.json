@@ -1,0 +1,20 @@
+{
+  "event_id": "0193f0a0-0190-7a4b-9c2d-000000000213",
+  "event_type": "cobranza.convenio.cambiado",
+  "event_version": "1.0",
+  "tenant_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+  "timestamp": "2026-12-28T22:00:00Z",
+  "producer": {
+    "service": "outbox-poller"
+  },
+  "data": {
+    "convenio_id": "0a1b2c3d-0000-4000-8000-000000000213",
+    "que": "hecho",
+    "cargos": [
+      "0a1b2c3d-0000-4000-8000-000000000038",
+      "0a1b2c3d-0000-4000-8000-000000000039"
+    ],
+    "context_id": "0a1b2c3d-0000-4000-8000-000000000041",
+    "pagador_tipo": "persona"
+  }
+}

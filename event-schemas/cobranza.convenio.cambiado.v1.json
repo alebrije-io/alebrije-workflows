@@ -1,0 +1,67 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://alebrije.io/schemas/cobranza.convenio.cambiado.v1.json",
+  "title": "cobranza.convenio.cambiado v1",
+  "description": "Cambió lo que un convenio de pago cubre: se hizo, entró o salió dinero de uno de sus pagos, o se deshizo. Es un timbre para quien lleva los cargos cubiertos, que no conoce los pagos del convenio: cómo quedaron se le pregunta a Cobranza. Productor: alebrije-mod-cobranza-go, por su outbox y en la misma transacción que el cambio (ADR-213, anexo A, C6). Solo ids y códigos.",
+  "allOf": [
+    {
+      "$ref": "https://alebrije.io/schemas/envelope.v1.json"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "event_type": {
+          "const": "cobranza.convenio.cambiado"
+        },
+        "data": {
+          "type": "object",
+          "required": [
+            "convenio_id",
+            "que",
+            "cargos"
+          ],
+          "properties": {
+            "convenio_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Convenio de pago."
+            },
+            "que": {
+              "type": "string",
+              "enum": [
+                "hecho",
+                "pago",
+                "deshecho"
+              ],
+              "description": "Se hizo, cambió lo pagado, o se deshizo y se vuelven a cobrar los cargos."
+            },
+            "cargos": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 500,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "description": "Los cargos que cubre o cubría. De un recargo, el cargo del que es recargo."
+            },
+            "context_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Sucursal. Se omite si es de toda la empresa."
+            },
+            "pagador_tipo": {
+              "type": "string",
+              "enum": [
+                "persona"
+              ],
+              "description": "Quién paga; se omite si es una empresa."
+            }
+          },
+          "additionalProperties": false
+        }
+      }
+    }
+  ]
+}
