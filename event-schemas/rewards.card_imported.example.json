@@ -1,0 +1,23 @@
+{
+  "event_id": "0197a3c2-7d3e-7e51-8a32-4d5e6f7a8b9d",
+  "event_type": "rewards.card_imported",
+  "event_version": "1.0",
+  "tenant_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+  "timestamp": "2026-12-28T16:00:03Z",
+  "producer": {
+    "service": "alebrije-mod-rewards-go"
+  },
+  "data": {
+    "event_type": "rewards.card_imported",
+    "tenant_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+    "member_id": "5e6f7a8b-9c0d-4e1f-8a2b-3c4d5e6f7a8d",
+    "contact_id": null,
+    "phone": "525555501201",
+    "name": "Ana Prueba",
+    "points": 40,
+    "balance_cents": 12550,
+    "currency": "MXN",
+    "card_url": "https://app.example.test/api/v1/rewards/wallet/tarjeta/ejemplo",
+    "occurred_at": "2026-12-28T16:00:02Z"
+  }
+}

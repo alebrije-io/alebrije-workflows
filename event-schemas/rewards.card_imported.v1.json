@@ -1,0 +1,98 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://alebrije.io/schemas/rewards.card_imported.v1.json",
+  "title": "rewards.card_imported v1",
+  "description": "La tarjeta que una persona tenía con otro proveedor ya pasó al club del negocio (ADR-201 C9). La publica alebrije-mod-rewards-go por su outbox (internal/service/card_import_worker.go emitCardImported), en events:rewards, solo si el negocio pidió avisar al aplicar su carga. Una sola vez por renglón. Notificaciones le escribe a la persona, y solo con un flujo activo del negocio.",
+  "allOf": [
+    {
+      "$ref": "https://alebrije.io/schemas/envelope.v1.json"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "event_type": {
+          "const": "rewards.card_imported"
+        },
+        "data": {
+          "type": "object",
+          "required": [
+            "event_type",
+            "tenant_id",
+            "member_id",
+            "contact_id",
+            "phone",
+            "name",
+            "points",
+            "balance_cents",
+            "currency",
+            "card_url",
+            "occurred_at"
+          ],
+          "properties": {
+            "event_type": {
+              "const": "rewards.card_imported",
+              "description": "El mismo del sobre."
+            },
+            "tenant_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Negocio; el mismo del sobre."
+            },
+            "member_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Socio al que se le pasó su tarjeta."
+            },
+            "contact_id": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "uuid",
+              "description": "Contacto del CRM; null si el socio aún no está ligado a uno."
+            },
+            "phone": {
+              "type": "string",
+              "pattern": "^\\+?[0-9]{7,15}$",
+              "description": "Teléfono canónico de la persona, a quien se le avisa (ley de admisión)."
+            },
+            "name": {
+              "type": "string",
+              "description": "Nombre de la persona; vacío si ni el club ni el archivo lo traían."
+            },
+            "points": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Puntos que se le pasaron con esta carga (no su total)."
+            },
+            "balance_cents": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Saldo que se le pasó con esta carga, en centavos y ya en monedas enteras (no su total)."
+            },
+            "currency": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "Moneda ISO del negocio; null si no la configuró."
+            },
+            "card_url": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "Liga de su tarjeta digital; null si el negocio no la tiene. Es personal: no va a logs."
+            },
+            "occurred_at": {
+              "type": "string",
+              "format": "date-time",
+              "description": "Cuándo salió el aviso."
+            }
+          },
+          "additionalProperties": true
+        }
+      }
+    }
+  ]
+}
