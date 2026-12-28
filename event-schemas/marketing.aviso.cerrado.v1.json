@@ -1,0 +1,51 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://alebrije.io/schemas/marketing.aviso.cerrado.v1.json",
+  "title": "marketing.aviso.cerrado v1",
+  "description": "Un aviso de Marketing se resolvió. Productor: alebrije-mod-marketing-go, por su outbox y en la misma transacción que el cambio (ADR-212, anexo A, M1). Solo ids y códigos.",
+  "allOf": [
+    {
+      "$ref": "https://alebrije.io/schemas/envelope.v1.json"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "event_type": {
+          "const": "marketing.aviso.cerrado"
+        },
+        "data": {
+          "type": "object",
+          "required": [
+            "aviso_id",
+            "tipo"
+          ],
+          "properties": {
+            "aviso_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Aviso."
+            },
+            "tipo": {
+              "type": "string",
+              "enum": [
+                "conexion_caida",
+                "anuncio_detenido",
+                "publicacion_fallida",
+                "campana_fallida",
+                "material_fallido",
+                "tope_alcanzado"
+              ],
+              "description": "Qué pasa."
+            },
+            "context_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Sucursal. Se omite si es de toda la empresa."
+            }
+          },
+          "additionalProperties": false
+        }
+      }
+    }
+  ]
+}
