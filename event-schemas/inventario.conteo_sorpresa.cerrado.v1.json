@@ -1,0 +1,55 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://alebrije.io/schemas/inventario.conteo_sorpresa.cerrado.v1.json",
+  "title": "inventario.conteo_sorpresa.cerrado v1",
+  "description": "Se terminó un conteo sorpresa. Productor: alebrije-mod-inventario-go, por su outbox y en la misma transacción que el cambio (ADR-211, anexo A, Q5). Solo ids, códigos, importes y fechas.",
+  "allOf": [
+    {
+      "$ref": "https://alebrije.io/schemas/envelope.v1.json"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "event_type": {
+          "const": "inventario.conteo_sorpresa.cerrado"
+        },
+        "data": {
+          "type": "object",
+          "required": [
+            "conteo_id",
+            "context_id",
+            "articulos_con_diferencia"
+          ],
+          "properties": {
+            "conteo_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Conteo sorpresa."
+            },
+            "context_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Sucursal que se contó."
+            },
+            "articulos_con_diferencia": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "En cuántos artículos no cuadró."
+            },
+            "faltante_centavos": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Lo que faltó, al costo del módulo. Se omite si algún faltante no tiene costo."
+            },
+            "sobrante_centavos": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Lo que sobró, al costo del módulo. Se omite si algún sobrante no tiene costo."
+            }
+          },
+          "additionalProperties": false
+        }
+      }
+    }
+  ]
+}

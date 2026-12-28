@@ -1,0 +1,69 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://alebrije.io/schemas/telefono.llamada.terminada.v1.json",
+  "title": "telefono.llamada.terminada v1",
+  "description": "Terminó una llamada. Lo que se habló se pide por su id. Productor: alebrije-mod-telefono-go, por su outbox y en la misma transacción que el cambio (ADR-211, anexo B). Solo ids, códigos, importes y fechas.",
+  "allOf": [
+    {
+      "$ref": "https://alebrije.io/schemas/envelope.v1.json"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "event_type": {
+          "const": "telefono.llamada.terminada"
+        },
+        "data": {
+          "type": "object",
+          "required": [
+            "llamada_id",
+            "linea_id",
+            "resultado",
+            "empezo_at",
+            "segundos"
+          ],
+          "properties": {
+            "llamada_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Llamada."
+            },
+            "linea_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Línea por la que entró."
+            },
+            "resultado": {
+              "type": "string",
+              "enum": [
+                "atendida",
+                "recado",
+                "transferida",
+                "cortada_por_el_escudo",
+                "colgo",
+                "fallida"
+              ],
+              "description": "En qué quedó."
+            },
+            "empezo_at": {
+              "type": "string",
+              "format": "date-time",
+              "description": "Cuándo entró."
+            },
+            "segundos": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Cuánto duró."
+            },
+            "context_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Sucursal. Se omite si es de toda la empresa."
+            }
+          },
+          "additionalProperties": false
+        }
+      }
+    }
+  ]
+}

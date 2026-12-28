@@ -18,7 +18,6 @@
           "required": [
             "aviso_id",
             "tipo",
-            "insumo_id",
             "context_id"
           ],
           "properties": {
@@ -33,14 +32,16 @@
                 "bajo_minimo",
                 "por_caducar",
                 "caducado",
-                "sin_existencia"
+                "sin_existencia",
+                "conteo_sorpresa",
+                "conteo_vencido"
               ],
               "description": "Qué pasa."
             },
             "insumo_id": {
               "type": "string",
               "format": "uuid",
-              "description": "Insumo."
+              "description": "Insumo. Se omite si el aviso no es de uno solo."
             },
             "context_id": {
               "type": "string",

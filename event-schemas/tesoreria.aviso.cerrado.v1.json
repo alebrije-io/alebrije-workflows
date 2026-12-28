@@ -35,7 +35,9 @@
                 "corte_sin_entregar",
                 "traslado_sin_recibir",
                 "apertura_distinta",
-                "efectivo_acumulado"
+                "efectivo_acumulado",
+                "vigia_alerta",
+                "vigia_resumen"
               ],
               "description": "Qué pasa."
             },

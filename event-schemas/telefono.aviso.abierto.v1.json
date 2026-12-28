@@ -1,0 +1,48 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://alebrije.io/schemas/telefono.aviso.abierto.v1.json",
+  "title": "telefono.aviso.abierto v1",
+  "description": "Algo del teléfono pide atención. Productor: alebrije-mod-telefono-go, por su outbox y en la misma transacción que el cambio (ADR-211, anexo B). Solo ids, códigos, importes y fechas.",
+  "allOf": [
+    {
+      "$ref": "https://alebrije.io/schemas/envelope.v1.json"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "event_type": {
+          "const": "telefono.aviso.abierto"
+        },
+        "data": {
+          "type": "object",
+          "required": [
+            "aviso_id",
+            "tipo"
+          ],
+          "properties": {
+            "aviso_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Aviso."
+            },
+            "tipo": {
+              "type": "string",
+              "enum": [
+                "escudo",
+                "llamada_sin_atender",
+                "conexion_caida"
+              ],
+              "description": "Qué pasa."
+            },
+            "context_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Sucursal. Se omite si es de toda la empresa."
+            }
+          },
+          "additionalProperties": false
+        }
+      }
+    }
+  ]
+}
