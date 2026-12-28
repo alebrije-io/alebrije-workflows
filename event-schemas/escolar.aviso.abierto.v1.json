@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://alebrije.io/schemas/escolar.aviso.abierto.v1.json",
   "title": "escolar.aviso.abierto v1",
-  "description": "Algo de Escolar pide atención. Productor: alebrije-mod-escolar-go, por su outbox y en la misma transacción que el cambio (ADR-213, anexo A). Solo ids, códigos y fechas.",
+  "description": "Algo de Escolar pide atención. Productor: alebrije-mod-escolar-go, por su outbox y en la misma transacción que el cambio (ADR-213, anexo A). Sin nombres, teléfonos ni correos.",
   "allOf": [
     {
       "$ref": "https://alebrije.io/schemas/envelope.v1.json"
@@ -63,6 +63,10 @@
               "type": "string",
               "format": "uuid",
               "description": "Importación."
+            },
+            "detalle": {
+              "type": "object",
+              "description": "Lo que cambia según el tipo: cuentas, claves, códigos y fechas. Nunca nombres, teléfonos ni correos."
             }
           },
           "additionalProperties": false

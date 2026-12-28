@@ -69,6 +69,11 @@
               "type": "string",
               "format": "uuid",
               "description": "Factura del cargo, si ya la tiene."
+            },
+            "recargo_de": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Cargo del que este es recargo por atraso; no viene si no lo es (ADR-213)."
             }
           },
           "additionalProperties": false

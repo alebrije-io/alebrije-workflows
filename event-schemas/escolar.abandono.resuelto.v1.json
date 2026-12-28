@@ -48,7 +48,9 @@
                 "volvio",
                 "se_puso_al_corriente",
                 "la_cerro_una_persona",
-                "baja"
+                "baja",
+                "termino_el_ciclo",
+                "egreso"
               ],
               "description": "Cómo terminó."
             },
