@@ -1,0 +1,98 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://alebrije.io/schemas/escolar.alumno.inscrito.v1.json",
+  "title": "escolar.alumno.inscrito v1",
+  "description": "Un alumno quedó inscrito en un ciclo. Productor: alebrije-mod-escolar-go, por su outbox y en la misma transacción que el cambio (ADR-213, anexo A). Solo ids, códigos y fechas.",
+  "allOf": [
+    {
+      "$ref": "https://alebrije.io/schemas/envelope.v1.json"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "event_type": {
+          "const": "escolar.alumno.inscrito"
+        },
+        "data": {
+          "type": "object",
+          "required": [
+            "alumno_id",
+            "inscripcion_id",
+            "ciclo_id",
+            "programa_id",
+            "nivel",
+            "periodo",
+            "es_nuevo",
+            "context_id"
+          ],
+          "properties": {
+            "alumno_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Alumno."
+            },
+            "inscripcion_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Inscripción."
+            },
+            "ciclo_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Ciclo."
+            },
+            "programa_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Programa."
+            },
+            "nivel": {
+              "type": "string",
+              "enum": [
+                "preescolar",
+                "primaria",
+                "secundaria",
+                "profesional_tecnico",
+                "bachillerato",
+                "licenciatura",
+                "posgrado",
+                "curso"
+              ],
+              "description": "Nivel del programa."
+            },
+            "periodo": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "Periodo del programa."
+            },
+            "es_nuevo": {
+              "type": "boolean",
+              "description": "Si es la primera vez que entra a la escuela."
+            },
+            "context_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Plantel."
+            },
+            "contact_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Contacto del CRM al que se le escribe; se omite si no tiene celular."
+            },
+            "grupo_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Grupo."
+            },
+            "codigo_de_invitacion": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Código de quien lo invitó (Recompensas)."
+            }
+          },
+          "additionalProperties": false
+        }
+      }
+    }
+  ]
+}

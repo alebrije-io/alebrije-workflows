@@ -1,0 +1,62 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://alebrije.io/schemas/google.aviso.abierto.v1.json",
+  "title": "google.aviso.abierto v1",
+  "description": "Algo de Google Workspace pide atención. Productor: alebrije-adapt-google, por su outbox y en la misma transacción que el cambio (ADR-213, anexo A). Solo ids, códigos y fechas.",
+  "allOf": [
+    {
+      "$ref": "https://alebrije.io/schemas/envelope.v1.json"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "event_type": {
+          "const": "google.aviso.abierto"
+        },
+        "data": {
+          "type": "object",
+          "required": [
+            "aviso_id",
+            "tipo"
+          ],
+          "properties": {
+            "aviso_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Aviso."
+            },
+            "tipo": {
+              "type": "string",
+              "enum": [
+                "conexion_caida",
+                "cuenta_con_error"
+              ],
+              "description": "Qué pasa."
+            },
+            "context_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Plantel."
+            },
+            "conexion_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Conexión."
+            },
+            "clase_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Clase de Escolar."
+            },
+            "alumno_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Alumno."
+            }
+          },
+          "additionalProperties": false
+        }
+      }
+    }
+  ]
+}

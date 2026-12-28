@@ -1,0 +1,92 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://alebrije.io/schemas/escolar.alumno.baja.v1.json",
+  "title": "escolar.alumno.baja v1",
+  "description": "Un alumno se fue, de momento o del todo. Productor: alebrije-mod-escolar-go, por su outbox y en la misma transacción que el cambio (ADR-213, anexo A). Solo ids, códigos y fechas.",
+  "allOf": [
+    {
+      "$ref": "https://alebrije.io/schemas/envelope.v1.json"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "event_type": {
+          "const": "escolar.alumno.baja"
+        },
+        "data": {
+          "type": "object",
+          "required": [
+            "alumno_id",
+            "tipo",
+            "context_id"
+          ],
+          "properties": {
+            "alumno_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Alumno."
+            },
+            "tipo": {
+              "type": "string",
+              "enum": [
+                "baja_temporal",
+                "baja"
+              ],
+              "description": "Qué baja."
+            },
+            "context_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Plantel."
+            },
+            "contact_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Contacto del CRM al que se le escribe; se omite si no tiene celular."
+            },
+            "causa": {
+              "type": "string",
+              "enum": [
+                "trabajo",
+                "dinero",
+                "salud",
+                "familia",
+                "materias",
+                "cambio_de_escuela",
+                "mudanza",
+                "otra",
+                "no_dijo"
+              ],
+              "description": "Por qué, de una lista corta."
+            },
+            "programa_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Programa."
+            },
+            "nivel": {
+              "type": "string",
+              "enum": [
+                "preescolar",
+                "primaria",
+                "secundaria",
+                "profesional_tecnico",
+                "bachillerato",
+                "licenciatura",
+                "posgrado",
+                "curso"
+              ],
+              "description": "Nivel del programa."
+            },
+            "periodo": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Periodo del programa."
+            }
+          },
+          "additionalProperties": false
+        }
+      }
+    }
+  ]
+}

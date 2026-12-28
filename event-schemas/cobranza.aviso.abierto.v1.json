@@ -32,7 +32,8 @@
                 "contrato_omitido",
                 "promesa_vencida",
                 "factura_fallida",
-                "cargo_por_revisar"
+                "cargo_por_revisar",
+                "convenio_vencido"
               ],
               "description": "Qué pasa."
             },

@@ -1,0 +1,56 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://alebrije.io/schemas/escolar.tramite.listo.v1.json",
+  "title": "escolar.tramite.listo v1",
+  "description": "Un trámite ya se puede recoger. Productor: alebrije-mod-escolar-go, por su outbox y en la misma transacción que el cambio (ADR-213, anexo A). Solo ids, códigos y fechas.",
+  "allOf": [
+    {
+      "$ref": "https://alebrije.io/schemas/envelope.v1.json"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "event_type": {
+          "const": "escolar.tramite.listo"
+        },
+        "data": {
+          "type": "object",
+          "required": [
+            "tramite_id",
+            "alumno_id",
+            "folio",
+            "context_id"
+          ],
+          "properties": {
+            "tramite_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Trámite."
+            },
+            "alumno_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Alumno."
+            },
+            "folio": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "Folio."
+            },
+            "context_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Plantel."
+            },
+            "contact_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Contacto del CRM al que se le escribe; se omite si no tiene celular."
+            }
+          },
+          "additionalProperties": false
+        }
+      }
+    }
+  ]
+}

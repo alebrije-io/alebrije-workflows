@@ -1,0 +1,73 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://alebrije.io/schemas/escolar.aviso.abierto.v1.json",
+  "title": "escolar.aviso.abierto v1",
+  "description": "Algo de Escolar pide atención. Productor: alebrije-mod-escolar-go, por su outbox y en la misma transacción que el cambio (ADR-213, anexo A). Solo ids, códigos y fechas.",
+  "allOf": [
+    {
+      "$ref": "https://alebrije.io/schemas/envelope.v1.json"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "event_type": {
+          "const": "escolar.aviso.abierto"
+        },
+        "data": {
+          "type": "object",
+          "required": [
+            "aviso_id",
+            "tipo"
+          ],
+          "properties": {
+            "aviso_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Aviso."
+            },
+            "tipo": {
+              "type": "string",
+              "enum": [
+                "tramite_por_vencer",
+                "tramite_vencido",
+                "alumno_en_riesgo",
+                "cuenta_digital_fallida",
+                "cuota_en_revision",
+                "por_calificar",
+                "resumen_semanal",
+                "importacion_lista"
+              ],
+              "description": "Qué pasa."
+            },
+            "context_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Plantel."
+            },
+            "alumno_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Alumno."
+            },
+            "tramite_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Trámite."
+            },
+            "alerta_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Alerta de abandono."
+            },
+            "importacion_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Importación."
+            }
+          },
+          "additionalProperties": false
+        }
+      }
+    }
+  ]
+}

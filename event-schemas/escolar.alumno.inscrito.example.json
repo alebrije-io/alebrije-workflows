@@ -1,0 +1,23 @@
+{
+  "event_id": "0193f0a0-0213-7a4b-9c2d-000000000000",
+  "event_type": "escolar.alumno.inscrito",
+  "event_version": "1.0",
+  "tenant_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+  "timestamp": "2026-12-28T18:30:00Z",
+  "producer": {
+    "service": "outbox-poller"
+  },
+  "data": {
+    "alumno_id": "0a1b2c3d-0000-4000-8000-000000000001",
+    "inscripcion_id": "0a1b2c3d-0000-4000-8000-000000000002",
+    "ciclo_id": "0a1b2c3d-0000-4000-8000-000000000003",
+    "programa_id": "0a1b2c3d-0000-4000-8000-000000000004",
+    "nivel": "preescolar",
+    "periodo": 3,
+    "es_nuevo": true,
+    "context_id": "0a1b2c3d-0000-4000-8000-000000000008",
+    "contact_id": "0a1b2c3d-0000-4000-8000-000000000009",
+    "grupo_id": "0a1b2c3d-0000-4000-8000-000000000010",
+    "codigo_de_invitacion": "AMIGO7"
+  }
+}

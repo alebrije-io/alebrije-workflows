@@ -1,0 +1,20 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://alebrije.io/schemas/moodle.base.v1.json",
+  "title": "moodle base schema v1",
+  "description": "Base de los eventos de moodle (ADR-213). Productor: alebrije-adapt-moodle. Solo ids, códigos y fechas: nunca nombres, CURP, correos, teléfonos ni lo que alguien contestó.",
+  "allOf": [
+    {
+      "$ref": "https://alebrije.io/schemas/envelope.v1.json"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "data": {
+          "type": "object",
+          "additionalProperties": true
+        }
+      }
+    }
+  ]
+}

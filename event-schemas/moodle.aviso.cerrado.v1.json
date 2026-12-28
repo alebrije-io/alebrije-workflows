@@ -1,0 +1,63 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://alebrije.io/schemas/moodle.aviso.cerrado.v1.json",
+  "title": "moodle.aviso.cerrado v1",
+  "description": "Un aviso del aula en línea se resolvió. Productor: alebrije-adapt-moodle, por su outbox y en la misma transacción que el cambio (ADR-213, anexo A). Solo ids, códigos y fechas.",
+  "allOf": [
+    {
+      "$ref": "https://alebrije.io/schemas/envelope.v1.json"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "event_type": {
+          "const": "moodle.aviso.cerrado"
+        },
+        "data": {
+          "type": "object",
+          "required": [
+            "aviso_id",
+            "tipo"
+          ],
+          "properties": {
+            "aviso_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Aviso."
+            },
+            "tipo": {
+              "type": "string",
+              "enum": [
+                "conexion_caida",
+                "clase_sin_curso",
+                "cuenta_con_error"
+              ],
+              "description": "Qué pasa."
+            },
+            "context_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Plantel."
+            },
+            "conexion_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Conexión."
+            },
+            "clase_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Clase de Escolar."
+            },
+            "alumno_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Alumno."
+            }
+          },
+          "additionalProperties": false
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,71 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://alebrije.io/schemas/escolar.abandono.resuelto.v1.json",
+  "title": "escolar.abandono.resuelto v1",
+  "description": "Volvió, se puso al corriente o alguien cerró la alerta. Productor: alebrije-mod-escolar-go, por su outbox y en la misma transacción que el cambio (ADR-213, anexo A). Solo ids, códigos y fechas.",
+  "allOf": [
+    {
+      "$ref": "https://alebrije.io/schemas/envelope.v1.json"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "event_type": {
+          "const": "escolar.abandono.resuelto"
+        },
+        "data": {
+          "type": "object",
+          "required": [
+            "alerta_id",
+            "alumno_id",
+            "motivo",
+            "como_termino",
+            "context_id"
+          ],
+          "properties": {
+            "alerta_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Alerta."
+            },
+            "alumno_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Alumno."
+            },
+            "motivo": {
+              "type": "string",
+              "enum": [
+                "sin_entrar",
+                "faltas",
+                "adeudo"
+              ],
+              "description": "Qué regla lo detectó."
+            },
+            "como_termino": {
+              "type": "string",
+              "enum": [
+                "volvio",
+                "se_puso_al_corriente",
+                "la_cerro_una_persona",
+                "baja"
+              ],
+              "description": "Cómo terminó."
+            },
+            "context_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Plantel."
+            },
+            "contact_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Contacto del CRM al que se le escribe; se omite si no tiene celular."
+            }
+          },
+          "additionalProperties": false
+        }
+      }
+    }
+  ]
+}

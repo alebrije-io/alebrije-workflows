@@ -39,7 +39,7 @@
             "empresa_id": {
               "type": "string",
               "format": "uuid",
-              "description": "Empresa del CRM (solo el id)."
+              "description": "Quien paga: empresa del CRM o, con pagador_tipo «persona», su contacto (solo el id)."
             },
             "total_centavos": {
               "type": "integer",
@@ -80,6 +80,18 @@
               "type": "string",
               "format": "uuid",
               "description": "Proyecto."
+            },
+            "pagador_tipo": {
+              "type": "string",
+              "enum": [
+                "persona"
+              ],
+              "description": "Quién paga; se omite si es una empresa. Con «persona», empresa_id es el contacto del CRM."
+            },
+            "recargo_de": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Cargo del que es el recargo."
             }
           },
           "additionalProperties": false
