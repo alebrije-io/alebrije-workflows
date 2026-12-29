@@ -35,7 +35,10 @@
                 "cuota_en_revision",
                 "por_calificar",
                 "resumen_semanal",
-                "importacion_lista"
+                "importacion_lista",
+                "interesado_nuevo",
+                "interesado_sin_respuesta",
+                "quiere_volver"
               ],
               "description": "Qué pasa."
             },
@@ -63,6 +66,11 @@
               "type": "string",
               "format": "uuid",
               "description": "Importación."
+            },
+            "interesado_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Quien pidió informes."
             },
             "detalle": {
               "type": "object",
