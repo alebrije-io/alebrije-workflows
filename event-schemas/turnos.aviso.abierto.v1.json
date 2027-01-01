@@ -1,0 +1,46 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://alebrije.io/schemas/turnos.aviso.abierto.v1.json",
+  "title": "turnos.aviso.abierto v1",
+  "description": "Algo de Reporte de turno pide atención. Productor: alebrije-mod-turnos-go, por su outbox y en la misma transacción que el cambio (ADR-221). Solo ids, fechas y conteos: nunca un nombre ni lo que alguien dijo.",
+  "allOf": [
+    {
+      "$ref": "https://alebrije.io/schemas/envelope.v1.json"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "event_type": {
+          "const": "turnos.aviso.abierto"
+        },
+        "data": {
+          "type": "object",
+          "required": [
+            "aviso_id",
+            "tipo"
+          ],
+          "properties": {
+            "aviso_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Aviso."
+            },
+            "tipo": {
+              "type": "string",
+              "enum": [
+                "turno_sin_reporte"
+              ],
+              "description": "Qué pasa."
+            },
+            "context_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Sucursal."
+            }
+          },
+          "additionalProperties": false
+        }
+      }
+    }
+  ]
+}

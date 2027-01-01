@@ -1,0 +1,75 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://alebrije.io/schemas/turnos.turno.corregido.v1.json",
+  "title": "turnos.turno.corregido v1",
+  "description": "Se corrigió un turno ya entregado. Productor: alebrije-mod-turnos-go, por su outbox y en la misma transacción que el cambio (ADR-221). Solo ids, fechas y conteos: nunca un nombre ni lo que alguien dijo.",
+  "allOf": [
+    {
+      "$ref": "https://alebrije.io/schemas/envelope.v1.json"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "event_type": {
+          "const": "turnos.turno.corregido"
+        },
+        "data": {
+          "type": "object",
+          "required": [
+            "turno_id",
+            "area_id",
+            "dia",
+            "version",
+            "paros",
+            "fallas",
+            "materiales",
+            "pendientes"
+          ],
+          "properties": {
+            "turno_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Turno."
+            },
+            "area_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Área."
+            },
+            "dia": {
+              "type": "string",
+              "format": "date",
+              "description": "Día en que empezó, con la hora de la sucursal."
+            },
+            "version": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "Cada corrección sube una."
+            },
+            "paros": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Cuántos paros."
+            },
+            "fallas": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Cuántas fallas."
+            },
+            "materiales": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Cuántos materiales."
+            },
+            "pendientes": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Cuántos pendientes."
+            }
+          },
+          "additionalProperties": false
+        }
+      }
+    }
+  ]
+}

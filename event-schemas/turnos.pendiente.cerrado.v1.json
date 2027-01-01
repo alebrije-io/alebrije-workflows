@@ -1,0 +1,48 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://alebrije.io/schemas/turnos.pendiente.cerrado.v1.json",
+  "title": "turnos.pendiente.cerrado v1",
+  "description": "Un pendiente se hizo o se descartó. Productor: alebrije-mod-turnos-go, por su outbox y en la misma transacción que el cambio (ADR-221). Solo ids, fechas y conteos: nunca un nombre ni lo que alguien dijo.",
+  "allOf": [
+    {
+      "$ref": "https://alebrije.io/schemas/envelope.v1.json"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "event_type": {
+          "const": "turnos.pendiente.cerrado"
+        },
+        "data": {
+          "type": "object",
+          "required": [
+            "pendiente_id",
+            "area_id",
+            "estado"
+          ],
+          "properties": {
+            "pendiente_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Pendiente."
+            },
+            "area_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Área."
+            },
+            "estado": {
+              "type": "string",
+              "enum": [
+                "hecho",
+                "descartado"
+              ],
+              "description": "Cómo quedó."
+            }
+          },
+          "additionalProperties": false
+        }
+      }
+    }
+  ]
+}

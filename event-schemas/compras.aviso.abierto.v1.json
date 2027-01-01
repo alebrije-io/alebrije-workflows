@@ -36,7 +36,8 @@
                 "vale_vencido",
                 "vale_sin_comprobar",
                 "prestamo_sin_devolver",
-                "resumen_semanal"
+                "resumen_semanal",
+                "cotizacion_por_capturar"
               ],
               "description": "Qué pasa."
             },
