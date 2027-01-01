@@ -131,6 +131,11 @@
               "type": "string",
               "pattern": "^[0-9]{1,12}(\\.[0-9]{1,2})?$",
               "description": "IVA trasladado que va dentro de ese abono."
+            },
+            "contact_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Contacto del CRM. Se omite si no se sabe."
             }
           },
           "additionalProperties": false

@@ -26,14 +26,20 @@
               "description": "Tarea."
             },
             "contact_id": {
-              "type": "string",
+              "type": [
+                "string",
+                "null"
+              ],
               "format": "uuid",
-              "description": "Contacto de la tarea. Se omite si no tiene."
+              "description": "Contacto de la tarea. Null si no tiene."
             },
             "assigned_to": {
-              "type": "string",
+              "type": [
+                "string",
+                "null"
+              ],
               "format": "uuid",
-              "description": "A quién le tocaba. Se omite si a nadie."
+              "description": "A quién le tocaba. Null si a nadie."
             },
             "completed_at": {
               "type": "string",

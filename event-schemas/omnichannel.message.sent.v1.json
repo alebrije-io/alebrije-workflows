@@ -34,14 +34,20 @@
               "description": "Conversación."
             },
             "contact_id": {
-              "type": "string",
+              "type": [
+                "string",
+                "null"
+              ],
               "format": "uuid",
-              "description": "Contacto del CRM. Se omite si la conversación no tiene uno."
+              "description": "Contacto del CRM. Null si no se conoce."
             },
             "contact_phone": {
-              "type": "string",
+              "type": [
+                "string",
+                "null"
+              ],
               "pattern": "^[0-9]{10,15}$",
-              "description": "Teléfono del contacto, solo dígitos. Se omite en los canales que no lo tienen."
+              "description": "Teléfono del contacto, solo dígitos. Null en los canales que no lo tienen."
             },
             "message_type": {
               "type": "string",
@@ -58,9 +64,12 @@
               "description": "Quién lo mandó."
             },
             "user_id": {
-              "type": "string",
+              "type": [
+                "string",
+                "null"
+              ],
               "format": "uuid",
-              "description": "La persona del equipo que lo mandó. Solo con sent_by persona."
+              "description": "La persona del equipo que lo mandó. Null si no fue una persona."
             },
             "sent_at": {
               "type": "string",
