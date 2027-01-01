@@ -29,6 +29,10 @@
     "status": {
       "type": "string",
       "description": "Appointment status at emit time; 'noshow' for this event (event_publisher.ex:71)."
+    },
+    "occurred_at": {
+      "type": "string",
+      "description": "Cuándo pasó, en ISO 8601: cuándo cambió la cita. Lo mandan los dos caminos desde agenda-ex 0.0.340 (ADR-216 A3); vacío si la cita no trae su fecha."
     }
   },
   "additionalProperties": true

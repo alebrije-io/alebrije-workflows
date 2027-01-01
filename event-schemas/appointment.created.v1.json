@@ -34,6 +34,10 @@
       "type": "string",
       "description": "Appointment status at emit time; 'scheduled' for this event."
     },
+    "occurred_at": {
+      "type": "string",
+      "description": "Cuándo pasó, en ISO 8601: cuándo se creó la cita. Lo mandan los dos caminos desde agenda-ex 0.0.340 (ADR-216 A3); vacío si la cita no trae su fecha."
+    },
     "service_type": {
       "type": "string",
       "description": "Appointment service_type (e.g. 'lab_standard', 'lab_domicile'). Aditivo, ADR-31 §5.1 (2026-07-10) — added to event_publisher.ex's payload/1 alongside context_id/start_time/end_time/domicile_address so field-ops-ex's AppointmentConsumer can materialize a pickup_sample field order for service_type=='lab_domicile' (DEBT-FO-BLOQUE-C-BRIDGE). Stringified by both producers; empty string when absent — existing consumers ignore unknown keys per §5.3 forward-compat."

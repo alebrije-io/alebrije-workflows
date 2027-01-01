@@ -30,6 +30,10 @@
       "type": "string",
       "description": "Appointment status at emit time; 'cancelled' for this event (event_publisher.ex:94)."
     },
+    "occurred_at": {
+      "type": "string",
+      "description": "Cuándo pasó, en ISO 8601: cuándo cambió la cita. Lo mandan los dos caminos desde agenda-ex 0.0.340 (ADR-216 A3); vacío si la cita no trae su fecha."
+    },
     "service_type": {
       "type": "string",
       "description": "Service booked on the appointment. First of the five DEBT-FO-BLOQUE-C-BRIDGE keys AlebrijeFieldOps.Workers.AppointmentConsumer reads (event_publisher.ex:95-105); empty string when absent."

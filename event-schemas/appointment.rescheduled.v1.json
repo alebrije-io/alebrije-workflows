@@ -46,6 +46,10 @@
       "type": "string",
       "description": "Appointment status after the write. Never cancelled, completed or noshow: those writes stage only their lifecycle event."
     },
+    "occurred_at": {
+      "type": "string",
+      "description": "Cuándo pasó, en ISO 8601: cuándo cambió la cita. Lo mandan los dos caminos desde agenda-ex 0.0.340 (ADR-216 A3); vacío si la cita no trae su fecha."
+    },
     "start_time": {
       "type": "string",
       "format": "date-time",
