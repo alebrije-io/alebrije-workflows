@@ -110,9 +110,10 @@
               "type": "string",
               "enum": [
                 "panel",
-                "whatsapp"
+                "whatsapp",
+                "llamada"
               ],
-              "description": "Where the decision was taken."
+              "description": "Where the decision was taken: the panel, WhatsApp, or a phone call with the personal assistant (llamada, ADR-216)."
             },
             "policy_version": {
               "type": "integer",
