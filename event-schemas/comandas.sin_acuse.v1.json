@@ -1,0 +1,72 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://alebrije.io/schemas/comandas.sin_acuse.v1.json",
+  "title": "comandas.sin_acuse v1",
+  "description": "Nadie en la cocina contestó una comanda en el tiempo que fija el negocio. Productor: alebrije-mod-comandas-ex, por su outbox y en la misma transacción que el cambio, en el canal events:comandas (ADR-217, anexo A, A24). Solo ids, códigos, importes y fechas: nunca alias, teléfonos ni notas.",
+  "allOf": [
+    {
+      "$ref": "https://alebrije.io/schemas/envelope.v1.json"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "event_type": {
+          "const": "comandas.sin_acuse"
+        },
+        "data": {
+          "type": "object",
+          "required": [
+            "comanda_id",
+            "numero",
+            "context_id",
+            "estacion_id",
+            "segundos",
+            "renglones",
+            "lugar"
+          ],
+          "properties": {
+            "comanda_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Comanda."
+            },
+            "numero": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "Número del día."
+            },
+            "context_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Sucursal donde pasó."
+            },
+            "estacion_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Estación que no contestó."
+            },
+            "segundos": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Cuánto lleva sin respuesta."
+            },
+            "renglones": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "Cuántos platillos esperan."
+            },
+            "lugar": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "Nombre del lugar («Mesa 5»).",
+              "maxLength": 120
+            }
+          },
+          "additionalProperties": false
+        }
+      }
+    }
+  ]
+}

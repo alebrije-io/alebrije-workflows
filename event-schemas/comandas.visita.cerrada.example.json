@@ -1,0 +1,20 @@
+{
+  "event_id": "0193f0a0-0205-7a4b-9c2d-000000000000",
+  "event_type": "comandas.visita.cerrada",
+  "event_version": "1.0",
+  "tenant_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+  "timestamp": "2027-01-01T20:00:00Z",
+  "producer": {
+    "service": "alebrije-mod-comandas-ex"
+  },
+  "data": {
+    "visita_id": "0a1b2c3d-0000-4000-8000-000000000003",
+    "context_id": "0a1b2c3d-0000-4000-8000-000000000004",
+    "lugares": [
+      {
+        "id": "0a1b2c3d-0000-4000-8000-000000000008",
+        "cupo": 4
+      }
+    ]
+  }
+}

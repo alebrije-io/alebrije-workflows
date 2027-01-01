@@ -1,0 +1,74 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://alebrije.io/schemas/catalog.item_stockout_changed.v1.json",
+  "title": "catalog.item_stockout_changed v1",
+  "description": "«Se acabó» se puso o se quitó en una sucursal. Productor: alebrije-mod-catalog-go, por su outbox y en la misma transacción que el cambio, en el canal que se llama como el evento (ADR-217, anexo A, A10). Al pasar `hasta` no sale otro evento.",
+  "allOf": [
+    {
+      "$ref": "https://alebrije.io/schemas/envelope.v1.json"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "event_type": {
+          "const": "catalog.item_stockout_changed"
+        },
+        "data": {
+          "type": "object",
+          "required": [
+            "context_id",
+            "item_id",
+            "option_value_id",
+            "agotado",
+            "hasta",
+            "origen"
+          ],
+          "properties": {
+            "context_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Sucursal."
+            },
+            "item_id": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "uuid",
+              "description": "Artículo; nulo si es una opción."
+            },
+            "option_value_id": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "uuid",
+              "description": "Valor de una opción; nulo si es el artículo."
+            },
+            "agotado": {
+              "type": "boolean",
+              "description": "Si ya no hay."
+            },
+            "hasta": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time",
+              "description": "Hasta cuándo; nulo = hasta que alguien lo regrese."
+            },
+            "origen": {
+              "type": "string",
+              "enum": [
+                "a_mano",
+                "insumo"
+              ],
+              "description": "Quién lo marcó."
+            }
+          },
+          "additionalProperties": false
+        }
+      }
+    }
+  ]
+}

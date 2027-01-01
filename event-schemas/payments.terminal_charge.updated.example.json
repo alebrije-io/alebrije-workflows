@@ -1,0 +1,22 @@
+{
+  "event_id": "0193f0a0-0208-7a4b-9c2d-000000000000",
+  "event_type": "payments.terminal_charge.updated",
+  "event_version": "1.0",
+  "tenant_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+  "timestamp": "2027-01-01T20:00:00Z",
+  "producer": {
+    "service": "alebrije-mod-payments-go"
+  },
+  "data": {
+    "cobro_id": "0a1b2c3d-0000-4000-8000-000000000010",
+    "terminal_id": "0a1b2c3d-0000-4000-8000-000000000011",
+    "reference_type": "comandas.cuenta",
+    "reference_id": "0a1b2c3d-0000-4000-8000-000000000012",
+    "status": "aprobado",
+    "amount_cents": 52000,
+    "tip_cents": 5200,
+    "payment_id": "0a1b2c3d-0000-4000-8000-000000000013",
+    "method": "card",
+    "context_id": "0a1b2c3d-0000-4000-8000-000000000004"
+  }
+}

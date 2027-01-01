@@ -1,0 +1,130 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://alebrije.io/schemas/catalog.pickup_order_placed.v1.json",
+  "title": "catalog.pickup_order_placed v1",
+  "description": "Se hizo un pedido para recoger. Lleva el nombre de quien recoge y las notas: quien lo lee no los escribe en sus registros. Productor: alebrije-mod-catalog-go, por su outbox y en la misma transacción que el pedido, en el canal que se llama como el evento (ADR-217, anexo A, A10).",
+  "allOf": [
+    {
+      "$ref": "https://alebrije.io/schemas/envelope.v1.json"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "event_type": {
+          "const": "catalog.pickup_order_placed"
+        },
+        "data": {
+          "type": "object",
+          "required": [
+            "order_id",
+            "folio",
+            "context_id",
+            "pickup_at",
+            "pickup_name",
+            "origin",
+            "lines"
+          ],
+          "properties": {
+            "order_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Pedido."
+            },
+            "folio": {
+              "type": "string",
+              "description": "Folio del pedido."
+            },
+            "context_id": {
+              "type": "string",
+              "description": "Sucursal."
+            },
+            "pickup_at": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time",
+              "description": "A qué hora lo recogen."
+            },
+            "pickup_name": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "A nombre de quién."
+            },
+            "origin": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "Por dónde se pidió."
+            },
+            "lines": {
+              "type": "array",
+              "minItems": 1,
+              "description": "Lo que pidió.",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "item_id",
+                  "name",
+                  "quantity",
+                  "options",
+                  "note"
+                ],
+                "properties": {
+                  "item_id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "description": "Artículo."
+                  },
+                  "name": {
+                    "type": "string",
+                    "description": "Nombre del artículo."
+                  },
+                  "quantity": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "description": "Cuántos."
+                  },
+                  "options": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "id",
+                        "name"
+                      ],
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid",
+                          "description": "Valor de la opción."
+                        },
+                        "name": {
+                          "type": "string",
+                          "description": "Nombre."
+                        }
+                      }
+                    }
+                  },
+                  "note": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "description": "Lo que pidió aparte."
+                  }
+                }
+              }
+            }
+          },
+          "additionalProperties": false
+        }
+      }
+    }
+  ]
+}

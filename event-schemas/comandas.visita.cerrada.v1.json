@@ -1,0 +1,64 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://alebrije.io/schemas/comandas.visita.cerrada.v1.json",
+  "title": "comandas.visita.cerrada v1",
+  "description": "Se desocupó un lugar. Productor: alebrije-mod-comandas-ex, por su outbox y en la misma transacción que el cambio, en el canal events:comandas (ADR-217, anexo A, A24). Solo ids, códigos, importes y fechas: nunca alias, teléfonos ni notas.",
+  "allOf": [
+    {
+      "$ref": "https://alebrije.io/schemas/envelope.v1.json"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "event_type": {
+          "const": "comandas.visita.cerrada"
+        },
+        "data": {
+          "type": "object",
+          "required": [
+            "visita_id",
+            "context_id",
+            "lugares"
+          ],
+          "properties": {
+            "visita_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Visita."
+            },
+            "context_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Sucursal donde pasó."
+            },
+            "lugares": {
+              "type": "array",
+              "description": "Los que se soltaron.",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "id",
+                  "cupo"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "description": "Lugar."
+                  },
+                  "cupo": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "description": "Cuántas personas caben."
+                  }
+                }
+              }
+            }
+          },
+          "additionalProperties": false
+        }
+      }
+    }
+  ]
+}

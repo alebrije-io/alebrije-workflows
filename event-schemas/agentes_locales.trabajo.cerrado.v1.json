@@ -1,0 +1,70 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://alebrije.io/schemas/agentes_locales.trabajo.cerrado.v1.json",
+  "title": "agentes_locales.trabajo.cerrado v1",
+  "description": "Terminó un encargo al programa de una sucursal (imprimir, leer una carpeta). Productor: alebrije-svc-local-agents-go, por su outbox y en la misma transacción que el cierre (ADR-217, anexo A, A15). Puede salir dos veces: venció y después contestó.",
+  "allOf": [
+    {
+      "$ref": "https://alebrije.io/schemas/envelope.v1.json"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "event_type": {
+          "const": "agentes_locales.trabajo.cerrado"
+        },
+        "data": {
+          "type": "object",
+          "required": [
+            "trabajo_id",
+            "conector_id",
+            "context_id",
+            "bien",
+            "estado",
+            "error"
+          ],
+          "properties": {
+            "trabajo_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Encargo."
+            },
+            "conector_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Conector que lo hizo."
+            },
+            "context_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Sucursal donde pasó."
+            },
+            "bien": {
+              "type": "boolean",
+              "description": "Si se hizo."
+            },
+            "estado": {
+              "type": "string",
+              "enum": [
+                "lista",
+                "sin_papel",
+                "abierta",
+                "sin_dato"
+              ],
+              "description": "Cómo quedó la impresora. Solo «lista» es acuse."
+            },
+            "error": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "Por qué no se hizo.",
+              "maxLength": 500
+            }
+          },
+          "additionalProperties": false
+        }
+      }
+    }
+  ]
+}

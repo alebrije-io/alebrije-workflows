@@ -1,0 +1,130 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://alebrije.io/schemas/comandas.platillo.cancelado.v1.json",
+  "title": "comandas.platillo.cancelado v1",
+  "description": "Se canceló un platillo que ya había llegado a la cocina. Productor: alebrije-mod-comandas-ex, por su outbox y en la misma transacción que el cambio, en el canal events:comandas (ADR-217, anexo A, A24). Solo ids, códigos, importes y fechas: nunca alias, teléfonos ni notas.",
+  "allOf": [
+    {
+      "$ref": "https://alebrije.io/schemas/envelope.v1.json"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "event_type": {
+          "const": "comandas.platillo.cancelado"
+        },
+        "data": {
+          "type": "object",
+          "required": [
+            "renglon_id",
+            "comanda_id",
+            "visita_id",
+            "context_id",
+            "catalog_item_id",
+            "opciones",
+            "cantidad",
+            "origen",
+            "origen_id",
+            "motivo",
+            "se_preparo"
+          ],
+          "properties": {
+            "renglon_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Renglón de la comanda."
+            },
+            "comanda_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Comanda."
+            },
+            "visita_id": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "uuid",
+              "description": "Visita; nulo si no tiene lugar."
+            },
+            "context_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Sucursal donde pasó."
+            },
+            "catalog_item_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Artículo de Catálogo. De un combo sale uno por cada parte."
+            },
+            "opciones": {
+              "type": "array",
+              "description": "Lo que se escogió, para descontar su receta.",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "option_value_id",
+                  "cantidad"
+                ],
+                "properties": {
+                  "option_value_id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "description": "Valor de la opción en Catálogo."
+                  },
+                  "cantidad": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "description": "Cuántas."
+                  }
+                }
+              }
+            },
+            "cantidad": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "Cuántos."
+            },
+            "origen": {
+              "type": "string",
+              "enum": [
+                "mesero",
+                "comensal",
+                "whatsapp",
+                "mostrador",
+                "recoger",
+                "uber",
+                "comedor",
+                "fila",
+                "local"
+              ],
+              "description": "Quién la mandó."
+            },
+            "origen_id": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "Id en el sistema de donde vino (el pedido de recoger o el de Uber).",
+              "maxLength": 200
+            },
+            "motivo": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "Por qué. Lo que cancela el cliente no lo trae.",
+              "maxLength": 300
+            },
+            "se_preparo": {
+              "type": "boolean",
+              "description": "Si ya se había empezado: entonces es merma y no regresa al inventario."
+            }
+          },
+          "additionalProperties": false
+        }
+      }
+    }
+  ]
+}

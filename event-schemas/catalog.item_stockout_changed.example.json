@@ -1,0 +1,18 @@
+{
+  "event_id": "0193f0a0-0206-7a4b-9c2d-000000000000",
+  "event_type": "catalog.item_stockout_changed",
+  "event_version": "1.0",
+  "tenant_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+  "timestamp": "2027-01-01T20:00:00Z",
+  "producer": {
+    "service": "alebrije-mod-catalog-go"
+  },
+  "data": {
+    "context_id": "0a1b2c3d-0000-4000-8000-000000000004",
+    "item_id": "0a1b2c3d-0000-4000-8000-000000000005",
+    "option_value_id": null,
+    "agotado": true,
+    "hasta": "2027-01-02T06:00:00Z",
+    "origen": "a_mano"
+  }
+}

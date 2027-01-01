@@ -1,0 +1,16 @@
+{
+  "event_id": "0193f0a0-0204-7a4b-9c2d-000000000000",
+  "event_type": "comandas.comanda.lista",
+  "event_version": "1.0",
+  "tenant_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+  "timestamp": "2027-01-01T20:00:00Z",
+  "producer": {
+    "service": "alebrije-mod-comandas-ex"
+  },
+  "data": {
+    "comanda_id": "0a1b2c3d-0000-4000-8000-000000000002",
+    "numero": 42,
+    "context_id": "0a1b2c3d-0000-4000-8000-000000000004",
+    "contacto": true
+  }
+}

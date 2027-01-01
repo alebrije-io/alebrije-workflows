@@ -1,0 +1,32 @@
+{
+  "event_id": "0193f0a0-0207-7a4b-9c2d-000000000000",
+  "event_type": "catalog.pickup_order_placed",
+  "event_version": "1.0",
+  "tenant_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+  "timestamp": "2027-01-01T20:00:00Z",
+  "producer": {
+    "service": "alebrije-mod-catalog-go"
+  },
+  "data": {
+    "order_id": "0a1b2c3d-0000-4000-8000-000000000009",
+    "folio": "R-0042",
+    "context_id": "0a1b2c3d-0000-4000-8000-000000000004",
+    "pickup_at": "2027-01-01T20:30:00Z",
+    "pickup_name": "Persona de prueba",
+    "origin": "sitio",
+    "lines": [
+      {
+        "item_id": "0a1b2c3d-0000-4000-8000-000000000005",
+        "name": "Artículo de prueba",
+        "quantity": 2,
+        "options": [
+          {
+            "id": "0a1b2c3d-0000-4000-8000-000000000006",
+            "name": "Opción de prueba"
+          }
+        ],
+        "note": null
+      }
+    ]
+  }
+}

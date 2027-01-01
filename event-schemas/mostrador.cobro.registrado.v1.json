@@ -69,6 +69,18 @@
               "type": "integer",
               "minimum": 0,
               "description": "Lo que queda por pagar."
+            },
+            "origen": {
+              "type": "string",
+              "description": "De qué módulo es la cuenta (`comandas`, `recoger`). No viene en lo que se levanta en el mostrador (ADR-217, anexo A, A11).",
+              "minLength": 1,
+              "maxLength": 60
+            },
+            "origen_id": {
+              "type": "string",
+              "description": "Cuál de las suyas es para ese módulo. Viene junto con `origen`.",
+              "minLength": 1,
+              "maxLength": 200
             }
           },
           "additionalProperties": false

@@ -1,0 +1,51 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://alebrije.io/schemas/comandas.queja.v1.json",
+  "title": "comandas.queja v1",
+  "description": "Alguien avisó desde su lugar que algo salió mal. No dice quién ni qué. Productor: alebrije-mod-comandas-ex, por su outbox y en la misma transacción que el cambio, en el canal events:comandas (ADR-217, anexo A, A24). Solo ids, códigos, importes y fechas: nunca alias, teléfonos ni notas.",
+  "allOf": [
+    {
+      "$ref": "https://alebrije.io/schemas/envelope.v1.json"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "event_type": {
+          "const": "comandas.queja"
+        },
+        "data": {
+          "type": "object",
+          "required": [
+            "visita_id",
+            "context_id",
+            "lugar"
+          ],
+          "properties": {
+            "visita_id": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "uuid",
+              "description": "Visita."
+            },
+            "context_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Sucursal donde pasó."
+            },
+            "lugar": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "Nombre del lugar («Mesa 5»).",
+              "maxLength": 120
+            }
+          },
+          "additionalProperties": false
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,107 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://alebrije.io/schemas/payments.terminal_charge.updated.v1.json",
+  "title": "payments.terminal_charge.updated v1",
+  "description": "Cambió un cobro en una terminal. Productor: alebrije-mod-payments-go, por su outbox y en la misma transacción que el cambio, en events:payments (ADR-217, anexo A, A14). Un aprobado NO emite además payments.payment.completed.",
+  "allOf": [
+    {
+      "$ref": "https://alebrije.io/schemas/envelope.v1.json"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "event_type": {
+          "const": "payments.terminal_charge.updated"
+        },
+        "data": {
+          "type": "object",
+          "required": [
+            "cobro_id",
+            "terminal_id",
+            "reference_type",
+            "reference_id",
+            "status",
+            "amount_cents",
+            "tip_cents",
+            "payment_id",
+            "method",
+            "context_id"
+          ],
+          "properties": {
+            "cobro_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Cobro en la terminal."
+            },
+            "terminal_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Terminal."
+            },
+            "reference_type": {
+              "type": "string",
+              "description": "De qué es el cobro («comandas.cuenta»)."
+            },
+            "reference_id": {
+              "type": "string",
+              "description": "Su id en el módulo que lo pidió."
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "enviado",
+                "en_terminal",
+                "aprobado",
+                "rechazado",
+                "cancelado",
+                "vencido"
+              ],
+              "description": "En qué va."
+            },
+            "amount_cents": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "El consumo, sin propina."
+            },
+            "tip_cents": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0,
+              "description": "La propina, aparte; nulo si todavía no se sabe."
+            },
+            "payment_id": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "uuid",
+              "description": "El pago, cuando se aprobó."
+            },
+            "method": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "Con qué se pagó."
+            },
+            "context_id": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "uuid",
+              "description": "Sucursal."
+            },
+            "revisar": {
+              "type": "string",
+              "description": "Por qué lo debe ver una persona. Solo viene si hace falta."
+            }
+          },
+          "additionalProperties": false
+        }
+      }
+    }
+  ]
+}
