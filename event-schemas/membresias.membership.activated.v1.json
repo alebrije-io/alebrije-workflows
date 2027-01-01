@@ -36,6 +36,10 @@
               "format": "uuid",
               "description": "Plan comprado."
             },
+            "plan_nombre": {
+              "type": "string",
+              "description": "Como se llama el plan para la persona (membresias 0.1.57). Cadences lo escribe en el aviso de membresia por vencer."
+            },
             "inicio": {
               "type": "string",
               "format": "date-time",
