@@ -1,0 +1,54 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://alebrije.io/schemas/planificador.card.moved.v1.json",
+  "title": "planificador.card.moved v1",
+  "description": "Una tarjeta cambió de columna. Ya se publicaba sin esquema; `es_final` es nuevo y dice si llegó a la última. Productor: alebrije-mod-planificador-ex (ADR-216, anexo A, A3).",
+  "allOf": [
+    {
+      "$ref": "https://alebrije.io/schemas/envelope.v1.json"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "event_type": {
+          "const": "planificador.card.moved"
+        },
+        "data": {
+          "type": "object",
+          "required": [
+            "card_id",
+            "from_column_id",
+            "to_column_id"
+          ],
+          "properties": {
+            "card_id": {
+              "type": "string",
+              "maxLength": 64,
+              "description": "Tarjeta."
+            },
+            "tenant_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Negocio. Repetido del sobre, como siempre lo ha mandado."
+            },
+            "from_column_id": {
+              "type": "string",
+              "maxLength": 64,
+              "description": "De qué columna."
+            },
+            "to_column_id": {
+              "type": "string",
+              "maxLength": 64,
+              "description": "A qué columna."
+            },
+            "es_final": {
+              "type": "boolean",
+              "description": "Si la columna a la que llegó es la de lo terminado."
+            }
+          },
+          "additionalProperties": false
+        }
+      }
+    }
+  ]
+}

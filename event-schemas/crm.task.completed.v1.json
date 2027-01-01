@@ -1,0 +1,49 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://alebrije.io/schemas/crm.task.completed.v1.json",
+  "title": "crm.task.completed v1",
+  "description": "Una tarea del CRM quedó hecha. Productor: alebrije-mod-crm-go (ADR-216, anexo A, A17.8). Solo ids y fecha.",
+  "allOf": [
+    {
+      "$ref": "https://alebrije.io/schemas/envelope.v1.json"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "event_type": {
+          "const": "crm.task.completed"
+        },
+        "data": {
+          "type": "object",
+          "required": [
+            "task_id",
+            "completed_at"
+          ],
+          "properties": {
+            "task_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Tarea."
+            },
+            "contact_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Contacto de la tarea. Se omite si no tiene."
+            },
+            "assigned_to": {
+              "type": "string",
+              "format": "uuid",
+              "description": "A quién le tocaba. Se omite si a nadie."
+            },
+            "completed_at": {
+              "type": "string",
+              "format": "date-time",
+              "description": "Cuándo se marcó hecha."
+            }
+          },
+          "additionalProperties": false
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://alebrije.io/schemas/omnichannel.message.sent.v1.json",
+  "title": "omnichannel.message.sent v1",
+  "description": "Un mensaje a un contacto quedó aceptado por el proveedor. Nunca lleva el texto, y no sale de una charla privada. Productor: alebrije-svc-omnichannel-ex (ADR-216, anexo A, A17.2).",
+  "allOf": [
+    {
+      "$ref": "https://alebrije.io/schemas/envelope.v1.json"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "event_type": {
+          "const": "omnichannel.message.sent"
+        },
+        "data": {
+          "type": "object",
+          "required": [
+            "message_id",
+            "conversation_id",
+            "message_type",
+            "sent_by",
+            "sent_at"
+          ],
+          "properties": {
+            "message_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Mensaje."
+            },
+            "conversation_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Conversación."
+            },
+            "contact_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Contacto del CRM. Se omite si la conversación no tiene uno."
+            },
+            "contact_phone": {
+              "type": "string",
+              "pattern": "^[0-9]{10,15}$",
+              "description": "Teléfono del contacto, solo dígitos. Se omite en los canales que no lo tienen."
+            },
+            "message_type": {
+              "type": "string",
+              "maxLength": 40,
+              "description": "Qué se mandó: text, image, document, template…"
+            },
+            "sent_by": {
+              "type": "string",
+              "enum": [
+                "persona",
+                "asistente",
+                "sistema"
+              ],
+              "description": "Quién lo mandó."
+            },
+            "user_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "La persona del equipo que lo mandó. Solo con sent_by persona."
+            },
+            "sent_at": {
+              "type": "string",
+              "format": "date-time",
+              "description": "Cuándo lo aceptó el proveedor."
+            }
+          },
+          "additionalProperties": false
+        }
+      }
+    }
+  ]
+}
