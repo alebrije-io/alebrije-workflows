@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://alebrije.io/schemas/materialidad.aviso.abierto.v1.json",
   "title": "materialidad.aviso.abierto v1",
-  "description": "Algo de Pruebas de cada factura pide atención. Productor: alebrije-mod-materialidad-go, por su outbox y en la misma transacción que el cambio (ADR-223). Solo ids: nunca un nombre, un importe ni lo que alguien dijo.",
+  "description": "Algo de Pruebas de cada factura pide atención. Productor: alebrije-mod-materialidad-go, por su outbox y en la misma transacción que el cambio (ADR-223). Ids, fechas y cuentas: nunca un nombre, un importe ni lo que alguien dijo.",
   "allOf": [
     {
       "$ref": "https://alebrije.io/schemas/envelope.v1.json"
@@ -41,6 +41,32 @@
               "type": "string",
               "format": "uuid",
               "description": "Sucursal."
+            },
+            "detalle": {
+              "type": "object",
+              "description": "Solo en visita_abierta: lo que el mensaje dice de la visita.",
+              "required": [
+                "limite_el",
+                "dias_habiles",
+                "faltan"
+              ],
+              "properties": {
+                "limite_el": {
+                  "type": "string",
+                  "format": "date",
+                  "description": "Último día para dar pruebas."
+                },
+                "dias_habiles": {
+                  "type": "integer",
+                  "description": "Los que quedan después de hoy: 0 si hoy es el último, negativo si ya pasó."
+                },
+                "faltan": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "Facturas de la visita a las que les falta alguna prueba."
+                }
+              },
+              "additionalProperties": false
             }
           },
           "additionalProperties": false
