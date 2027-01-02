@@ -1,0 +1,51 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://alebrije.io/schemas/materialidad.aviso.cerrado.v1.json",
+  "title": "materialidad.aviso.cerrado v1",
+  "description": "Un aviso de Pruebas de cada factura se resolvió. Productor: alebrije-mod-materialidad-go, por su outbox y en la misma transacción que el cambio (ADR-223). Solo ids: nunca un nombre, un importe ni lo que alguien dijo.",
+  "allOf": [
+    {
+      "$ref": "https://alebrije.io/schemas/envelope.v1.json"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "event_type": {
+          "const": "materialidad.aviso.cerrado"
+        },
+        "data": {
+          "type": "object",
+          "required": [
+            "aviso_id",
+            "tipo"
+          ],
+          "properties": {
+            "aviso_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Aviso."
+            },
+            "tipo": {
+              "type": "string",
+              "enum": [
+                "sin_a_quien_pedirle",
+                "no_tiene_la_prueba",
+                "cliente_dice_que_falta",
+                "visita_abierta",
+                "paquete_fallo",
+                "archivo_sin_guardar"
+              ],
+              "description": "Qué pasa."
+            },
+            "context_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Sucursal."
+            }
+          },
+          "additionalProperties": false
+        }
+      }
+    }
+  ]
+}
